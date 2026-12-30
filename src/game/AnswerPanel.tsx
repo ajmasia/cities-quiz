@@ -1,9 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 
 import { exceptions } from "../data/exceptions";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 import type { Guess } from "./locate";
+
+/** A second tap that comes sooner, in milliseconds, belongs to the one that confirmed the pin. */
+const DOUBLE_TAP = 400;
 
 interface Props {
   text: Messages;
@@ -18,11 +21,23 @@ export function AnswerPanel({ text, language, guess, isLast, onNext }: Props) {
   const next = useRef<HTMLButtonElement>(null);
   const { country, nearest, distance, isRight } = guess;
 
-  useEffect(() => next.current?.focus(), []);
+  const shownAt = useRef(0);
+
+  useEffect(() => {
+    shownAt.current = performance.now();
+    next.current?.focus();
+  }, []);
+
+  function goOn({ detail }: MouseEvent) {
+    // The keyboard clicks with no detail, and it has its own guard.
+    const isDoubleTap = detail > 0 && performance.now() - shownAt.current < DOUBLE_TAP;
+
+    if (!isDoubleTap) onNext();
+  }
 
   return (
     <div className="panel">
-      <output>
+      <output id="answer">
         <strong>
           {isRight ? text.right : text.wrong} {country.capital.name[language]},{" "}
           {country.name[language]}
@@ -34,9 +49,10 @@ export function AnswerPanel({ text, language, guess, isLast, onNext }: Props) {
         ref={next}
         type="button"
         className="action"
+        aria-describedby="answer"
         // Holding the key that confirmed the pin does not skip the answer.
         onKeyDown={(event) => event.repeat && event.preventDefault()}
-        onClick={onNext}
+        onClick={goOn}
       >
         {isLast ? text.seeResult : text.next}
       </button>
