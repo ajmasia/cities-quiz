@@ -2,5 +2,10 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 100,
   "sortImports": true,
-  "ignorePatterns": ["docs", "package-lock.json"]
+  "ignorePatterns": [
+    "docs",
+    "package-lock.json",
+    "src/map/borders.json",
+    "src/data/geonames.fixture.json"
+  ]
 }
