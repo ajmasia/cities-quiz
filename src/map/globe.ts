@@ -238,7 +238,8 @@ export function flyToMap(world: World, landing: () => View, onLand: () => void) 
       }
 
       world.jumpTo({
-        center,
+        // It may have gone round the world, and the limits of the map only know one turn of it.
+        center: time === 1 ? EUROPE_CENTER : center,
         zoom: nextZoom,
         padding: mixPadding(padding, to.padding, way),
       });

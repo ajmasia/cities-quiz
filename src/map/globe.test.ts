@@ -1,7 +1,8 @@
-import type { Map as World } from "maplibre-gl";
+import { LngLat, type LngLatLike, type Map as World } from "maplibre-gl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { turnGlobe } from "./globe";
+import { EUROPE_CENTER } from "./camera";
+import { flyToMap, turnGlobe } from "./globe";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -28,12 +29,15 @@ function fakeWorld() {
     getPadding: () => ({}),
     getProjection: () => ({ type: "vertical-perspective" }),
     setProjection: vi.fn<() => void>(),
-    jumpTo: (next: Partial<typeof camera>) => Object.assign(camera, next),
+    jumpTo: ({ center, zoom }: { center: LngLatLike; zoom: number }) => {
+      camera.center = LngLat.convert(center).toArray();
+      camera.zoom = zoom;
+    },
     dragPan: control(),
     scrollZoom: control(),
     doubleClickZoom: control(),
-    touchZoomRotate: control(),
-    keyboard: control(),
+    touchZoomRotate: { ...control(), disableRotation: vi.fn<() => void>() },
+    keyboard: { ...control(), disableRotation: vi.fn<() => void>() },
     boxZoom: control(),
   };
 
@@ -74,4 +78,15 @@ test("the globe turns at a steady pace and size, waits while it is held and goes
 
   stop();
   expect(turnedIn(1000)).toBe(0);
+});
+
+test.each([-175, -40, 175])("the flight from %i degrees lands on Europe", (longitude) => {
+  const world = fakeWorld();
+
+  world.camera.center = [longitude, 22];
+  flyToMap(world, () => ({ zoom: 2, padding: { top: 0, bottom: 0, left: 0, right: 0 } }), vi.fn());
+  vi.advanceTimersByTime(4000);
+
+  expect(world.camera.center[0]).toBeCloseTo(EUROPE_CENTER.lng, 5);
+  expect(world.camera.center[1]).toBeCloseTo(EUROPE_CENTER.lat, 5);
 });
