@@ -5,8 +5,8 @@ import { answer, newGame, outcomeOf, type Game, type Position } from "./locate";
 
 const country = (code: string) => countries.find((candidate) => candidate.code === code)!;
 
-const gameOf = (codes: string[], difficulty: Game["difficulty"] = "normal"): Game =>
-  newGame(codes.map(country), codes.length, difficulty, () => 0);
+const gameOf = (codes: string[]): Game =>
+  newGame(codes.map(country), codes.length, "normal", () => 0);
 
 const at = ({ latitude, longitude }: Position, kilometresNorth = 0): Position => ({
   latitude: latitude + kilometresNorth / 111.195,
@@ -21,15 +21,16 @@ test.each([10, 45])("a game of %i asks that many capitals and repeats none", (am
 });
 
 test.each([
-  ["normal", 50, true, 150],
-  ["normal", 51, false, 99],
-  ["easy", 149, true, 150],
-  ["easy", 151, false, 0],
-] as const)("in %s, %i km away is right: %s", (difficulty, distance, isRight, left) => {
-  const game = answer(gameOf(["FR"], difficulty), at(country("FR").capital, distance));
+  [50, true, 0],
+  [51, false, 1],
+  [550, false, 500],
+  [900, false, 500],
+])("a pin %i km away is right: %s, and takes %i km", (distance, isRight, cost) => {
+  const tenTimes = Array.from({ length: 10 }, () => "FR");
+  const game = answer(gameOf(tenTimes), at(country("FR").capital, distance));
 
-  expect(game.guesses[0]).toMatchObject({ distance, isRight });
-  expect(game.left).toBe(left);
+  expect(game.guesses[0]).toMatchObject({ distance, isRight, cost });
+  expect(game.left).toBe(1500 - cost);
 });
 
 test("an accepted city counts as the capital", () => {
@@ -43,7 +44,7 @@ test("the player wins by finishing with kilometres left", () => {
   let game = gameOf(["FR", "FR"]);
 
   expect(outcomeOf(game)).toBe("playing");
-  game = answer(game, at(country("FR").capital, 299));
+  game = answer(game, at(country("FR").capital, 349));
   expect(outcomeOf(game)).toBe("playing");
   game = answer(game, country("FR").capital);
   expect(outcomeOf(game)).toBe("won");
@@ -51,7 +52,7 @@ test("the player wins by finishing with kilometres left", () => {
 });
 
 test("reaching exactly zero loses, on the last capital too", () => {
-  const game = answer(gameOf(["FR"]), at(country("FR").capital, 150));
+  const game = answer(gameOf(["FR"]), at(country("FR").capital, 200));
 
   expect(game.left).toBe(0);
   expect(outcomeOf(game)).toBe("lost");

@@ -1,0 +1,100 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { countries } from "../src/data/countries";
+
+/** How far down a map of the world a latitude is, as the map draws it. */
+const mercator = (latitude: number) => Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
+
+async function boundsOf(page: Page) {
+  const bounds = await page.locator(".map[data-bounds]").getAttribute("data-bounds");
+  const [west = 0, south = 0, east = 0, north = 0] = bounds!.split(",").map(Number);
+
+  return { west, south, east, north };
+}
+
+async function drag(page: Page, x: number, y: number) {
+  const { width, height } = page.viewportSize()!;
+
+  await page.mouse.move(width / 2, height / 2);
+  await page.mouse.down();
+  await page.mouse.move(width / 2 + x, height / 2 + y, { steps: 5 });
+  await page.mouse.up();
+}
+
+test("no panel or button covers a capital when all of Europe is in view", async ({ page }) => {
+  await page.goto("./");
+  await page.getByText("Easy").click();
+  await page.getByRole("button", { name: "Play" }).click();
+
+  const { west, south, east, north } = await boundsOf(page);
+  const { width, height } = page.viewportSize()!;
+
+  const places = countries.map(({ capital: { name, longitude, latitude } }) => ({
+    name: name.en,
+    x: ((longitude - west) / (east - west)) * width,
+    y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,
+  }));
+
+  const covered = await page.evaluate(
+    (all) => all.filter(({ x, y }) => document.elementFromPoint(x, y)?.tagName !== "CANVAS"),
+    places,
+  );
+
+  expect(covered).toEqual([]);
+});
+
+test("the map can be dragged with all of Europe in view, and never leaves it", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Play" }).click();
+
+  const before = await boundsOf(page);
+
+  for (let times = 0; times < 6; times += 1) await drag(page, -150, 0);
+
+  await expect(async () => {
+    const { west, east } = await boundsOf(page);
+
+    expect(west).toBeGreaterThan(before.west + 10);
+    // Its centre is still in Europe, that ends at 45 degrees.
+    expect((west + east) / 2).toBeLessThanOrEqual(45.1);
+  }).toPass();
+});
+
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the game starts with a flight, and leaving it goes back to the globe", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: "Play" }).click();
+
+    // The map is still once the flight has landed, and it takes the pin.
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
+    await drag(page, 0, 0);
+    await expect(page.locator(".map-pin")).toBeVisible();
+
+    // The button is released over the question, out of the map, and the globe still turns later.
+    await drag(page, 0, 40 - page.viewportSize()!.height / 2);
+
+    await page.getByRole("button", { name: "Leave" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
+    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+    await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
+  });
+
+  test("a game left while aiming with the keyboard leaves no pin in the next one", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: "Play" }).click();
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".map-pin")).toBeVisible();
+
+    await page.getByRole("button", { name: "Leave" }).press("Enter");
+    await page.getByRole("dialog").getByRole("button", { name: "Leave" }).press("Enter");
+    await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
+    await page.getByRole("button", { name: "Play" }).press("Enter");
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
+    await expect(page.getByRole("button", { name: "Confirm" })).toBeDisabled();
+  });
+});

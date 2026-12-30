@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
 
+import { useCounted } from "../fx/motion";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 import { BUDGET_PER_CAPITAL, type Game } from "./locate";
@@ -19,20 +20,28 @@ export function QuestionBar({ text, language, game, current, onLeave, children }
   const dialog = useRef<HTMLDialogElement>(null);
   const { questions, difficulty, left } = game;
   const country = questions[current]!;
+  const shown = useCounted(left);
 
   return (
     <header className="question">
       <div className="question-status">
         <span>{text.progress(current + 1, questions.length)}</span>
-        <span>{text.left(left.toLocaleString(language))}</span>
+        <span>{text.left(shown.toLocaleString(language))}</span>
         <div>
           {children}
-          <button type="button" onClick={() => dialog.current?.showModal()}>
-            {text.leave}
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={text.leave}
+            onClick={() => dialog.current?.showModal()}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12m0-12L6 18" />
+            </svg>
           </button>
         </div>
       </div>
-      <progress aria-hidden="true" value={left} max={questions.length * BUDGET_PER_CAPITAL} />
+      <progress aria-hidden="true" value={shown} max={questions.length * BUDGET_PER_CAPITAL} />
       <h1 aria-live="polite">
         {text.question(country.capital.name[language])}
         {difficulty === "easy" && <small>{country.name[language]}</small>}

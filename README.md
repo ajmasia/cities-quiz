@@ -28,23 +28,22 @@ Find the capitals of Europe on a map with borders and no names.
 
 ![A game in English: a pin on the map, the capital it was meant for, a line between them and the distance](./docs/start.png)
 
-1. Choose 10 capitals or all 45, and how hard it is:
-
-   |        | A guess is right within | The question names       |
-   | ------ | ----------------------- | ------------------------ |
-   | Normal | 50 km                   | The city                 |
-   | Easy   | 150 km                  | The city and its country |
-
+1. Choose 10 capitals or all 45, and how hard it is: normal names the city, and easy names its country too.
 2. Tap the map to place the pin, move it until you are sure and confirm.
-3. See where the capital is and how far you were. A miss takes its distance from your kilometres: you start with 150 for
-   each capital, and a right guess takes nothing.
+3. See where the capital is and how far you were. The first 50 km are free. Beyond them, a miss takes its kilometres, 500
+   at most, and you start with 150 for each capital.
 4. Reach the last capital with kilometres left and you win. At the end you see the ones to review.
+
+Each country asked takes a colour: green for a right guess, and yellow, orange or red the further the pin was. By the end
+the map shows what you know and what to review.
 
 **With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
 pin and confirms it.
 
-**Sounds**: soft ones go with the pin, a hit, a miss and the end of a game. The button with the speaker mutes them, and the
-game remembers it. They never say anything that is not on the screen.
+**Sounds**: soft ones go with the start of a game, the pin, a hit, a miss and the end. The button with the speaker mutes
+them, and the game remembers it. They never say anything that is not on the screen.
+
+**Motion**: with reduced motion turned on in your device, the globe stays still and the game goes straight to the map.
 
 The game is in Spanish and English: it starts in the browser's language, and the buttons at the top change it. It needs
 no account, no API key and no other site. The browser needs WebGL 2, and the page says so when it is missing.

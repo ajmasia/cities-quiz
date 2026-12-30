@@ -1,21 +1,33 @@
 import { useEffect, useState } from "react";
 
 import { countries } from "./data/countries";
+import { Confetti } from "./fx/Confetti";
+import { Loader } from "./fx/Loader";
 import { AnswerPanel } from "./game/AnswerPanel";
-import { answer, newGame, outcomeOf, type Game, type Position } from "./game/locate";
+import { answer, newGame, outcomeOf, type Game, type Guess, type Position } from "./game/locate";
 import { QuestionBar } from "./game/QuestionBar";
 import { ResultCard } from "./game/ResultCard";
 import { StartCard } from "./game/StartCard";
 import { languageFor } from "./i18n/language";
 import { LanguagePicker } from "./i18n/LanguagePicker";
 import { messages } from "./i18n/messages";
-import logo from "./logo.svg";
+import logo from "./logo-white.svg";
 import { EuropeMap } from "./map/EuropeMap";
 import { SoundButton } from "./sound/SoundButton";
 import { useSound } from "./sound/useSound";
+import { Sources } from "./Sources";
 
 /** What the player is looking at. */
 type Screen = "start" | "question" | "answer" | "result";
+
+/** From green, for a right guess, to red, for one very far away. */
+function heat({ isRight, distance }: Guess): string {
+  if (isRight) return "#35d08f";
+
+  if (distance < 400) return "#ffd166";
+
+  return distance < 1000 ? "#ff9a3d" : "#f0443e";
+}
 
 export function App() {
   const [language, setLanguage] = useState(() => languageFor(navigator.language));
@@ -23,6 +35,8 @@ export function App() {
   const [game, setGame] = useState<Game>();
   const [pin, setPin] = useState<Position>();
   const sound = useSound();
+  const [isReady, setIsReady] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const text = messages[language];
 
   useEffect(() => {
@@ -60,7 +74,7 @@ export function App() {
   const soundButton = <SoundButton label={text.sound} isOn={sound.isOn} onToggle={sound.toggle} />;
 
   return (
-    <main className={isPlaying ? "page page-playing" : "page"}>
+    <main className={isOpen ? "page" : "page page-closed"}>
       {isPlaying ? (
         <QuestionBar
           text={text}
@@ -72,23 +86,36 @@ export function App() {
           {soundButton}
         </QuestionBar>
       ) : (
-        <header>
-          <div className="brand">
-            <img src={logo} alt="" />
-            <h1>Cities Quiz</h1>
-          </div>
-          <p>{text.tagline}</p>
-          <div className="settings">
-            <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
-            {soundButton}
-          </div>
-        </header>
+        screen === "start" && (
+          <header className="title">
+            <div className="brand">
+              <img src={logo} alt="" />
+              <h1>Cities Quiz</h1>
+            </div>
+            <p>{text.tagline}</p>
+            <div className="settings">
+              <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
+              {soundButton}
+            </div>
+          </header>
+        )
       )}
       <EuropeMap
         text={text}
+        isOpen={isOpen}
+        onReady={() => setIsReady(true)}
         game={
           isPlaying
-            ? { pin, answer: guess?.country.capital, onPin: placePin, onConfirm: confirm }
+            ? {
+                marks: game.guesses.map((made) => ({
+                  code: made.country.code,
+                  color: heat(made),
+                })),
+                pin,
+                answer: guess?.country.capital,
+                onPin: placePin,
+                onConfirm: confirm,
+              }
             : undefined
         }
       >
@@ -96,9 +123,13 @@ export function App() {
           <StartCard
             text={text}
             takesFocus={game !== undefined}
-            onPlay={(amount, difficulty) => ask(newGame(countries, amount, difficulty))}
+            onPlay={(amount, difficulty) => {
+              sound.play("launch");
+              ask(newGame(countries, amount, difficulty));
+            }}
           />
         )}
+        {screen === "result" && game && outcomeOf(game) === "won" && <Confetti />}
         {screen === "result" && game && (
           <ResultCard
             text={text}
@@ -109,7 +140,7 @@ export function App() {
         )}
       </EuropeMap>
       {screen === "question" && (
-        <div className="panel">
+        <div className={game?.guesses.length === 0 ? "panel panel-first" : "panel"}>
           <p>{pin ? text.adjustPin : text.placePin}</p>
           <button type="button" className="action" disabled={!pin} onClick={confirm}>
             {text.confirm}
@@ -125,11 +156,8 @@ export function App() {
           onNext={() => (outcomeOf(game) === "playing" ? ask(game) : setScreen("result"))}
         />
       )}
-      {!isPlaying && (
-        <footer>
-          {text.borders} <a href="https://www.naturalearthdata.com/">Natural Earth</a>
-        </footer>
-      )}
+      {screen === "start" && <Sources text={text} />}
+      <Loader isDone={isReady} label={text.mapLoading} onClear={() => setIsOpen(true)} />
     </main>
   );
 }

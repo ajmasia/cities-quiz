@@ -7,7 +7,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A new look: a globe that turns at the start, a flight to the map, and a map that fills the screen with everything else floating over it.
+- Each country asked takes a colour for how close the guess was, and keeps it until the game ends.
+- A moving logo while the map loads, a line that is drawn to the capital and confetti for the winner. With reduced motion there is none of it.
+- The sources of the data and the code, at the foot of the start.
+
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
+
+### Changed
+
+- The first 50 km are free in both difficulties, and a miss takes the kilometres beyond them, 500 at most. Easy only adds the name of the country.
+- The game is always dark.
+- The map can be dragged at any zoom.
 
 ### Fixed
 

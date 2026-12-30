@@ -1,13 +1,20 @@
 .map {
-  position: relative;
-  min-height: 14rem;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  color: #fff;
-  background: #0f4c63;
+}
+
+/* The edges of the map fall into the dark, which gives it depth. */
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(2 10 16 / 65%) 100%);
 }
 
 .map canvas:focus-visible {
-  outline: 3px solid #ff5a36;
+  outline: 3px solid var(--hot);
   outline-offset: -3px;
 }
 
@@ -15,7 +22,6 @@
   display: grid;
   place-content: center;
   padding: 1.5rem;
-  text-align: center;
 }
 
 .map-message p {
@@ -26,51 +32,48 @@
 
 .map-zoom {
   position: absolute;
-  top: 0.75rem;
+  z-index: 2;
+  top: 50%;
   right: 0.75rem;
   display: grid;
   gap: 0.5rem;
+  translate: 0 -50%;
+  animation: appear 600ms 2.4s both;
+}
+
+/* On a phone Europe takes all the width, and north of it there is only sea and ice. */
+@media (max-width: 48rem) and (orientation: portrait) {
+  .map-zoom {
+    top: 11rem;
+    translate: none;
+  }
 }
 
 .map-zoom button {
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid #fff;
-  border-radius: 0.5rem;
-  font: inherit;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
   font-size: 1.5rem;
   line-height: 1;
-  color: #fff;
-  background: #0f4c63;
-  cursor: pointer;
-}
-
-.map-zoom button:focus-visible {
-  outline: 3px solid #ff5a36;
-  outline-offset: 2px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
 }
 
 .map-zoom button[aria-disabled="true"] {
-  color: #ffffff80;
+  color: rgb(255 255 255 / 65%);
   cursor: default;
-}
-
-.map-loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  margin: 0;
-  font-size: 1.125rem;
 }
 
 .map-pin {
   display: block;
   width: 2.25rem;
-  fill: #ff5a36;
+  fill: var(--hot);
   stroke: #fff;
   stroke-width: 2;
-  filter: drop-shadow(0 2px 2px #0006);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 40%));
+  animation: pin-drop 520ms both cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 .map-pin circle {
@@ -78,13 +81,51 @@
   stroke: none;
 }
 
+/* It appears when the line gets to it. */
 .map-capital {
   display: block;
   box-sizing: border-box;
   width: 1.5rem;
   height: 1.5rem;
-  border: 5px solid #0f4c63;
+  border: 5px solid #06202e;
   border-radius: 50%;
   background: #fff;
   outline: 2px solid #fff;
+  animation: pop 400ms 900ms both cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.map-capital::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  animation: ring 1.8s 1.2s infinite ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3.5rem);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes ring {
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
 }
