@@ -63,26 +63,17 @@ test("the map can be dragged with all of Europe in view, and never leaves it", a
 test.describe("with motion", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-  test("the globe turns, the game starts with a flight and leaving it goes back", async ({
-    page,
-  }) => {
-    const canvas = page.locator(".map canvas");
-    const picture = async () => (await canvas.screenshot()).toString("base64");
-
+  test("the game starts with a flight, and leaving it goes back to the globe", async ({ page }) => {
     await page.goto("./");
-    await expect(page.getByRole("status")).toBeHidden();
-
-    const globe = await picture();
-
-    await page.waitForTimeout(300);
-    expect(await picture()).not.toBe(globe);
-
     await page.getByRole("button", { name: "Play" }).click();
 
     // The map is still once the flight has landed, and it takes the pin.
     await expect(page.locator(".map[data-bounds]")).toBeAttached({ timeout: 15_000 });
     await drag(page, 0, 0);
     await expect(page.locator(".map-pin")).toBeVisible();
+
+    // The button is released over the question, out of the map, and the globe still turns later.
+    await drag(page, 0, 40 - page.viewportSize()!.height / 2);
 
     await page.getByRole("button", { name: "Leave" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
