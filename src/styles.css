@@ -14,14 +14,15 @@ body {
   margin: 0;
 }
 
-.start {
+.page {
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
   text-align: center;
 }
 
-.start header {
+.page > header {
   padding: 1rem;
 }
 
@@ -36,22 +37,22 @@ body {
   width: clamp(2rem, 9vw, 3rem);
 }
 
-.start h1 {
+.page h1 {
   margin: 0;
   font-size: clamp(2rem, 8vw, 3rem);
   line-height: 1.1;
 }
 
-.start p {
+.page > header > p {
   margin: 0.5rem 0 0;
 }
 
-.start footer {
+.page footer {
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
 }
 
-.start a {
+.page a {
   color: inherit;
 }
 
@@ -84,16 +85,251 @@ body {
   outline-offset: 2px;
 }
 
+.action {
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--background);
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.action-quiet {
+  color: var(--accent);
+  background: transparent;
+}
+
+.action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.action:focus-visible,
+.question button:focus-visible {
+  outline: 3px solid #ff5a36;
+  outline-offset: 2px;
+}
+
+/* It goes over the map, and scrolls inside it when it does not fit. */
+.card {
+  box-sizing: border-box;
+  width: min(24rem, 100% - 1.5rem);
+  max-height: calc(100% - 1.5rem);
+  overflow-y: auto;
+  margin: auto;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--text);
+  background: var(--background);
+  box-shadow: 0 0.5rem 2rem #0006;
+}
+
+.map > .card {
+  position: absolute;
+  inset: 0;
+  height: fit-content;
+}
+
+.card p {
+  margin: 0.75rem 0;
+}
+
+.card h2,
+.card h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.card:focus,
+.card h2:focus {
+  outline: none;
+}
+
+.card h3 {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+.card ul {
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  text-align: start;
+}
+
+.card li span:last-child {
+  white-space: nowrap;
+}
+
+.card form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.card::backdrop {
+  background: #0008;
+}
+
+.choice {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  width: 100%;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.choice div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice span {
+  display: grid;
+  place-content: center;
+  min-height: 2.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.choice label {
+  position: relative;
+}
+
+.choice input:checked + span {
+  color: var(--background);
+  background: var(--accent);
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid #ff5a36;
+  outline-offset: 2px;
+}
+
+.page > .question {
+  padding: 0.5rem 1rem;
+}
+
+.question h1 {
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+}
+
+.question small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.question-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.question-status button {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  font: inherit;
+  text-decoration: underline;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.question progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  margin-bottom: 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  appearance: none;
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* Each browser has its own name for the bar, and drops a rule with one it does not know. */
+.question progress::-webkit-progress-bar {
+  background: none;
+}
+
+.question progress::-webkit-progress-value {
+  background: #ff5a36;
+}
+
+.question progress::-moz-progress-bar {
+  background: #ff5a36;
+}
+
+/* It only grows for a long note, so the map keeps its height in most answers. */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  min-height: 8.5rem;
+  padding: 0.5rem 1rem;
+  text-align: start;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel output > * {
+  display: block;
+}
+
+.panel .action {
+  flex: none;
+}
+
+@media (min-width: 48rem) {
+  .panel {
+    justify-content: center;
+    gap: 2rem;
+    min-height: 6.5rem;
+  }
+}
+
 /* A phone on its side: the heading takes one line, to leave the height to the map. */
 @media (max-height: 30rem) {
-  .start header {
+  .page > header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0.25rem 1rem;
   }
 
-  .start h1 {
+  .page h1 {
     font-size: 1.5rem;
   }
 
@@ -101,7 +337,7 @@ body {
     width: 2rem;
   }
 
-  .start header p {
+  .page > header > p {
     display: none;
   }
 
@@ -109,7 +345,55 @@ body {
     margin: 0;
   }
 
-  .start footer {
+  .page footer {
     padding: 0.125rem 1rem;
+  }
+
+  /* The question goes beside the numbers, to leave the height to the map. */
+  .page > .question {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 2rem;
+  }
+
+  .question h1 {
+    grid-row: 1;
+    text-align: start;
+  }
+
+  .question small {
+    display: inline;
+    margin-left: 0.5rem;
+  }
+
+  .question progress {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* The two choices go side by side, so the button to play is in view. */
+  .start-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+    width: min(36rem, 100% - 1.5rem);
+  }
+
+  .start-card > :not(.choice) {
+    grid-column: 1 / -1;
+  }
+
+  .start-card p {
+    margin: 0 0 0.5rem;
+  }
+
+  .start-card .action {
+    justify-self: center;
+  }
+
+  .panel {
+    min-height: 4.5rem;
+    padding: 0.25rem 1rem;
+    line-height: 1.3;
   }
 }

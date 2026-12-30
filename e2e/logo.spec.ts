@@ -5,7 +5,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await page.goto("./");
 
-    const logo = page.locator(".start img");
+    const logo = page.locator(".brand img");
 
     await expect(logo).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("heading", { name: "Cities Quiz" })).toBeInViewport({ ratio: 1 });

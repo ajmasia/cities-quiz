@@ -9,6 +9,12 @@ async function openMap(page: Page) {
   await expect(mapOf(page)).toBeVisible();
 }
 
+/** The map takes its first moves from a game. */
+async function startGame(page: Page) {
+  await openMap(page);
+  await page.getByRole("button", { name: "Play" }).click();
+}
+
 /** Leaves out what changes with the focus and not with the map. */
 const mapOnly = ".map-zoom { opacity: 0 !important } canvas { outline: none !important }";
 
@@ -54,7 +60,7 @@ for (const size of [
   test(`all of Europe is in view at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
     test.skip(isMobile, "the size is set here");
     await page.setViewportSize(size);
-    await openMap(page);
+    await startGame(page);
     await settledMap(page);
     await expect(mapOf(page)).toBeInViewport({ ratio: 0.99 });
     expect(await hiddenCapitals(page)).toEqual([]);
@@ -68,10 +74,13 @@ for (const size of [
 
     expect(await hiddenCapitals(page)).toContain("Moscow");
 
-    for (const key of ["-", "-", "-"]) {
-      await page.keyboard.press(key);
-      await settledMap(page);
-    }
+    const zoomOut = page.getByRole("button", { name: "Zoom out" });
+
+    await zoomOut.click();
+    await settledMap(page);
+    await zoomOut.click();
+    await settledMap(page);
+    await expect(zoomOut).toBeDisabled();
 
     expect(await hiddenCapitals(page)).toEqual([]);
   });
@@ -79,7 +88,7 @@ for (const size of [
 
 test("the map moves and zooms with the mouse", async ({ page, isMobile }) => {
   test.skip(isMobile, "a phone has no mouse");
-  await openMap(page);
+  await startGame(page);
   await mapOf(page).hover();
 
   await expectChange(page, () => page.mouse.wheel(0, -400));
@@ -93,7 +102,7 @@ test("the map moves and zooms with the mouse", async ({ page, isMobile }) => {
 
 test("the map moves and zooms by touch", async ({ page, isMobile }) => {
   test.skip(!isMobile, "a desktop has no touch");
-  await openMap(page);
+  await startGame(page);
 
   const box = await mapOf(page).boundingBox();
   const client = await page.context().newCDPSession(page);
@@ -127,7 +136,7 @@ test("the map moves and zooms by touch", async ({ page, isMobile }) => {
 });
 
 test("the map moves and zooms with the keyboard and its buttons", async ({ page }) => {
-  await openMap(page);
+  await startGame(page);
   await mapOf(page).focus();
 
   await expectChange(page, () => page.keyboard.press("+"));
@@ -155,7 +164,26 @@ test("the map takes the language the player chooses", async ({ page }) => {
   await page.getByRole("button", { name: "Español" }).click();
 
   await expect(page.getByRole("region", { name: "Mapa de Europa" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Acercar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Jugar" })).toBeVisible();
+});
+
+test("the page says that the map is loading", async ({ page }) => {
+  let load = () => {};
+
+  const isAllowed = new Promise<void>((resolve) => {
+    load = resolve;
+  });
+
+  await page.route("**/borders*", async (route) => {
+    await isAllowed;
+    await route.continue();
+  });
+  await page.goto("./");
+
+  await expect(page.getByRole("status")).toHaveText("Loading the map…");
+  load();
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.getByRole("status")).toBeHidden();
 });
 
 test("a map that cannot be loaded gives a message", async ({ page }) => {

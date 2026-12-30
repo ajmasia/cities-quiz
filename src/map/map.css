@@ -1,6 +1,6 @@
 .map {
   position: relative;
-  min-height: 16rem;
+  min-height: 14rem;
   overflow: hidden;
   color: #fff;
   background: #0f4c63;
@@ -26,8 +26,8 @@
 
 .map-zoom {
   position: absolute;
+  top: 0.75rem;
   right: 0.75rem;
-  bottom: 0.75rem;
   display: grid;
   gap: 0.5rem;
 }
@@ -48,4 +48,43 @@
 .map-zoom button:focus-visible {
   outline: 3px solid #ff5a36;
   outline-offset: 2px;
+}
+
+.map-zoom button[aria-disabled="true"] {
+  color: #ffffff80;
+  cursor: default;
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.map-pin {
+  display: block;
+  width: 2.25rem;
+  fill: #ff5a36;
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 2px 2px #0006);
+}
+
+.map-pin circle {
+  fill: #fff;
+  stroke: none;
+}
+
+.map-capital {
+  display: block;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 5px solid #0f4c63;
+  border-radius: 50%;
+  background: #fff;
+  outline: 2px solid #fff;
 }
