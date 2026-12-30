@@ -35,6 +35,7 @@ function simplified(logo: string) {
 export function svgFiles(logo: string): Record<string, string> {
   return {
     "public/favicon.svg": simplified(logo),
+    "src/logo-white.svg": inScheme(logo, "dark"),
     "docs/logo-light.svg": inScheme(logo, "light"),
     "docs/logo-dark.svg": inScheme(logo, "dark"),
   };
