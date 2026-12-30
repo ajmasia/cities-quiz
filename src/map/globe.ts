@@ -12,7 +12,7 @@ const ENTRANCE = { delay: 300, time: 2400 };
 /** How long the flight from the globe to the map takes, in milliseconds. */
 const FLIGHT = 3000;
 
-/** How far back the flight goes before it dives, in zoom. */
+/** How far a trip between the globe and the map steps back, in zoom. */
 const RUN_UP = 0.75;
 
 /** What the globe looks at when nobody has moved it. */
@@ -65,22 +65,18 @@ function globeView({ width, height }: Size): View {
   };
 }
 
-/** Makes the world a globe up to this zoom, that becomes flat on the way to the other one. */
-function bend(world: World, globe: number, map: number) {
-  const flat = Math.max(map - 0.02, globe + 0.2);
-
+/**
+ * Makes the world a globe at one zoom and a flat map at another, closer one. It is set once for each
+ * trip, and not on every step: MapLibre makes all of its tiles again each time it changes.
+ */
+function bendBetween(world: World, round: number, flat: number) {
   world.setProjection({
-    type: [
-      "interpolate",
-      ["linear"],
-      ["zoom"],
-      mix(globe, flat, 0.35),
-      "vertical-perspective",
-      flat,
-      "mercator",
-    ],
+    type: ["interpolate", ["linear"], ["zoom"], round, "vertical-perspective", flat, "mercator"],
   });
 }
+
+/** How far a trip steps back in the middle, in zoom: it takes a run-up, and then dives. */
+const stepBack = (time: number) => RUN_UP * Math.sin(Math.PI * Math.min(time * 1.15, 1)) ** 2;
 
 /** The player turns the globe, and cannot come closer to it. */
 function setGlobeControls(world: World) {
@@ -89,6 +85,7 @@ function setGlobeControls(world: World) {
   world.doubleClickZoom.disable();
   world.touchZoomRotate.disable();
   world.keyboard.disable();
+  world.boxZoom.disable();
 }
 
 /** The map always points north: turning it would only make the game confusing. */
@@ -100,6 +97,7 @@ function setMapControls(world: World) {
   world.touchZoomRotate.disableRotation();
   world.keyboard.enable();
   world.keyboard.disableRotation();
+  world.boxZoom.enable();
 }
 
 /** Puts the globe where it stays when nothing moves. */
@@ -116,19 +114,17 @@ export function placeGlobe(world: World, size: Size) {
 interface GlobeOptions {
   /** The first time it comes from far away, and later from the map of the game. */
   isFirst: boolean;
-  /** The zoom of the map of a game, where the globe is flat. */
-  mapZoom: number;
   size: () => Size;
   isHeld: () => boolean;
 }
 
 /** Shows a globe that turns until the function it returns is called. */
-export function turnGlobe(world: World, { isFirst, mapZoom, size, isHeld }: GlobeOptions) {
+export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions) {
   world.stop();
   setGlobeControls(world);
-  bend(world, globeView(size()).zoom + zoomAt(LATITUDE), mapZoom);
 
   if (isMotionReduced()) {
+    world.setProjection({ type: "vertical-perspective" });
     placeGlobe(world, size());
 
     return () => {};
@@ -142,11 +138,17 @@ export function turnGlobe(world: World, { isFirst, mapZoom, size, isHeld }: Glob
         padding: { top: 0, bottom: 0, left: 0, right: 0, ...world.getPadding() },
       };
 
+  // Back from a game, it is a globe again after one step back.
+  const round = world.getZoom() - RUN_UP / 2;
+
+  if (world.getProjection()?.type === "mercator") bendBetween(world, round, world.getZoom());
+
   let longitude = start.lng;
   let latitude = isFirst ? -12 : start.lat;
   // It comes in turning fast, and brakes to its usual pace.
   let speed = isFirst ? 16 : 0;
   let travelled = 0;
+  let isRound = isFirst;
   let last = performance.now();
 
   // One movement does it all, so nothing starts or stops at once: it comes closer while it turns.
@@ -175,9 +177,17 @@ export function turnGlobe(world: World, { isFirst, mapZoom, size, isHeld }: Glob
     longitude += elapsed * SPIN * speed;
     latitude += (LATITUDE - latitude) * (1 - Math.exp(-elapsed / 900)) * Math.min(speed, 1);
 
+    const zoom =
+      mix(from.zoom, to.zoom, arrival) + zoomAt(latitude) - (isFirst ? 0 : stepBack(time));
+
+    if (!isRound && (zoom <= round || time === 1)) {
+      world.setProjection({ type: "vertical-perspective" });
+      isRound = true;
+    }
+
     world.jumpTo({
       center: [longitude, latitude],
-      zoom: mix(from.zoom, to.zoom, arrival) + zoomAt(latitude),
+      zoom,
       padding: mixPadding(from.padding, to.padding, arrival),
     });
   });
@@ -186,10 +196,9 @@ export function turnGlobe(world: World, { isFirst, mapZoom, size, isHeld }: Glob
 }
 
 /** Flies from the globe to the map of a game, unless the function it returns is called. */
-export function flyToMap(world: World, landing: View, onLand: () => void) {
+export function flyToMap(world: World, landing: () => View, onLand: () => void) {
   world.stop();
   world.dragPan.disable();
-  bend(world, world.getZoom(), landing.zoom);
 
   const { lng, lat } = world.getCenter();
   const zoom = world.getZoom() - zoomAt(lat);
@@ -197,17 +206,29 @@ export function flyToMap(world: World, landing: View, onLand: () => void) {
   // The short way round.
   const turn = ((((EUROPE_CENTER.lng - lng + 180) % 360) + 360) % 360) - 180;
 
+  let lastZoom = world.getZoom();
+  let isDiving = false;
+
   return animate(
     FLIGHT,
     (time) => {
       const way = glide(time);
+      // It is read on every step, because the player can turn the phone during the flight.
+      const to = landing();
       const latitude = mix(lat, EUROPE_CENTER.lat, way);
       // It takes off at the speed the globe was turning, and loses it on the way.
       const push = SPIN * FLIGHT * time * (1 - time) ** 2;
       const center: LngLatLike = [lng + turn * way + push, latitude];
-      // It steps back to take a run-up, and then dives.
-      const back = RUN_UP * Math.sin(Math.PI * Math.min(time * 1.15, 1)) ** 2;
-      const height = mix(zoom, landing.zoom - zoomAt(EUROPE_CENTER.lat), way);
+      const height = mix(zoom, to.zoom - zoomAt(EUROPE_CENTER.lat), way);
+      const nextZoom = height + zoomAt(latitude) - stepBack(time);
+
+      // From its furthest point on it only comes closer, and becomes flat on the way.
+      if (!isDiving && nextZoom > lastZoom) {
+        bendBetween(world, mix(nextZoom, to.zoom, 0.3), to.zoom - 0.01);
+        isDiving = true;
+      }
+
+      lastZoom = nextZoom;
 
       // The last step already belongs to the map, with its limits.
       if (time === 1) {
@@ -218,8 +239,8 @@ export function flyToMap(world: World, landing: View, onLand: () => void) {
 
       world.jumpTo({
         center,
-        zoom: height + zoomAt(latitude) - back,
-        padding: mixPadding(padding, landing.padding, way),
+        zoom: nextZoom,
+        padding: mixPadding(padding, to.padding, way),
       });
     },
     (time) => time,

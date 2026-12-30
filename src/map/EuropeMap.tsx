@@ -189,6 +189,21 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     world.setPaintProperty("marks", "fill-color", colorsOf(marks ?? []));
   }, [marks, status]);
 
+  // The player can let go anywhere: over a panel, or out of the window.
+  useEffect(() => {
+    const letGo = () => {
+      isHeld.current = false;
+    };
+
+    const events = ["pointerup", "pointercancel", "blur"];
+
+    for (const event of events) window.addEventListener(event, letGo);
+
+    return () => {
+      for (const event of events) window.removeEventListener(event, letGo);
+    };
+  }, []);
+
   // From space there are only continents: the borders come with the flight.
   useEffect(() => {
     const world = map.current?.getMap();
@@ -235,11 +250,10 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
 
     return turnGlobe(world, {
       isFirst: !hasPlayed.current,
-      mapZoom: furthestZoom(sizeOfMap(), EUROPE),
       size: fullSize,
       isHeld: () => isHeld.current,
     });
-  }, [isIntro, status, isOpen, fullSize, sizeOfMap]);
+  }, [isIntro, status, isOpen, fullSize]);
 
   // The game starts with a flight from space to Europe, while the globe becomes flat.
   useEffect(() => {
@@ -248,9 +262,12 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     if (isIntro || !world) return;
 
     hasPlayed.current = true;
-    hud.current = covered(frame.current);
 
-    const landing = { zoom: furthestZoom(sizeOfMap(), EUROPE), padding: hud.current };
+    const landing = () => {
+      hud.current = covered(frame.current);
+
+      return { zoom: furthestZoom(sizeOfMap(), EUROPE), padding: hud.current };
+    };
 
     return flyToMap(world, landing, () => {
       area.current = EUROPE;
@@ -382,10 +399,6 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     isHeld.current = true;
   }
 
-  function letGo() {
-    isHeld.current = false;
-  }
-
   function fail({ error }: ErrorEvent) {
     console.error(error);
 
@@ -413,8 +426,6 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
       aria-busy={status === "loading"}
       onKeyDownCapture={handleKey}
       onPointerDownCapture={hold}
-      onPointerUpCapture={letGo}
-      onPointerCancelCapture={letGo}
       onWheelCapture={stopAiming}
     >
       <Map
