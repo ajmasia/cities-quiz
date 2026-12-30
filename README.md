@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/logo-dark.svg">
+    <img src="./docs/logo-light.svg" alt="Cities Quiz logo" width="128">
+  </picture>
+</p>
+
 # Cities Quiz
 
 A free web game to learn the capitals of the world by placing them on a map.
@@ -25,8 +32,9 @@ npm run build   # build it into dist/
 | `npm run format`    | Fix the code style and formatting      |
 | `npm test`          | Run the unit tests                     |
 | `npm run test:e2e`  | Build the game and test it in Chromium |
+| `npm run logo`      | Redo the icons from `src/logo.svg`     |
 
-The browser tests need Chromium once: `npx playwright install chromium`.
+The browser tests and `npm run logo` need Chromium once: `npx playwright install chromium`.
 
 Built with React, TypeScript, Vite and [MapLibre](https://maplibre.org/).
 
