@@ -262,6 +262,8 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     if (isIntro || !world) return;
 
     hasPlayed.current = true;
+    // The last game may have been left while aiming.
+    isAiming.current = false;
 
     const landing = () => {
       hud.current = covered(frame.current);

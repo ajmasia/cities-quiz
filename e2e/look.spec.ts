@@ -80,4 +80,21 @@ test.describe("with motion", () => {
     await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
     await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
   });
+
+  test("a game left while aiming with the keyboard leaves no pin in the next one", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: "Play" }).click();
+    await expect(page.locator(".map[data-bounds]")).toBeAttached({ timeout: 15_000 });
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".map-pin")).toBeVisible();
+
+    await page.getByRole("button", { name: "Leave" }).press("Enter");
+    await page.getByRole("dialog").getByRole("button", { name: "Leave" }).press("Enter");
+    await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
+    await page.getByRole("button", { name: "Play" }).press("Enter");
+    await expect(page.locator(".map[data-bounds]")).toBeAttached({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Confirm" })).toBeDisabled();
+  });
 });
