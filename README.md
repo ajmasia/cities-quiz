@@ -2,6 +2,8 @@
 
 A free web game to learn the capitals of the world by placing them on a map.
 
+**[Play it here](https://ajmasia.github.io/cities-quiz/)**
+
 It is being rewritten from the ground up: [#1](https://github.com/ajmasia/cities-quiz/issues/1) has the plan. The
 original game, from 2018, is kept in the [`v1.0.0`](https://github.com/ajmasia/cities-quiz/tree/v1.0.0) tag and
 described in [docs/v1](./docs/v1/README.md).
@@ -12,7 +14,7 @@ You need Node 24.15 or later.
 
 ```sh
 npm ci          # install the dependencies
-npm run dev     # start the game at http://localhost:5173
+npm run dev     # start the game at http://localhost:5173/cities-quiz/
 npm run build   # build it into dist/
 ```
 
@@ -27,6 +29,12 @@ npm run build   # build it into dist/
 The browser tests need Chromium once: `npx playwright install chromium`.
 
 Built with React, TypeScript, Vite and [MapLibre](https://maplibre.org/).
+
+## Publishing
+
+Every merge to `master` publishes the game on [GitHub Pages](https://docs.github.com/pages), which hosts static sites
+for free next to the code. The [CI workflow](./.github/workflows/ci.yml) publishes the same build its browser tests
+used, and only when every check has passed.
 
 ## Contributing
 
