@@ -110,8 +110,6 @@ async function expectInMap(page: Page, selector: string) {
 }
 
 test("a player who finds every capital wins", async ({ page }) => {
-  // Ten rounds, on a computer that draws the map with no graphics card.
-  test.setTimeout(90_000);
   await page.goto("./");
   await expect(button(page, "Play")).toBeVisible();
   await expectSounds(page);

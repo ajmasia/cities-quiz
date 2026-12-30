@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: "e2e",
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+  // With no graphics card, as in CI, a map that fills the window takes its time to be drawn.
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
   // Without animations, the map is where it will be as soon as it moves.
   use: { baseURL, trace: "retain-on-failure", contextOptions: { reducedMotion: "reduce" } },
   projects: [

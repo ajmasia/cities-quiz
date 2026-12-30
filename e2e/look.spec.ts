@@ -68,7 +68,7 @@ test.describe("with motion", () => {
     await page.getByRole("button", { name: "Play" }).click();
 
     // The map is still once the flight has landed, and it takes the pin.
-    await expect(page.locator(".map[data-bounds]")).toBeAttached({ timeout: 15_000 });
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
     await drag(page, 0, 0);
     await expect(page.locator(".map-pin")).toBeVisible();
 
@@ -86,7 +86,7 @@ test.describe("with motion", () => {
   }) => {
     await page.goto("./");
     await page.getByRole("button", { name: "Play" }).click();
-    await expect(page.locator(".map[data-bounds]")).toBeAttached({ timeout: 15_000 });
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".map-pin")).toBeVisible();
 
@@ -94,7 +94,7 @@ test.describe("with motion", () => {
     await page.getByRole("dialog").getByRole("button", { name: "Leave" }).press("Enter");
     await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
     await page.getByRole("button", { name: "Play" }).press("Enter");
-    await expect(page.locator(".map[data-bounds]")).toBeAttached({ timeout: 15_000 });
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
     await expect(page.getByRole("button", { name: "Confirm" })).toBeDisabled();
   });
 });
