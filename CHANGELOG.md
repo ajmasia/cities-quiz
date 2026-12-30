@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The 45 countries of Europe with their capitals, checked against a second source.
 - The page in Spanish and English: it starts in the browser's language and the player can change it.
 - A record of the original game in `docs/v1`.
+- The MIT license in a `LICENSE` file.
 
 ### Removed
 
