@@ -15,6 +15,14 @@ It is being rewritten from the ground up: [#1](https://github.com/ajmasia/cities
 original game, from 2018, is kept in the [`v1.0.0`](https://github.com/ajmasia/cities-quiz/tree/v1.0.0) tag and
 described in [docs/v1](./docs/v1/README.md).
 
+## What it does today
+
+- It shows a map of Europe with borders and no names. Drag it or use the arrow keys to move it, and pinch, turn the
+  wheel or press `+` and `-` to zoom.
+- It speaks Spanish and English. It starts in the browser's language, and the buttons at the top change it.
+- It needs no account, no API key and no other site: the map is drawn in the browser from data kept in this repository.
+  The browser needs WebGL 2, and the page says so when it is missing.
+
 ## Development
 
 You need Node 24.15 or later.
@@ -25,18 +33,27 @@ npm run dev     # start the game at http://localhost:5173/cities-quiz/
 npm run build   # build it into dist/
 ```
 
-| Command             | What it does                           |
-| ------------------- | -------------------------------------- |
-| `npm run typecheck` | Check the types                        |
-| `npm run lint`      | Check the code style and formatting    |
-| `npm run format`    | Fix the code style and formatting      |
-| `npm test`          | Run the unit tests                     |
-| `npm run test:e2e`  | Build the game and test it in Chromium |
-| `npm run logo`      | Redo the icons from `src/logo.svg`     |
+| Command                 | What it does                                     |
+| ----------------------- | ------------------------------------------------ |
+| `npm run typecheck`     | Check the types                                  |
+| `npm run lint`          | Check the code style and formatting              |
+| `npm run format`        | Fix the code style and formatting                |
+| `npm test`              | Run the unit tests                               |
+| `npm run test:e2e`      | Build the game and test it in Chromium           |
+| `npm run data:borders`  | Download the borders again                       |
+| `npm run data:geonames` | Download the second source of the capitals again |
+| `npm run logo`          | Redo the icons from `src/logo.svg`               |
 
 The browser tests and `npm run logo` need Chromium once: `npx playwright install chromium`.
 
-Built with React, TypeScript, Vite and [MapLibre](https://maplibre.org/).
+Built with React, TypeScript, Vite and [MapLibre](https://maplibre.org/), which draws the map from local files, with no
+key and no map server.
+
+## Data
+
+The borders come from [Natural Earth](https://www.naturalearthdata.com/) and the capitals from
+[Wikidata](https://www.wikidata.org/), checked against [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+[docs/data.md](./docs/data.md) explains how each file is made, and lists the countries whose capital needs a note.
 
 ## Publishing
 
