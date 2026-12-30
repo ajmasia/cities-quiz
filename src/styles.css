@@ -1,29 +1,154 @@
 :root {
-  --background: light-dark(#eaf3f6, #0f2530);
-  --accent: light-dark(#0f4c63, #e6f1f5);
-  --text: light-dark(#12303d, #e6f1f5);
+  --night: #06141f;
+  --text: #eaf7fa;
+  --shore: #7fe3ee;
+  --hot: #ff5a36;
+  --glass: rgb(7 28 42 / 68%);
+  --edge: rgb(160 230 240 / 22%);
 
-  color-scheme: light dark;
+  /* How the title, the card and the chips come in. The globe does the same: see ENTRANCE in globe.ts. */
+  --entrance: 2400ms 300ms both cubic-bezier(0.65, 0, 0.35, 1);
+  --entrance-from: translateX(-3rem) scale(0.92);
+  --bounce: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: dark;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
   color: var(--text);
-  background: var(--background);
+  background: var(--night);
 }
 
 body {
   margin: 0;
 }
 
-.page {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
-  text-align: center;
+:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 2px;
 }
 
-.page > header {
-  padding: 1rem;
+/* The sky, with some stars. The map fills it, and everything else floats over the map. */
+.page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(1px 1px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 78% 14%, #cff, transparent),
+    radial-gradient(1.5px 1.5px at 34% 68%, #fff, transparent),
+    radial-gradient(1px 1px at 63% 82%, #cff, transparent),
+    radial-gradient(1.5px 1.5px at 91% 57%, #fff, transparent),
+    radial-gradient(1px 1px at 48% 9%, #fff, transparent),
+    radial-gradient(1px 1px at 6% 84%, #fff, transparent),
+    radial-gradient(1px 1px at 26% 41%, #cff, transparent),
+    radial-gradient(1px 1px at 86% 91%, #fff, transparent),
+    radial-gradient(circle at 70% 50%, #0e3a55 0%, #071c2b 45%, #030b12 100%);
+}
+
+.card,
+.question,
+.panel {
+  box-sizing: border-box;
+  border: 1px solid var(--edge);
+  color: var(--text);
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    0 1rem 3rem rgb(0 0 0 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+/* Buttons */
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.action {
+  flex: none;
+  min-height: 3rem;
+  padding: 0 2rem;
+  border: 0;
+  border-radius: 2rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(#d34017, #b9340f);
+  box-shadow:
+    0 0.5rem 1.75rem rgb(255 90 54 / 45%),
+    inset 0 1px 0 rgb(255 255 255 / 35%);
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+
+.action:not(:disabled):hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.action:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.action:focus-visible {
+  outline-color: #fff;
+}
+
+.action-quiet {
+  border: 1px solid var(--edge);
+  color: var(--text);
+  background: none;
+  box-shadow: none;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition: background 160ms;
+  pointer-events: auto;
+}
+
+.icon-button:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.icon-button svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button .icon-filled {
+  fill: currentColor;
+}
+
+/* The start: the title at the top, the card under it and the sources at the foot. */
+
+/* The globe under the title can be turned. */
+.title {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  padding: clamp(1rem, 4vh, 2.5rem) 1.25rem 0;
+  pointer-events: none;
+  animation: enter var(--entrance);
 }
 
 .brand {
@@ -35,25 +160,24 @@ body {
 
 .brand img {
   width: clamp(2rem, 9vw, 3rem);
+  filter: drop-shadow(0 0 18px rgb(127 227 238 / 55%));
 }
 
-.page h1 {
+.title h1 {
   margin: 0;
-  font-size: clamp(2rem, 8vw, 3rem);
+  font-size: clamp(2.25rem, 9vw, 4.5rem);
+  font-weight: 800;
   line-height: 1.1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(100deg, #fff 30%, var(--shore));
+  background-clip: text;
 }
 
-.page > header > p {
-  margin: 0.5rem 0 0;
-}
-
-.page footer {
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-}
-
-.page a {
-  color: inherit;
+.title p {
+  max-width: 24rem;
+  margin: 0.5rem auto 0;
 }
 
 .settings {
@@ -70,108 +194,53 @@ body {
   margin: 0;
   padding: 0;
   border: 0;
+  pointer-events: auto;
 }
 
 .languages button {
   min-height: 2.75rem;
   padding: 0 1rem;
-  border: 2px solid var(--accent);
-  border-radius: 0.5rem;
-  font: inherit;
-  color: var(--accent);
-  background: transparent;
-  cursor: pointer;
+  border: 1px solid var(--edge);
+  border-radius: 2rem;
+  background: var(--glass);
 }
 
 .languages button[aria-pressed="true"] {
-  color: var(--background);
-  background: var(--accent);
+  color: var(--night);
+  background: #dff6fa;
 }
 
-.languages button:focus-visible {
-  outline: 3px solid #ff5a36;
-  outline-offset: 2px;
-}
-
-.sound {
-  display: grid;
-  flex: none;
-  place-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0.5rem;
-  color: var(--accent);
-  background: none;
-  cursor: pointer;
-}
-
-.sound:focus-visible {
-  outline: 3px solid #ff5a36;
-  outline-offset: 2px;
-}
-
-.sound svg {
-  width: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sound .sound-speaker {
-  fill: currentColor;
-}
-
-.action {
-  min-height: 2.75rem;
-  padding: 0 1.5rem;
-  border: 2px solid var(--accent);
-  border-radius: 0.5rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--background);
-  background: var(--accent);
-  cursor: pointer;
-}
-
-.action-quiet {
-  color: var(--accent);
-  background: transparent;
-}
-
-.action:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.action:focus-visible,
-.question button:focus-visible {
-  outline: 3px solid #ff5a36;
-  outline-offset: 2px;
-}
-
-/* It goes over the map, and scrolls inside it when it does not fit. */
+/* It scrolls inside when it does not fit. */
 .card {
-  box-sizing: border-box;
+  z-index: 2;
   width: min(24rem, 100% - 1.5rem);
-  max-height: calc(100% - 1.5rem);
+  height: fit-content;
+  max-height: calc(100% - 3rem);
   overflow-y: auto;
   margin: auto;
   padding: 1.25rem;
-  border: 0;
-  border-radius: 1rem;
-  color: var(--text);
-  background: var(--background);
-  box-shadow: 0 0.5rem 2rem #0006;
+  border-radius: 1.5rem;
 }
 
 .map > .card {
   position: absolute;
   inset: 0;
-  height: fit-content;
+  animation: rise 900ms both var(--bounce);
+}
+
+.map > .start-card {
+  inset: auto 0 3.5rem;
+  max-height: calc(100% - 13rem);
+  animation: enter var(--entrance);
+}
+
+.card::backdrop {
+  background: rgb(0 0 0 / 53%);
+}
+
+.card:focus,
+.card h2:focus {
+  outline: none;
 }
 
 .card p {
@@ -182,11 +251,6 @@ body {
 .card h3 {
   margin: 0;
   line-height: 1.2;
-}
-
-.card:focus,
-.card h2:focus {
-  outline: none;
 }
 
 .card h3 {
@@ -219,8 +283,8 @@ body {
   gap: 0.75rem;
 }
 
-.card::backdrop {
-  background: #0008;
+.start-card .action {
+  width: 100%;
 }
 
 .choice {
@@ -241,6 +305,10 @@ body {
   gap: 0.5rem;
 }
 
+.choice label {
+  position: relative;
+}
+
 .choice input {
   position: absolute;
   opacity: 0;
@@ -250,38 +318,117 @@ body {
   display: grid;
   place-content: center;
   min-height: 2.75rem;
-  border: 2px solid var(--accent);
-  border-radius: 0.5rem;
-  color: var(--accent);
+  border: 1px solid var(--edge);
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 4%);
   cursor: pointer;
-}
-
-.choice label {
-  position: relative;
+  transition:
+    background 200ms,
+    color 200ms;
 }
 
 .choice input:checked + span {
-  color: var(--background);
-  background: var(--accent);
+  color: var(--night);
+  background: linear-gradient(#f1fdff, #a9e8f0);
 }
 
 .choice input:focus-visible + span {
-  outline: 3px solid #ff5a36;
+  outline: 3px solid var(--hot);
   outline-offset: 2px;
 }
 
-.page > .question {
-  padding: 0.5rem 1rem;
+.sources {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0.875rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  animation: enter var(--entrance);
+}
+
+.sources a {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  min-height: 1.5rem;
+  padding: 0.125rem 0.625rem 0.125rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 2rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  color: #b9d6de;
+  text-decoration: none;
+  background: var(--glass);
+  transition:
+    color 160ms,
+    border-color 160ms;
+}
+
+.sources a:hover {
+  border-color: var(--shore);
+  color: #fff;
+}
+
+.sources span {
+  display: grid;
+}
+
+.sources svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* A game: the question at the top and what to do at the bottom. */
+
+.question,
+.panel {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  width: min(36rem, 100% - 1.5rem);
+  margin: 0 auto;
+  border-radius: 1.25rem;
+}
+
+/* They come in when the flight from the globe is ending: see FLIGHT in globe.ts. */
+.question {
+  top: 0.75rem;
+  padding: 0.375rem 1rem 0.75rem;
+  animation: drop 800ms 1.8s both var(--bounce);
+}
+
+.panel {
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 5.25rem;
+  padding: 0.75rem 1rem;
+  text-align: start;
+  animation: rise 500ms both var(--bounce);
+}
+
+.panel-first {
+  animation-duration: 800ms;
+  animation-delay: 2.1s;
 }
 
 .question h1 {
-  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  margin: 0;
+  font-size: clamp(1.375rem, 5.5vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .question small {
   display: block;
   font-size: 1rem;
   font-weight: 400;
+  letter-spacing: 0;
 }
 
 .question-status {
@@ -289,23 +436,12 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .question-status div {
   display: flex;
   align-items: center;
-}
-
-.question-status button:not(.sound) {
-  min-height: 2.75rem;
-  padding: 0 0.5rem;
-  border: 0;
-  border-radius: 0.5rem;
-  font: inherit;
-  text-decoration: underline;
-  color: inherit;
-  background: none;
-  cursor: pointer;
 }
 
 .question progress {
@@ -317,7 +453,7 @@ body {
   border-radius: 0.25rem;
   overflow: hidden;
   appearance: none;
-  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  background: rgb(255 255 255 / 22%);
 }
 
 /* Each browser has its own name for the bar, and drops a rule with one it does not know. */
@@ -326,23 +462,11 @@ body {
 }
 
 .question progress::-webkit-progress-value {
-  background: #ff5a36;
+  background: linear-gradient(90deg, var(--hot), #ffb37a);
 }
 
 .question progress::-moz-progress-bar {
-  background: #ff5a36;
-}
-
-/* It only grows for a long note, so the map keeps its height in most answers. */
-.panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  box-sizing: border-box;
-  min-height: 8.5rem;
-  padding: 0.5rem 1rem;
-  text-align: start;
+  background: linear-gradient(90deg, var(--hot), #ffb37a);
 }
 
 .panel p {
@@ -353,15 +477,145 @@ body {
   display: block;
 }
 
-.panel .action {
-  flex: none;
+/* The cover while the map loads, and the paper when the player wins. */
+
+.loader {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  background-color: #061a28;
 }
 
-@media (min-width: 48rem) {
-  .panel {
-    justify-content: center;
-    gap: 2rem;
-    min-height: 6.5rem;
+/* First the dark goes, and leaves the globe behind a blur that clears: see CLEARING in Loader.tsx. */
+.loader-clearing {
+  pointer-events: none;
+  animation: clear 1.2s both ease-in-out;
+}
+
+.loader-clearing > * {
+  animation: leave 500ms both ease-in;
+}
+
+.loader-mark {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 9rem;
+  height: 9rem;
+}
+
+.loader-mark img {
+  width: 4.5rem;
+  filter: drop-shadow(0 0 24px rgb(127 227 238 / 70%));
+  animation: breathe 1.6s infinite ease-in-out;
+}
+
+.loader-mark span {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-top-color: var(--shore);
+  border-radius: 50%;
+  animation: spin 1.3s infinite linear;
+}
+
+.loader-mark span + span {
+  inset: 0.75rem;
+  border-top-color: var(--hot);
+  animation: spin 1.9s infinite linear reverse;
+}
+
+/* What is under the cover waits for it to clear, and then comes in. */
+.page-closed .title,
+.page-closed .card,
+.page-closed .sources {
+  visibility: hidden;
+  animation: none;
+}
+
+.confetti {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -1rem;
+  width: 0.5rem;
+  height: 0.875rem;
+  border-radius: 1px;
+  animation: fall 3s both ease-in;
+}
+
+/* On a wide window the text goes at the left of the globe: see globeView in globe.ts. */
+@media (min-width: 56.25rem) and (min-height: 34rem) {
+  .title {
+    inset: 9vh auto auto 6vw;
+    width: 24rem;
+    padding: 0;
+    text-align: start;
+  }
+
+  .title .brand,
+  .title .settings {
+    justify-content: start;
+  }
+
+  .title h1 {
+    font-size: 3.75rem;
+  }
+
+  .title p {
+    margin-inline: 0;
+  }
+
+  .brand img {
+    width: 4rem;
+  }
+
+  .map > .start-card {
+    inset: auto auto 7vh 6vw;
+    margin: 0;
+  }
+
+  .sources {
+    inset: auto 1.25rem 1.25rem auto;
+  }
+}
+
+@media (max-width: 56.24rem) {
+  :root {
+    --entrance-from: translateY(3rem) scale(0.92);
+  }
+}
+
+/* A low window: without the text under the title, the card does not reach it. */
+@media (max-height: 46rem) {
+  .title {
+    top: 3vh;
+    padding-top: 0;
+  }
+
+  .title p {
+    display: none;
+  }
+
+  .map > .start-card {
+    bottom: 3.25rem;
+    max-height: calc(100% - 11rem);
+  }
+}
+
+@media (min-width: 56.25rem) and (min-height: 34rem) and (max-height: 46rem) {
+  .map > .start-card {
+    bottom: 3.5vh;
   }
 }
 
@@ -373,16 +627,17 @@ body {
   }
 }
 
-/* A phone on its side: the heading takes one line, to leave the height to the map. */
-@media (max-height: 30rem) {
-  .page > header {
+/* A phone on its side: everything takes one line, to leave the height to the map. */
+@media (max-height: 33.99rem) and (orientation: landscape) {
+  .title {
+    top: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.25rem 1rem;
+    padding: 0.375rem 1rem;
   }
 
-  .page h1 {
+  .title h1 {
     font-size: 1.5rem;
   }
 
@@ -390,27 +645,49 @@ body {
     width: 2rem;
   }
 
-  .page > header > p {
-    display: none;
-  }
-
   .settings {
     margin: 0;
   }
 
-  .page footer {
-    padding: 0.125rem 1rem;
+  /* The two choices go side by side, and the sources at the side of the card. */
+  .map > .start-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+    inset: auto 8.25rem 0.75rem;
+    width: auto;
+    max-width: 36rem;
+    max-height: calc(100% - 4.5rem);
+    padding-block: 1rem;
   }
 
-  /* The question goes beside the numbers, to leave the height to the map. */
-  .page > .question {
+  .start-card > :not(.choice) {
+    grid-column: 1 / -1;
+  }
+
+  .start-card p {
+    margin: 0 0 0.5rem;
+    line-height: 1.3;
+  }
+
+  .sources {
+    inset: auto 0.75rem 0.75rem auto;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .question {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0 2rem;
+    top: 0.5rem;
+    width: min(50rem, 100% - 1.5rem);
+    padding: 0.125rem 1rem 0.375rem;
   }
 
   .question h1 {
     grid-row: 1;
+    align-self: center;
     text-align: start;
   }
 
@@ -424,29 +701,83 @@ body {
     margin: 0;
   }
 
-  /* The two choices go side by side, so the button to play is in view. */
-  .start-card {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 1rem;
-    width: min(36rem, 100% - 1.5rem);
-  }
-
-  .start-card > :not(.choice) {
-    grid-column: 1 / -1;
-  }
-
-  .start-card p {
-    margin: 0 0 0.5rem;
-  }
-
-  .start-card .action {
-    justify-self: center;
-  }
-
   .panel {
-    min-height: 4.5rem;
+    bottom: 0.5rem;
+    min-height: 3.25rem;
     padding: 0.25rem 1rem;
     line-height: 1.3;
+  }
+}
+
+@media (max-width: 45rem) and (max-height: 33.99rem) and (orientation: landscape) {
+  .map > .start-card {
+    left: 0.75rem;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: var(--entrance-from);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
+}
+
+@keyframes clear {
+  from {
+    background-color: #061a28;
+    backdrop-filter: blur(40px);
+  }
+
+  to {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    scale: 1.08;
+  }
+}
+
+@keyframes fall {
+  to {
+    transform: translate(3rem, 110vh) rotate(900deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

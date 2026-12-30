@@ -1,12 +1,31 @@
 import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Layer, Map, Marker, Source, type ErrorEvent, type MapRef } from "react-map-gl/maplibre";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Map, Marker, type ErrorEvent, type MapRef } from "react-map-gl/maplibre";
 
+import { isMotionReduced } from "../fx/motion";
 import type { Position } from "../game/locate";
 import type { Messages } from "../i18n/messages";
-import { EUROPE, EUROPE_CENTER, europeWith, furthestZoom, keepInArea, MAX_ZOOM } from "./camera";
-import { mapStyle } from "./style";
+import { AnswerLine } from "./AnswerLine";
+import {
+  centreOf,
+  EUROPE,
+  EUROPE_CENTER,
+  europeWith,
+  furthestZoom,
+  keepInArea,
+  MAX_ZOOM,
+  type Size,
+} from "./camera";
+import { flyToMap, placeGlobe, turnGlobe } from "./globe";
+import { BORDER_FADE, BORDER_OPACITY, gameLayers, globeLayers, mapStyle } from "./style";
 import { ZoomButton } from "./ZoomButton";
 
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -19,9 +38,17 @@ type Status = "loading" | "ready" | "noWebgl" | "mapFailed";
 /** The keys that move or zoom the map, so the pin goes to its centre. */
 const AIMING_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "=", "-"];
 
+export interface Mark {
+  /** The code of the country, as in the borders. */
+  code: string;
+  color: string;
+}
+
 /** What a game shows on the map and what the player does on it. */
 export interface MapGame {
   pin: Position | undefined;
+  /** The countries already asked, with a colour that says how close each guess was. */
+  marks: Mark[];
   /** The capital that was asked, once the player has confirmed the pin. */
   answer: Position | undefined;
   /** While the player moves the map with the keyboard, the pin moves with it. */
@@ -31,34 +58,64 @@ export interface MapGame {
 
 interface Props {
   text: Messages;
+  /** The page has stopped covering the map. */
+  isOpen: boolean;
+  /** The map has loaded, or never will. */
+  onReady: () => void;
   game: MapGame | undefined;
   /** What goes over the map once it has loaded. */
   children?: ReactNode;
 }
 
-/** Moves the map until the pin and the capital are in view. */
-function showBoth(map: MapRef | null, pin: Position, answer: Position, duration: number) {
-  const bounds = new maplibregl.LngLatBounds()
-    .extend([pin.longitude, pin.latitude])
-    .extend([answer.longitude, answer.latitude]);
+/** Free pixels between the panels that float over the map and what has to be seen. */
+const GAP = 8;
 
-  const height = map?.getContainer().clientHeight ?? 0;
+/**
+ * What the panels of a game cover at the top and at the bottom of the map. It is read from the page,
+ * because they grow with a long question or note. Their animations do not change these numbers.
+ */
+function covered(frame: HTMLElement | null) {
+  const question = frame?.parentElement?.querySelector<HTMLElement>(".question");
+  const panel = frame?.parentElement?.querySelector<HTMLElement>(".panel");
 
-  const padding = Math.min(64, height / 4);
-
-  // The zoom buttons are on the right.
-  map?.fitBounds(bounds, {
-    padding: { top: padding, bottom: padding, left: padding, right: 80 },
-    maxZoom: 6,
-    duration,
-  });
+  return {
+    top: question ? question.offsetTop + question.offsetHeight + GAP : 0,
+    bottom: frame && panel ? frame.clientHeight - panel.offsetTop + GAP : 0,
+    left: 0,
+    right: 0,
+  };
 }
 
-export function EuropeMap({ text, game, children }: Props) {
+/** The room that a pin takes over its place, in pixels. */
+const PIN_HEIGHT = 56;
+
+/** The colour of each country already asked, as MapLibre reads it. */
+function colorsOf(marks: Mark[]): string | maplibregl.ExpressionSpecification {
+  if (marks.length === 0) return "transparent";
+
+  const pairs = marks.flatMap(({ code, color }) => [code, color]);
+
+  // Its type cannot say that the list goes on in pairs.
+  return [
+    "match",
+    ["get", "code"],
+    ...pairs,
+    "transparent",
+  ] as unknown as maplibregl.ExpressionSpecification;
+}
+
+export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
   const map = useRef<MapRef>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** The player moves the map with the keyboard, and the pin stays at its centre. */
   const isAiming = useRef(false);
+  /** Out of a game and during the flight, nothing holds the camera. */
+  const isFree = useRef(true);
+  /** The player has a finger or a button down on the map. */
+  const isHeld = useRef(false);
+  const hasPlayed = useRef(false);
+  /** What the panels cover, as it was when the camera last moved for them. */
+  const hud = useRef({ top: 0, bottom: 0, left: 0, right: 0 });
   /** The part of the world the camera stays on. */
   const area = useRef(EUROPE);
   const [status, setStatus] = useState<Status>("loading");
@@ -67,22 +124,153 @@ export function EuropeMap({ text, game, children }: Props) {
   const { pin, answer } = game ?? {};
   const isPlacing = game !== undefined && answer === undefined;
 
+  const isIntro = game === undefined;
+  const marks = game?.marks;
+
+  const fullSize = useCallback((): Size => {
+    const { clientWidth: width = 0, clientHeight: height = 0 } = frame.current ?? {};
+
+    return { width, height };
+  }, []);
+
+  /** The part of the map that no panel covers. */
+  const sizeOfMap = useCallback((): Size => {
+    const { width, height } = fullSize();
+
+    return { width, height: height - hud.current.top - hud.current.bottom };
+  }, [fullSize]);
+
+  /** Moves the map until the pin and the capital are in view, and no panel or button covers them. */
+  const showBoth = useCallback(
+    (from: Position, to: Position, duration: number) => {
+      const bounds = new maplibregl.LngLatBounds()
+        .extend([from.longitude, from.latitude])
+        .extend([to.longitude, to.latitude]);
+
+      const now = covered(frame.current);
+      const free = Math.min(56, (fullSize().height - now.top - now.bottom) / 5);
+
+      // The map already leaves room for the panels of the question, and the answer can be taller. The
+      // pin goes up from its place, and the zoom buttons are on the right.
+      map.current?.fitBounds(bounds, {
+        padding: {
+          top: Math.max(now.top - hud.current.top, 0) + Math.max(free, PIN_HEIGHT),
+          bottom: Math.max(now.bottom - hud.current.bottom, 0) + free / 2,
+          left: 48,
+          right: 80,
+        },
+        maxZoom: 6,
+        duration,
+      });
+    },
+    [fullSize],
+  );
+
   // MapLibre names its canvas only once, when it creates the map.
   useEffect(() => {
-    if (status === "ready") map.current?.getCanvas().setAttribute("aria-label", text.map);
-  }, [status, text]);
+    const canvas = map.current?.getCanvas();
+
+    if (status !== "ready" || !canvas) return;
+
+    canvas.setAttribute("aria-label", text.map);
+    // The keyboard does nothing on the globe, so it does not stop there.
+    canvas.tabIndex = isIntro ? -1 : 0;
+  }, [status, text, isIntro]);
+
+  useEffect(() => {
+    const world = map.current?.getMap();
+
+    if (status !== "ready" || !world) return;
+
+    const codes = marks?.map(({ code }) => code) ?? [];
+
+    // MapLibre does nothing when they are the same as before.
+    world.setFilter("marks", ["in", ["get", "code"], ["literal", codes]]);
+    world.setPaintProperty("marks", "fill-color", colorsOf(marks ?? []));
+  }, [marks, status]);
+
+  // From space there are only continents: the borders come with the flight.
+  useEffect(() => {
+    const world = map.current?.getMap();
+
+    if (status !== "ready" || !world) return;
+
+    const setVisible = (layers: string[], isVisible: boolean) => {
+      for (const layer of layers) {
+        world.setLayoutProperty(layer, "visibility", isVisible ? "visible" : "none");
+      }
+    };
+
+    world.setPaintProperty("borders", "line-opacity", isIntro ? 0 : BORDER_OPACITY);
+
+    if (isIntro) {
+      setVisible(globeLayers, true);
+
+      // Coming back from a game, the borders fade before they go.
+      const timer = setTimeout(
+        () => setVisible(gameLayers, false),
+        hasPlayed.current ? BORDER_FADE : 0,
+      );
+
+      return () => clearTimeout(timer);
+    }
+
+    // The globe is under the map until all of it has been drawn.
+    const hideGlobe = () => setVisible(globeLayers, false);
+
+    setVisible(gameLayers, true);
+    world.once("idle", hideGlobe);
+
+    return () => {
+      world.off("idle", hideGlobe);
+    };
+  }, [isIntro, status]);
+
+  useEffect(() => {
+    const world = map.current?.getMap();
+
+    if (!isOpen || status !== "ready" || !isIntro || !world) return;
+
+    isFree.current = true;
+
+    return turnGlobe(world, {
+      isFirst: !hasPlayed.current,
+      mapZoom: furthestZoom(sizeOfMap(), EUROPE),
+      size: fullSize,
+      isHeld: () => isHeld.current,
+    });
+  }, [isIntro, status, isOpen, fullSize, sizeOfMap]);
+
+  // The game starts with a flight from space to Europe, while the globe becomes flat.
+  useEffect(() => {
+    const world = map.current?.getMap();
+
+    if (isIntro || !world) return;
+
+    hasPlayed.current = true;
+    hud.current = covered(frame.current);
+
+    const landing = { zoom: furthestZoom(sizeOfMap(), EUROPE), padding: hud.current };
+
+    return flyToMap(world, landing, () => {
+      area.current = EUROPE;
+      isFree.current = false;
+    });
+  }, [isIntro, sizeOfMap]);
 
   // Every question starts with all of Europe in view, and the keyboard on the map.
   useEffect(() => {
     if (!isPlacing) return;
 
+    map.current?.getCanvas().focus();
+
+    // The flight to the first question goes to the same place.
+    if (isFree.current) return;
+
     isAiming.current = false;
     area.current = EUROPE;
-    map.current?.easeTo({
-      center: [EUROPE_CENTER.longitude, EUROPE_CENTER.latitude],
-      zoom: 0,
-    });
-    map.current?.getCanvas().focus();
+    hud.current = covered(frame.current);
+    map.current?.easeTo({ center: EUROPE_CENTER, zoom: 0, padding: hud.current });
   }, [isPlacing]);
 
   useEffect(() => {
@@ -90,29 +278,46 @@ export function EuropeMap({ text, game, children }: Props) {
 
     isAiming.current = false;
     area.current = europeWith([pin, answer]);
-    showBoth(map.current, pin, answer, 500);
-  }, [pin, answer]);
-
-  function sizeOfMap() {
-    const { clientWidth: width = 0, clientHeight: height = 0 } = frame.current ?? {};
-
-    return { width, height };
-  }
-
-  function start() {
-    // The map always points north: turning it would only make the game confusing.
-    map.current?.getMap().touchZoomRotate.disableRotation();
-    map.current?.getMap().keyboard.disableRotation();
-    updateZoomLimit();
-    // MapLibre also says that the map has loaded after its borders have failed.
-    setStatus((current) => (current === "loading" ? "ready" : current));
-  }
+    showBoth(pin, answer, 900);
+  }, [pin, answer, showBoth]);
 
   function updateZoomLimit() {
     const zoom = map.current?.getZoom() ?? 0;
 
     if (zoom >= MAX_ZOOM - 0.01) setZoomLimit("in");
     else setZoomLimit(zoom <= furthestZoom(sizeOfMap(), area.current) + 0.01 ? "out" : undefined);
+  }
+
+  function handleResize() {
+    const world = map.current?.getMap();
+
+    if (!world) return;
+
+    if (isIntro) {
+      // A globe that turns takes its new size by itself.
+      if (isMotionReduced()) placeGlobe(world, fullSize());
+    } else if (!isFree.current) {
+      hud.current = covered(frame.current);
+      world.jumpTo({ padding: hud.current });
+      updateZoomLimit();
+
+      if (pin && answer) showBoth(pin, answer, 0);
+    }
+  }
+
+  /** The last step out goes to where the whole area is in view, and not only as far. */
+  function zoomOut() {
+    const furthest = furthestZoom(sizeOfMap(), area.current);
+    const zoom = (map.current?.getZoom() ?? 0) - 1;
+
+    if (zoom > furthest) map.current?.easeTo({ zoom });
+    else map.current?.easeTo({ zoom: furthest, center: centreOf(area.current) });
+  }
+
+  function start() {
+    // MapLibre also says that the map has loaded after its borders have failed.
+    setStatus((current) => (current === "loading" ? "ready" : current));
+    onReady();
   }
 
   /** Leaves the visible area in the page while the map is still, where the browser tests read it. */
@@ -127,7 +332,10 @@ export function EuropeMap({ text, game, children }: Props) {
   }
 
   function placePin({ lat, lng }: maplibregl.LngLat) {
-    if (isPlacing) game.onPin({ latitude: lat, longitude: lng }, isAiming.current);
+    // A tap during the flight would fall on a globe that is moving.
+    if (isPlacing && !isFree.current) {
+      game.onPin({ latitude: lat, longitude: lng }, isAiming.current);
+    }
   }
 
   function placePinAtCentre() {
@@ -135,13 +343,16 @@ export function EuropeMap({ text, game, children }: Props) {
   }
 
   function handleMove() {
+    // The globe has no pin and no limits.
+    if (isFree.current) return;
+
     updateZoomLimit();
 
     if (isAiming.current) placePinAtCentre();
   }
 
   function handleKey(event: KeyboardEvent) {
-    if (!isPlacing || event.target !== map.current?.getCanvas()) return;
+    if (!isPlacing || isFree.current || event.target !== map.current?.getCanvas()) return;
 
     if (event.key === "Enter" && !event.repeat) {
       // The same key press must not reach the button that takes the focus next.
@@ -166,6 +377,15 @@ export function EuropeMap({ text, game, children }: Props) {
     isAiming.current = false;
   }
 
+  function hold() {
+    stopAiming();
+    isHeld.current = true;
+  }
+
+  function letGo() {
+    isHeld.current = false;
+  }
+
   function fail({ error }: ErrorEvent) {
     console.error(error);
 
@@ -174,6 +394,8 @@ export function EuropeMap({ text, game, children }: Props) {
     } else {
       setStatus((current) => (current === "loading" ? "mapFailed" : current));
     }
+
+    onReady();
   }
 
   if (status === "noWebgl" || status === "mapFailed") {
@@ -190,16 +412,18 @@ export function EuropeMap({ text, game, children }: Props) {
       className="map"
       aria-busy={status === "loading"}
       onKeyDownCapture={handleKey}
-      onPointerDownCapture={stopAiming}
+      onPointerDownCapture={hold}
+      onPointerUpCapture={letGo}
+      onPointerCancelCapture={letGo}
       onWheelCapture={stopAiming}
     >
       <Map
         ref={map}
         mapLib={maplibregl}
         mapStyle={mapStyle}
-        initialViewState={EUROPE_CENTER}
+        initialViewState={{ longitude: -40, latitude: 22, zoom: 0 }}
         transformConstrain={(center, zoom) =>
-          keepInArea(sizeOfMap(), area.current, center, zoom, isAiming.current)
+          isFree.current ? { center, zoom } : keepInArea(sizeOfMap(), area.current, center, zoom)
         }
         maxPitch={0}
         dragRotate={false}
@@ -210,25 +434,11 @@ export function EuropeMap({ text, game, children }: Props) {
         onMoveStart={clearBounds}
         onMove={handleMove}
         onIdle={publishBounds}
-        onResize={() => pin && answer && showBoth(map.current, pin, answer, 0)}
+        onResize={handleResize}
         onClick={({ lngLat }) => placePin(lngLat)}
         onError={fail}
       >
-        {pin && answer && (
-          <Source
-            type="geojson"
-            data={{
-              type: "LineString",
-              coordinates: [pin, answer].map(({ longitude, latitude }) => [longitude, latitude]),
-            }}
-          >
-            <Layer
-              type="line"
-              layout={{ "line-cap": "round" }}
-              paint={{ "line-color": "#ff5a36", "line-width": 3, "line-dasharray": [1, 2] }}
-            />
-          </Source>
-        )}
+        {pin && answer && <AnswerLine pin={pin} capital={answer} />}
         {answer && (
           <Marker longitude={answer.longitude} latitude={answer.latitude}>
             <span className="map-capital" />
@@ -261,11 +471,11 @@ export function EuropeMap({ text, game, children }: Props) {
             label={text.zoomOut}
             sign="−"
             isAtLimit={zoomLimit === "out"}
-            onZoom={() => map.current?.zoomOut()}
+            onZoom={zoomOut}
           />
         </div>
       )}
-      {status === "loading" ? <output className="map-loading">{text.mapLoading}</output> : children}
+      {status === "ready" && children}
     </div>
   );
 }

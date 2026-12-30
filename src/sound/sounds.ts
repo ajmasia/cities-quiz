@@ -8,6 +8,12 @@ interface Note {
 
 /** Every sound of the game, as the notes the browser plays. */
 export const sounds = {
+  launch: [
+    { pitch: 196, start: 0, length: 0.9 },
+    { pitch: 294, start: 0.16, length: 0.8 },
+    { pitch: 392, start: 0.32, length: 0.7 },
+    { pitch: 587, start: 0.48, length: 0.9 },
+  ],
   pin: [{ pitch: 660, start: 0, length: 0.12 }],
   right: [
     { pitch: 659, start: 0, length: 0.18 },

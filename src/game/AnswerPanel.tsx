@@ -19,7 +19,7 @@ interface Props {
 /** What the player sees once the pin is confirmed. */
 export function AnswerPanel({ text, language, guess, isLast, onNext }: Props) {
   const next = useRef<HTMLButtonElement>(null);
-  const { country, nearest, distance, isRight } = guess;
+  const { country, nearest, distance, cost, isRight } = guess;
 
   const shownAt = useRef(0);
 
@@ -42,7 +42,10 @@ export function AnswerPanel({ text, language, guess, isLast, onNext }: Props) {
           {isRight ? text.right : text.wrong} {country.capital.name[language]},{" "}
           {country.name[language]}
         </strong>
-        <span>{text.distance(distance.toLocaleString(language), nearest.name[language])}</span>
+        <span>
+          {text.distance(distance.toLocaleString(language), nearest.name[language])}{" "}
+          {cost > 0 && text.cost(cost.toLocaleString(language))}
+        </span>
         {exceptions[country.code] && <span>{exceptions[country.code]!.note[language]}</span>}
       </output>
       <button
