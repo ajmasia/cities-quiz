@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.E2E_PORT ?? 4173);
-const baseURL = `http://localhost:${port}`;
+// The path of the published site: the tests run where the players do.
+const baseURL = `http://localhost:${port}/cities-quiz/`;
 
 export default defineConfig({
   testDir: "e2e",
