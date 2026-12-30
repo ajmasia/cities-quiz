@@ -5,7 +5,7 @@ import { Layer, Map, Marker, Source, type ErrorEvent, type MapRef } from "react-
 
 import type { Position } from "../game/locate";
 import type { Messages } from "../i18n/messages";
-import { EUROPE_CENTER, furthestZoom, keepEurope, MAX_ZOOM } from "./camera";
+import { EUROPE, EUROPE_CENTER, europeWith, furthestZoom, keepInArea, MAX_ZOOM } from "./camera";
 import { mapStyle } from "./style";
 import { ZoomButton } from "./ZoomButton";
 
@@ -43,7 +43,14 @@ function showBoth(map: MapRef | null, pin: Position, answer: Position, duration:
 
   const height = map?.getContainer().clientHeight ?? 0;
 
-  map?.fitBounds(bounds, { padding: Math.min(64, height / 4), maxZoom: 6, duration });
+  const padding = Math.min(64, height / 4);
+
+  // The zoom buttons are on the right.
+  map?.fitBounds(bounds, {
+    padding: { top: padding, bottom: padding, left: padding, right: 80 },
+    maxZoom: 6,
+    duration,
+  });
 }
 
 export function EuropeMap({ text, game, children }: Props) {
@@ -51,6 +58,8 @@ export function EuropeMap({ text, game, children }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   /** The player moves the map with the keyboard, and the pin stays at its centre. */
   const isAiming = useRef(false);
+  /** The part of the world the camera stays on. */
+  const area = useRef(EUROPE);
   const [status, setStatus] = useState<Status>("loading");
   const [zoomLimit, setZoomLimit] = useState<"in" | "out">();
 
@@ -67,6 +76,7 @@ export function EuropeMap({ text, game, children }: Props) {
     if (!isPlacing) return;
 
     isAiming.current = false;
+    area.current = EUROPE;
     map.current?.easeTo({
       center: [EUROPE_CENTER.longitude, EUROPE_CENTER.latitude],
       zoom: 0,
@@ -78,6 +88,7 @@ export function EuropeMap({ text, game, children }: Props) {
     if (!pin || !answer) return;
 
     isAiming.current = false;
+    area.current = europeWith([pin, answer]);
     showBoth(map.current, pin, answer, 500);
   }, [pin, answer]);
 
@@ -100,7 +111,7 @@ export function EuropeMap({ text, game, children }: Props) {
     const zoom = map.current?.getZoom() ?? 0;
 
     if (zoom >= MAX_ZOOM - 0.01) setZoomLimit("in");
-    else setZoomLimit(zoom <= furthestZoom(sizeOfMap()) + 0.01 ? "out" : undefined);
+    else setZoomLimit(zoom <= furthestZoom(sizeOfMap(), area.current) + 0.01 ? "out" : undefined);
   }
 
   /** Leaves the visible area in the page while the map is still, where the browser tests read it. */
@@ -139,7 +150,10 @@ export function EuropeMap({ text, game, children }: Props) {
       else placePinAtCentre();
     }
 
-    if (AIMING_KEYS.includes(event.key) && !isAiming.current) {
+    // With one of these, the key belongs to the browser.
+    const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+
+    if (AIMING_KEYS.includes(event.key) && !hasModifier && !isAiming.current) {
       isAiming.current = true;
 
       if (pin) map.current?.jumpTo({ center: [pin.longitude, pin.latitude] });
@@ -184,7 +198,7 @@ export function EuropeMap({ text, game, children }: Props) {
         mapStyle={mapStyle}
         initialViewState={EUROPE_CENTER}
         transformConstrain={(center, zoom) =>
-          keepEurope(sizeOfMap(), center, zoom, isAiming.current)
+          keepInArea(sizeOfMap(), area.current, center, zoom, isAiming.current)
         }
         maxPitch={0}
         dragRotate={false}
