@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+The game, written again from scratch, and the first version of it that can be played.
+
 ### Added
 
 - Locate, the first way to play: find 10 or all 45 capitals of Europe, in normal or easy, before you run out of kilometres.
@@ -26,5 +30,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 The original game: find 16 European cities on an unlabelled Google map with a budget of 1500 km.
 
-[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/ajmasia/cities-quiz/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/ajmasia/cities-quiz/tree/v1.0.0
