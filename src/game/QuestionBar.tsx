@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
@@ -11,9 +11,11 @@ interface Props {
   /** The place in the game of the capital on screen, from zero. */
   current: number;
   onLeave: () => void;
+  /** What goes beside the button to leave. */
+  children: ReactNode;
 }
 
-export function QuestionBar({ text, language, game, current, onLeave }: Props) {
+export function QuestionBar({ text, language, game, current, onLeave, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { questions, difficulty, left } = game;
   const country = questions[current]!;
@@ -23,9 +25,12 @@ export function QuestionBar({ text, language, game, current, onLeave }: Props) {
       <div className="question-status">
         <span>{text.progress(current + 1, questions.length)}</span>
         <span>{text.left(left.toLocaleString(language))}</span>
-        <button type="button" onClick={() => dialog.current?.showModal()}>
-          {text.leave}
-        </button>
+        <div>
+          {children}
+          <button type="button" onClick={() => dialog.current?.showModal()}>
+            {text.leave}
+          </button>
+        </div>
       </div>
       <progress aria-hidden="true" value={left} max={questions.length * BUDGET_PER_CAPITAL} />
       <h1 aria-live="polite">

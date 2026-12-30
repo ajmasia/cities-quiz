@@ -5,6 +5,7 @@ export const languageNames: Translated = { en: "English", es: "Español" };
 const en = {
   tagline: "Learn the capitals of the world by placing them on a map.",
   language: "Language",
+  sound: "Sound",
   map: "Map of Europe. Move it with the arrow keys and zoom with plus and minus. In a game, Enter places the pin at the centre and confirms it.",
   mapLoading: "Loading the map…",
   zoomIn: "Zoom in",
@@ -51,6 +52,7 @@ export const messages: Record<Language, Messages> = {
   es: {
     tagline: "Aprende las capitales del mundo situándolas en un mapa.",
     language: "Idioma",
+    sound: "Sonido",
     map: "Mapa de Europa. Muévelo con las flechas y cambia el zoom con más y menos. En una partida, Intro pone el pin en el centro y lo confirma.",
     mapLoading: "Cargando el mapa…",
     zoomIn: "Acercar",

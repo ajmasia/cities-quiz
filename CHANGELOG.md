@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
+
+### Fixed
+
+- After a guess, a screen reader says the answer and not only the name of the next button.
+- A double tap on Confirm no longer skips the answer.
+
 ## [2.0.0] - 2026-12-30
 
 The game, written again from scratch, and the first version of it that can be played.

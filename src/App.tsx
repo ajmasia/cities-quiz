@@ -11,6 +11,8 @@ import { LanguagePicker } from "./i18n/LanguagePicker";
 import { messages } from "./i18n/messages";
 import logo from "./logo.svg";
 import { EuropeMap } from "./map/EuropeMap";
+import { SoundButton } from "./sound/SoundButton";
+import { useSound } from "./sound/useSound";
 
 /** What the player is looking at. */
 type Screen = "start" | "question" | "answer" | "result";
@@ -20,6 +22,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>("start");
   const [game, setGame] = useState<Game>();
   const [pin, setPin] = useState<Position>();
+  const sound = useSound();
   const text = messages[language];
 
   useEffect(() => {
@@ -32,15 +35,29 @@ export function App() {
     setScreen("question");
   }
 
+  function placePin(nextPin: Position, isAiming: boolean) {
+    setPin(nextPin);
+
+    if (!isAiming) sound.play("pin");
+  }
+
   function confirm() {
     if (!game || !pin) return;
 
-    setGame(answer(game, pin));
+    const nextGame = answer(game, pin);
+    const outcome = outcomeOf(nextGame);
+
+    if (outcome !== "playing") sound.play(outcome);
+    else sound.play(nextGame.guesses.at(-1)?.isRight ? "right" : "wrong");
+
+    setGame(nextGame);
     setScreen("answer");
   }
 
   const isPlaying = game && (screen === "question" || screen === "answer");
   const guess = screen === "answer" ? game?.guesses.at(-1) : undefined;
+
+  const soundButton = <SoundButton label={text.sound} isOn={sound.isOn} onToggle={sound.toggle} />;
 
   return (
     <main className={isPlaying ? "page page-playing" : "page"}>
@@ -51,7 +68,9 @@ export function App() {
           game={game}
           current={game.guesses.length - (guess ? 1 : 0)}
           onLeave={() => setScreen("start")}
-        />
+        >
+          {soundButton}
+        </QuestionBar>
       ) : (
         <header>
           <div className="brand">
@@ -59,14 +78,17 @@ export function App() {
             <h1>Cities Quiz</h1>
           </div>
           <p>{text.tagline}</p>
-          <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
+          <div className="settings">
+            <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
+            {soundButton}
+          </div>
         </header>
       )}
       <EuropeMap
         text={text}
         game={
           isPlaying
-            ? { pin, answer: guess?.country.capital, onPin: setPin, onConfirm: confirm }
+            ? { pin, answer: guess?.country.capital, onPin: placePin, onConfirm: confirm }
             : undefined
         }
       >
