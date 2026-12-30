@@ -1,0 +1,130 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const mapOf = (page: Page) => page.getByRole("region", { name: "Map of Europe" });
+
+async function openMap(page: Page) {
+  await page.goto("./");
+  await expect(mapOf(page)).toBeVisible();
+}
+
+/** Leaves out what changes with the focus and not with the map. */
+const mapOnly = ".map-zoom { opacity: 0 !important } canvas { outline: none !important }";
+
+/** Waits until the map stops changing and returns what it looks like. */
+async function settledMap(page: Page): Promise<string> {
+  let previous = "";
+
+  await expect(async () => {
+    const current = (await mapOf(page).screenshot({ style: mapOnly })).toString("base64");
+    const isSettled = current === previous;
+
+    previous = current;
+    expect(isSettled).toBe(true);
+  }).toPass({ intervals: [250] });
+
+  return previous;
+}
+
+async function expectChange(page: Page, action: () => Promise<void>) {
+  const before = await settledMap(page);
+
+  await action();
+  expect(await settledMap(page)).not.toBe(before);
+}
+
+test("the map moves and zooms with the mouse", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no mouse");
+  await openMap(page);
+  await mapOf(page).hover();
+
+  await expectChange(page, () => page.mouse.wheel(0, -400));
+
+  await expectChange(page, async () => {
+    await page.mouse.down();
+    await page.mouse.move(400, 400, { steps: 5 });
+    await page.mouse.up();
+  });
+});
+
+test("the map moves and zooms by touch", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "a desktop has no touch");
+  await openMap(page);
+
+  const box = await mapOf(page).boundingBox();
+  const client = await page.context().newCDPSession(page);
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
+
+  // Each finger goes from its first position to its last one in ten steps.
+  const swipe = async (fingers: { from: number; to: number }[]) => {
+    for (let step = 0; step <= 10; step += 1) {
+      await client.send("Input.dispatchTouchEvent", {
+        type: step === 0 ? "touchStart" : "touchMove",
+        touchPoints: fingers.map(({ from, to }, id) => ({
+          id,
+          x: x + from + ((to - from) * step) / 10,
+          y,
+        })),
+      });
+    }
+
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+
+  await expectChange(page, () =>
+    swipe([
+      { from: -30, to: -120 },
+      { from: 30, to: 120 },
+    ]),
+  );
+
+  await expectChange(page, () => swipe([{ from: 80, to: -80 }]));
+});
+
+test("the map moves and zooms with the keyboard and its buttons", async ({ page }) => {
+  await openMap(page);
+  await mapOf(page).focus();
+
+  await expectChange(page, () => page.keyboard.press("+"));
+  await expectChange(page, () => page.keyboard.press("ArrowRight"));
+  await expectChange(page, () => page.getByRole("button", { name: "Zoom out" }).press("Enter"));
+  await expectChange(page, () => page.getByRole("button", { name: "Zoom in" }).press("Enter"));
+});
+
+test("the map loads without asking any other site", async ({ page, baseURL }) => {
+  const requests: string[] = [];
+
+  page.on("request", (request) => requests.push(request.url()));
+  await openMap(page);
+  await settledMap(page);
+
+  expect(requests.some((url) => url.includes("borders"))).toBe(true);
+
+  expect(
+    requests.filter((url) => ![new URL(baseURL!).origin, "null"].includes(new URL(url).origin)),
+  ).toEqual([]);
+});
+
+test("the map takes the language the player chooses", async ({ page }) => {
+  await openMap(page);
+  await page.getByRole("button", { name: "Español" }).click();
+
+  await expect(page.getByRole("region", { name: "Mapa de Europa" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Acercar" })).toBeVisible();
+});
+
+test("a map that cannot be loaded gives a message", async ({ page }) => {
+  await page.route("**/borders*", (route) => route.abort());
+  await page.goto("./");
+
+  await expect(page.getByRole("alert")).toContainText("The map could not be loaded");
+});
+
+test("a browser without WebGL gives a message", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("./");
+
+  await expect(page.getByRole("alert")).toContainText("This browser cannot draw the map");
+});

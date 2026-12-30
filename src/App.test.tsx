@@ -34,3 +34,9 @@ test("the player can change the language", () => {
   expect(screen.getByRole("button", { name: "Español" })).toHaveAttribute("aria-pressed", "true");
   expect(document.documentElement.lang).toBe("es");
 });
+
+test("a browser without WebGL gets a message instead of the map", async () => {
+  render(<App />);
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("This browser cannot draw the map");
+});
