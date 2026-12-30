@@ -20,8 +20,8 @@ const SOURCE =
 
 const OUTPUT = new URL("../src/map/borders.json", import.meta.url);
 
-/** Europe with room around it. It must cover MAP_BOUNDS in src/map/style.ts. */
-const AREA = { west: -60, south: 10, east: 90, north: 82 };
+/** Europe with room around it: the part of the map that can be seen from close. */
+const DETAILED = { west: -60, south: 10, east: 90, north: 82 };
 
 /** A point inside Crimea, which Natural Earth draws as part of Russia. */
 const CRIMEA: Position = [34.2, 45.2];
@@ -44,12 +44,6 @@ function outerRing(polygon: Polygon): Position[] {
   if (!ring) throw new Error("A polygon has no outer ring");
 
   return ring;
-}
-
-function isInArea(polygon: Polygon): boolean {
-  const { west, south, east, north } = box(outerRing(polygon));
-
-  return west < AREA.east && east > AREA.west && south < AREA.north && north > AREA.south;
 }
 
 /** Whether the point is inside the polygon's outer ring: a line from it crosses the ring an odd number of times. */
@@ -102,17 +96,33 @@ function joinRings(first: Position[], second: Position[]): Position[] {
 
 function round(polygon: Polygon): Polygon {
   const { west, east } = box(outerRing(polygon));
-  // About 1 km for most countries, and 100 m for the ones that 1 km would deform.
-  const decimals = east - west < 0.5 ? 3 : 2;
+  const isSmall = east - west < 0.5;
 
-  return polygon.map((ring) => {
-    const rounded = ring.map((point): Position => [
-      Number(point[0].toFixed(decimals)),
-      Number(point[1].toFixed(decimals)),
-    ]);
+  // It depends on the point and not on its country, so that neighbours keep the same border.
+  const decimalsFor = ([longitude, latitude]: Position): number => {
+    const isDetailed =
+      longitude > DETAILED.west &&
+      longitude < DETAILED.east &&
+      latitude > DETAILED.south &&
+      latitude < DETAILED.north;
 
-    return rounded.filter((point, index) => String(point) !== String(rounded[index - 1]));
-  });
+    // About 10 km far from Europe and 1 km in it, or 100 m for the shapes that 1 km would deform.
+    if (!isDetailed) return 1;
+
+    return isSmall ? 3 : 2;
+  };
+
+  return polygon
+    .map((ring) => {
+      const rounded = ring.map((point): Position => {
+        const decimals = decimalsFor(point);
+
+        return [Number(point[0].toFixed(decimals)), Number(point[1].toFixed(decimals))];
+      });
+
+      return rounded.filter((point, index) => String(point) !== String(rounded[index - 1]));
+    })
+    .filter((ring) => ring.length > 3);
 }
 
 const response = await fetch(SOURCE);
@@ -141,13 +151,16 @@ russia.polygons = russia.polygons.filter((polygon) => polygon !== crimea);
 mainland[0] = joinRings(outerRing(mainland), outerRing(crimea));
 
 const features = countries
-  .map(({ code, polygons }) => ({ code, polygons: polygons.filter(isInArea) }))
-  .filter(({ polygons }) => polygons.length > 0)
   .map(({ code, polygons }) => ({
     type: "Feature",
     properties: { code },
-    geometry: { type: "MultiPolygon", coordinates: polygons.map(round) },
-  }));
+    geometry: {
+      type: "MultiPolygon",
+      // An island too small for its precision is left with no ring.
+      coordinates: polygons.map(round).filter((polygon) => polygon.length > 0),
+    },
+  }))
+  .filter(({ geometry }) => geometry.coordinates.length > 0);
 
 await writeFile(OUTPUT, `${JSON.stringify({ type: "FeatureCollection", features })}\n`);
 

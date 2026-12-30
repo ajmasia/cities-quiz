@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { countries } from "../src/data/countries";
+
 const mapOf = (page: Page) => page.getByRole("region", { name: "Map of Europe" });
 
 async function openMap(page: Page) {
@@ -30,6 +32,49 @@ async function expectChange(page: Page, action: () => Promise<void>) {
 
   await action();
   expect(await settledMap(page)).not.toBe(before);
+}
+
+/** The names of the capitals outside the map's view. */
+async function hiddenCapitals(page: Page): Promise<string[]> {
+  const bounds = await page.locator(".map").getAttribute("data-bounds");
+  const [west = 0, south = 0, east = 0, north = 0] = (bounds ?? "").split(",").map(Number);
+
+  return countries
+    .filter(
+      ({ capital: { longitude, latitude } }) =>
+        longitude < west || longitude > east || latitude < south || latitude > north,
+    )
+    .map(({ capital }) => capital.name.en);
+}
+
+for (const size of [
+  { width: 1920, height: 950 },
+  { width: 844, height: 390 },
+]) {
+  test(`all of Europe is in view at ${size.width}x${size.height}`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "the size is set here");
+    await page.setViewportSize(size);
+    await openMap(page);
+    await settledMap(page);
+    await expect(mapOf(page)).toBeInViewport({ ratio: 0.99 });
+    expect(await hiddenCapitals(page)).toEqual([]);
+
+    // Into the south-west corner, and back out.
+    await mapOf(page).focus();
+
+    for (const key of ["+", "+", "ArrowLeft", "ArrowDown"]) {
+      await expectChange(page, () => page.keyboard.press(key));
+    }
+
+    expect(await hiddenCapitals(page)).toContain("Moscow");
+
+    for (const key of ["-", "-", "-"]) {
+      await page.keyboard.press(key);
+      await settledMap(page);
+    }
+
+    expect(await hiddenCapitals(page)).toEqual([]);
+  });
 }
 
 test("the map moves and zooms with the mouse", async ({ page, isMobile }) => {

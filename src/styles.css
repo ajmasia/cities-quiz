@@ -33,7 +33,7 @@ body {
 }
 
 .brand img {
-  width: clamp(2.25rem, 9vw, 3.5rem);
+  width: clamp(2rem, 9vw, 3rem);
 }
 
 .start h1 {
@@ -82,4 +82,34 @@ body {
 .languages button:focus-visible {
   outline: 3px solid #ff5a36;
   outline-offset: 2px;
+}
+
+/* A phone on its side: the heading takes one line, to leave the height to the map. */
+@media (max-height: 30rem) {
+  .start header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 1rem;
+  }
+
+  .start h1 {
+    font-size: 1.5rem;
+  }
+
+  .brand img {
+    width: 2rem;
+  }
+
+  .start header p {
+    display: none;
+  }
+
+  .languages {
+    margin: 0;
+  }
+
+  .start footer {
+    padding: 0.125rem 1rem;
+  }
 }

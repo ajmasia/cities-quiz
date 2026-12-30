@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Map, type ErrorEvent, type MapRef } from "react-map-gl/maplibre";
 
 import type { Messages } from "../i18n/messages";
-import { EUROPE, MAP_BOUNDS, MAX_ZOOM, mapStyle } from "./style";
+import { EUROPE_CENTER, keepEurope } from "./camera";
+import { mapStyle } from "./style";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./map.css";
@@ -15,6 +16,7 @@ type Status = "loading" | "ready" | "noWebgl" | "mapFailed";
 
 export function EuropeMap({ text }: { text: Messages }) {
   const map = useRef<MapRef>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("loading");
 
   // MapLibre names its canvas only once, when it creates the map.
@@ -26,7 +28,21 @@ export function EuropeMap({ text }: { text: Messages }) {
     // The map always points north: turning it would only make the game confusing.
     map.current?.getMap().touchZoomRotate.disableRotation();
     map.current?.getMap().keyboard.disableRotation();
-    setStatus("ready");
+    // MapLibre also says that the map has loaded after its borders have failed.
+    setStatus((current) => (current === "loading" ? "ready" : current));
+  }
+
+  /** Leaves the visible area in the page, where the browser tests read it. */
+  function publishBounds() {
+    const bounds = map.current?.getBounds().toArray().flat();
+
+    if (frame.current && bounds) frame.current.dataset.bounds = bounds.join(",");
+  }
+
+  function constrain(center: maplibregl.LngLat, zoom: number) {
+    const { clientWidth: width = 0, clientHeight: height = 0 } = frame.current ?? {};
+
+    return keepEurope({ width, height }, center, zoom);
   }
 
   function fail({ error }: ErrorEvent) {
@@ -48,19 +64,19 @@ export function EuropeMap({ text }: { text: Messages }) {
   }
 
   return (
-    <div className="map" aria-busy={status === "loading"}>
+    <div ref={frame} className="map" aria-busy={status === "loading"}>
       <Map
         ref={map}
         mapLib={maplibregl}
         mapStyle={mapStyle}
-        initialViewState={{ bounds: EUROPE, fitBoundsOptions: { padding: 8 } }}
-        maxBounds={MAP_BOUNDS}
-        maxZoom={MAX_ZOOM}
+        initialViewState={EUROPE_CENTER}
+        transformConstrain={constrain}
         maxPitch={0}
         dragRotate={false}
         touchPitch={false}
         attributionControl={false}
         onLoad={start}
+        onIdle={publishBounds}
         onError={fail}
       />
       <div className="map-zoom">

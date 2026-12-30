@@ -12,11 +12,12 @@ The tests do not use the network either.
 
 ## Borders
 
-`npm run data:borders` downloads Natural Earth and writes the file again. It changes four things:
+`npm run data:borders` downloads Natural Earth and writes the file again. It changes three things:
 
-- It keeps only the shapes near Europe. The other continents come from widening its `AREA`.
 - It keeps only the country code. A territory with no ISO code has `null`, and is drawn like the rest.
-- It rounds the coordinates to about 1 km, or 100 m for the smallest shapes.
+- It rounds the coordinates to about 1 km near Europe, or 100 m for the smallest shapes, and to 10 km in the rest of the
+  world, which is only seen from far away at the sides of a wide window. The other continents come from widening
+  `DETAILED` in the script.
 - It draws Crimea as part of Ukraine, as the General Assembly of the United Nations does (resolution 68/262). Natural
   Earth draws who controls a place, so it has Crimea in Russia.
 
