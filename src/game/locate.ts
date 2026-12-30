@@ -15,6 +15,8 @@ export interface Guess {
   nearest: City;
   /** Whole kilometres from the pin to the nearest city: the player sees the number that counts. */
   distance: number;
+  /** The kilometres that the guess takes from the budget. */
+  cost: number;
   isRight: boolean;
 }
 
@@ -30,7 +32,11 @@ export type Outcome = "playing" | "won" | "lost";
 
 export const BUDGET_PER_CAPITAL = 150;
 
-const REACH: Record<Difficulty, number> = { normal: 50, easy: 150 };
+/** The kilometres that never cost anything: a guess within them is right. */
+export const FREE = 50;
+
+/** The most that one miss can take, so that a single mistake does not end a game. */
+export const MAX_COST = 500;
 
 const EARTH_RADIUS = 6371;
 
@@ -84,12 +90,12 @@ export function answer(game: Game, pin: Position): Game {
   );
 
   const distance = Math.round(distanceBetween(pin, nearest));
-  const isRight = distance <= REACH[game.difficulty];
+  const cost = Math.min(Math.max(distance - FREE, 0), MAX_COST);
 
   return {
     ...game,
-    guesses: [...game.guesses, { country, pin, nearest, distance, isRight }],
-    left: isRight ? game.left : Math.max(0, game.left - distance),
+    guesses: [...game.guesses, { country, pin, nearest, distance, cost, isRight: cost === 0 }],
+    left: Math.max(0, game.left - cost),
   };
 }
 
