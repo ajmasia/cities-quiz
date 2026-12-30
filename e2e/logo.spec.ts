@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 for (const colorScheme of ["light", "dark"] as const) {
   test(`the start page shows the logo with the game's name in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto("/");
+    await page.goto("./");
 
     const logo = page.locator(".start img");
 
@@ -14,7 +14,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 test("the page links icons for the browser tab and the home screen", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 
   const links = await page.evaluate(async () => {
     const href = (rel: string) =>
