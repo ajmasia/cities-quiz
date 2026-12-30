@@ -14,7 +14,9 @@
     "format": "oxlint --fix && oxfmt",
     "logo": "node scripts/logo.ts",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "data:borders": "node scripts/build-borders.ts",
+    "data:geonames": "node scripts/build-geonames.ts"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",

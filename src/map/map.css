@@ -1,0 +1,51 @@
+.map {
+  position: relative;
+  min-height: 16rem;
+  overflow: hidden;
+  color: #fff;
+  background: #0f4c63;
+}
+
+.map canvas:focus-visible {
+  outline: 3px solid #ff5a36;
+  outline-offset: -3px;
+}
+
+.map-message {
+  display: grid;
+  place-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.map-message p {
+  max-width: 45ch;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.map-zoom {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.map-zoom button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #fff;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  background: #0f4c63;
+  cursor: pointer;
+}
+
+.map-zoom button:focus-visible {
+  outline: 3px solid #ff5a36;
+  outline-offset: 2px;
+}

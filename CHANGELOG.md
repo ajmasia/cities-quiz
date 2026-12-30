@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - New project base with React, TypeScript, Vite and MapLibre, with tests, a linter and CI.
 - The game is published on [GitHub Pages](https://ajmasia.github.io/cities-quiz/) at every merge to `master`.
 - The game's logo, on the start page, the browser tab, the home screen and the README.
+- An unlabelled map of Europe that moves and zooms by touch, mouse and keyboard, with no API key.
+- The 45 countries of Europe with their capitals, checked against a second source.
+- The page in Spanish and English: it starts in the browser's language and the player can change it.
 - A record of the original game in `docs/v1`.
 
 ### Removed
