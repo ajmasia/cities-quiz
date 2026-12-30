@@ -225,7 +225,11 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
   }
 
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
+
+  const result = page.getByRole("heading", { level: 2 });
+
+  await expect(result).toBeFocused();
+  await expect(result).toHaveCSS("outline-style", "solid");
 });
 
 for (const code of ["ME", "NL"]) {

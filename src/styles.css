@@ -240,11 +240,6 @@ button {
   background: rgb(0 0 0 / 53%);
 }
 
-.card:focus,
-.card h2:focus {
-  outline: none;
-}
-
 .card p {
   margin: 0.75rem 0;
 }
