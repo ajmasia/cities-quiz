@@ -62,7 +62,7 @@
 }
 
 .map-zoom button[aria-disabled="true"] {
-  color: rgb(255 255 255 / 50%);
+  color: rgb(255 255 255 / 65%);
   cursor: default;
 }
 

@@ -93,7 +93,9 @@ button {
 }
 
 .action:disabled {
-  opacity: 0.45;
+  color: #b9ccd3;
+  background: #1c3a49;
+  box-shadow: none;
   cursor: default;
 }
 
