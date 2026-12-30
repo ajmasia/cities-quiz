@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - New project base with React, TypeScript, Vite and MapLibre, with tests, a linter and CI.
 - The game is published on [GitHub Pages](https://ajmasia.github.io/cities-quiz/) at every merge to `master`.
+- The game's logo, on the start page, the browser tab, the home screen and the README.
 - A record of the original game in `docs/v1`.
 
 ### Removed

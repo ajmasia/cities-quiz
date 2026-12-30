@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#d9480f" d="M16 2a10 10 0 0 0-10 10c0 7 10 18 10 18s10-11 10-18A10 10 0 0 0 16 2Z" />
-  <circle cx="16" cy="12" r="4" fill="#fff" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 62 62">
+  <style>:root { color: #0f4c63 } @media (prefers-color-scheme: dark) { :root { color: #fff } }</style>
+  <defs>
+    <path id="pin" d="M0 27C-3 17-11 10-11 0a11 11 0 1 1 22 0C11 10 3 17 0 27Z" transform="translate(49 49) rotate(135) scale(1.25)"/>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path fill="#fff" d="M0 0h64v64H0z"/>
+      <use href="#pin" stroke="#000" stroke-width="4"/>
+    </mask>
+  </defs>
+  <circle cx="28" cy="28" r="20" fill="none" stroke="currentColor" stroke-width="9" mask="url(#gap)"/>
+  <use href="#pin" fill="#ff5a36"/>
 </svg>

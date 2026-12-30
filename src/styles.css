@@ -23,6 +23,10 @@ body {
   text-align: center;
 }
 
+.start img {
+  width: clamp(6rem, 30vw, 9rem);
+}
+
 .start h1 {
   margin: 0;
   font-size: clamp(2.5rem, 12vw, 5rem);
