@@ -1,0 +1,22 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- New project base with React, TypeScript, Vite and MapLibre, with tests, a linter and CI.
+- A record of the original game in `docs/v1`.
+
+### Removed
+
+- The 2018 code, which stays in the `v1.0.0` tag.
+
+## [1.0.0] - 2019-02-06
+
+The original game: find 16 European cities on an unlabelled Google map with a budget of 1500 km.
+
+[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ajmasia/cities-quiz/tree/v1.0.0

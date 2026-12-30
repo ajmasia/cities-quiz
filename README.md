@@ -1,58 +1,39 @@
-# A simple Cities Quiz
+# Cities Quiz
 
-Yo can see this game running in [http://citiesquiz.antoniomasia.com/](http://citiesquiz.antoniomasia.com/)
+A free web game to learn the capitals of the world by placing them on a map.
 
-The game consist in to find different European cities on a mute map.
+It is being rewritten from the ground up: [#1](https://github.com/ajmasia/cities-quiz/issues/1) has the plan. The
+original game, from 2018, is kept in the [`v1.0.0`](https://github.com/ajmasia/cities-quiz/tree/v1.0.0) tag and
+described in [docs/v1](./docs/v1/README.md).
 
-The player will see a map of Europe without Streets + Cities (Only Country-borders). Its mission is to find the right location to the city name on this map. After placing the needle pin, the game will show you the right location of the city and the difference of your needle pin and the city in kilometres. If it is in around 50km of the city, the selection will be defined as "correct".
+## Development
 
-![Getting Started](./img01_citiesQuiz.png)
-![Getting Started](./img02_citiesQuiz.png)
+You need Node 24.15 or later.
 
-## Instalation
-
-To install this app run `npm i` from root directory.
-
-## Configuration
-
-Yo can change initial game configuration editing `config.js` file:
-
-```js
-module.exports = {
-  INITIAL_KM_LEFT: 1500,
-  SUCCESSFUL_DISTANCE: 50
-};
+```sh
+npm ci          # install the dependencies
+npm run dev     # start the game at http://localhost:5173
+npm run build   # build it into dist/
 ```
 
-Yo need config a valid Google API KEY. You must config it changing value `YOUR_API_KEY` in the `index.html` app script.
+| Command             | What it does                           |
+| ------------------- | -------------------------------------- |
+| `npm run typecheck` | Check the types                        |
+| `npm run lint`      | Check the code style and formatting    |
+| `npm run format`    | Fix the code style and formatting      |
+| `npm test`          | Run the unit tests                     |
+| `npm run test:e2e`  | Build the game and test it in Chromium |
 
-```html
-<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&region=EU&libraries=geometry"></script>
-```
+The browser tests need Chromium once: `npx playwright install chromium`.
 
-## Start scripts
+Built with React, TypeScript, Vite and [MapLibre](https://maplibre.org/).
 
-| Command                      | Mode                                                     |
-| ---------------------------- | -------------------------------------------------------- |
-| `npm run webpack`            | Execute webpack in dev mode                              |
-| `npm run webpacl-dev`        | Execute webpack in changes observe dev mode              |
-| `npm run webpack-dev-server` | Execute webpack with automatic browser reload dev server |
-| `npm run webpack-build`      | Execute webpack in production mode                       |
+## Contributing
 
-## Webpack config support
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/), one logical change each.
+- Versions follow [Semantic Versioning](https://semver.org/), and every visible change goes in the
+  [changelog](./CHANGELOG.md).
 
-* Ejs templates
-* SASS
-* Babel trasnpiler
-* Assets loaders with image optimizations
+## License
 
-## This game use
-
-* [Webpack](https://github.com/webpack/webpack)
-* [Bootstrap](https://getbootstrap.com/)
-* [sweetalert](https://sweetalert.js.org/)
-* [pubsub-js](https://www.npmjs.com/package/pubsub-js)
-
-### Bugs
-
-20180516 | Solved a problem loading maps when used in a terminal with English language.
+MIT
