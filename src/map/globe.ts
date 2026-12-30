@@ -223,8 +223,8 @@ export function flyToMap(world: World, landing: () => View, onLand: () => void) 
       const nextZoom = height + zoomAt(latitude) - stepBack(time);
 
       // From its furthest point on it only comes closer, and becomes flat on the way.
-      if (!isDiving && nextZoom > lastZoom) {
-        bendBetween(world, mix(nextZoom, to.zoom, 0.3), to.zoom - 0.01);
+      if (!isDiving && nextZoom > lastZoom && time < 1) {
+        bendBetween(world, mix(nextZoom, to.zoom, 0.3), to.zoom);
         isDiving = true;
       }
 
