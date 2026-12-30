@@ -1,0 +1,36 @@
+:root {
+  --background: light-dark(#eaf3f6, #0f2530);
+  --text: light-dark(#12303d, #e6f1f5);
+
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+}
+
+.start {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.start h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 12vw, 5rem);
+  line-height: 1.1;
+}
+
+.start p {
+  max-width: 32ch;
+  margin: 1rem 0 0;
+  font-size: 1.125rem;
+}

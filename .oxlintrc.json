@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "vitest"],
+  "jsPlugins": ["@stylistic/eslint-plugin"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "rules": {
+    "curly": ["error", "multi-line"],
+    "import/first": "error",
+    "import/newline-after-import": "error",
+    "import/no-unassigned-import": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "@stylistic/padding-line-between-statements": [
+      "error",
+      {
+        "blankLine": "always",
+        "prev": "*",
+        "next": ["return", "throw", "export", "function", "class"]
+      },
+      { "blankLine": "always", "prev": ["const", "let"], "next": "*" },
+      { "blankLine": "always", "prev": "*", "next": ["const", "let"] },
+      { "blankLine": "any", "prev": ["const", "let"], "next": ["const", "let"] },
+      {
+        "blankLine": "always",
+        "prev": "*",
+        "next": ["if", "for", "while", "do", "switch", "try", "block-like"]
+      },
+      {
+        "blankLine": "always",
+        "prev": ["if", "for", "while", "do", "switch", "try", "block-like"],
+        "next": "*"
+      }
+    ]
+  },
+  "ignorePatterns": ["dist", "playwright-report", "test-results"]
+}
