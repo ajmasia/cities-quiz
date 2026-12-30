@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { countries, type Country } from "../src/data/countries";
 import { exceptions } from "../src/data/exceptions";
-import type { Position } from "../src/game/locate";
+import { newGame, type Position } from "../src/game/locate";
 
 const pin = (page: Page) => page.locator(".map-pin");
 const button = (page: Page, name: string) => page.getByRole("button", { name });
@@ -10,6 +10,23 @@ const button = (page: Page, name: string) => page.getByRole("button", { name });
 async function startGame(page: Page) {
   await page.goto("./");
   await button(page, "Play").click();
+}
+
+/** Starts a game whose first capital is the one of this country. */
+async function startGameWith(page: Page, code: string, play: string) {
+  const picks = Array.from({ length: 1000 }, (_, index) => index / 1000);
+  const pick = picks.find(
+    (value) => newGame(countries, 1, "normal", () => value).questions[0]?.code === code,
+  )!;
+
+  // Only the shuffle takes the fixed number: the map needs real ones to work.
+  await button(page, play).evaluate((element: HTMLElement, value) => {
+    const { random } = Math;
+
+    Math.random = () => value;
+    element.click();
+    Math.random = random;
+  }, pick);
 }
 
 /** The country whose capital is being asked. */
@@ -39,7 +56,15 @@ async function tap(page: Page, { latitude, longitude }: Position) {
   });
 }
 
-/** Whether an element is whole inside the map. */
+/** Taps the map at its left or right edge, outside Europe. */
+async function tapEdge(page: Page, edge: "left" | "right") {
+  const canvas = page.locator(".map canvas");
+  const { width, height } = (await canvas.boundingBox())!;
+
+  await canvas.click({ position: { x: edge === "left" ? 2 : width - 2, y: height * 0.6 } });
+}
+
+/** Whether an element is whole inside the map, with nothing over it. */
 async function expectInMap(page: Page, selector: string) {
   await expect(async () => {
     const map = (await page.locator(".map").boundingBox())!;
@@ -50,6 +75,7 @@ async function expectInMap(page: Page, selector: string) {
     expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
     expect(box.y + box.height).toBeLessThanOrEqual(map.y + map.height);
   }).toPass();
+  await page.locator(selector).click({ trial: true });
 }
 
 test("a player who finds every capital wins", async ({ page }) => {
@@ -83,12 +109,10 @@ test("a player who runs out of kilometres loses and sees what to review", async 
 
   const { capital, name } = await asked(page);
   const iceland = countries.find(({ code }) => code === "IS")!.capital;
-  const cyprus = countries.find(({ code }) => code === "CY")!.capital;
-  const isWest = capital.longitude < 10;
 
-  // The pin moves from the capital to the far end of Europe before it is confirmed.
+  // The pin moves from the capital to the other side of the map before it is confirmed.
   await tap(page, capital);
-  await tap(page, isWest ? cyprus : iceland);
+  await tapEdge(page, capital.longitude < 10 ? "right" : "left");
   await expect(pin(page)).toHaveCount(1);
   await button(page, "Confirm").click();
 
@@ -130,7 +154,11 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".map[data-bounds]")).not.toHaveAttribute("data-bounds", bounds!);
   expect(await pin(page).boundingBox()).toEqual(place);
-  await page.keyboard.press("Enter");
+
+  // Holding the key does not skip the answer.
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
 
   for (let question = 1; question < 10; question += 1) {
     await expect(page.getByRole("button", { name: /Next|See the result/ })).toBeFocused();
@@ -145,6 +173,27 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
 
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
+});
+
+for (const code of ["ME", "NL"]) {
+  test(`the note for ${code} can be read whole`, async ({ page }) => {
+    await page.goto("./");
+    await button(page, "Español").click();
+    await startGameWith(page, code, "Jugar");
+    await tapEdge(page, "left");
+    await button(page, "Confirmar").click();
+
+    await expect(page.getByRole("status")).toContainText(exceptions[code]!.note.es);
+    await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
+    await expectInMap(page, ".map-capital");
+  });
+}
+
+test("the browser's own zoom keys place no pin", async ({ page }) => {
+  await startGame(page);
+  await page.keyboard.press("Control+=");
+
+  await expect(button(page, "Confirm")).toBeDisabled();
 });
 
 test("easy names the country, and leaving a game asks first", async ({ page }) => {
@@ -167,5 +216,5 @@ test("easy names the country, and leaving a game asks first", async ({ page }) =
   await expect(page.getByText("Capital 1 of 45")).toBeVisible();
   await button(page, "Leave").click();
   await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
-  await expect(button(page, "Play")).toBeVisible();
+  await expect(page.getByRole("form", { name: "New game" })).toBeFocused();
 });
