@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Locate, the first way to play: find 10 or all 45 capitals of Europe, in normal or easy, before you run out of kilometres.
+- A text while the map loads, and zoom buttons that show when they have reached their limit.
 - New project base with React, TypeScript, Vite and MapLibre, with tests, a linter and CI.
 - The game is published on [GitHub Pages](https://ajmasia.github.io/cities-quiz/) at every merge to `master`.
 - The game's logo, on the start page, the browser tab, the home screen and the README.

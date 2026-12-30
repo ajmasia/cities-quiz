@@ -24,18 +24,30 @@
 
 ## The game
 
-There is no game to play yet: today it is the map the game will use.
+Find the capitals of Europe on a map with borders and no names.
 
-![The page in English: the logo and the name, the language buttons and a map of Europe with borders and no names](./docs/start.png)
+![A game in English: a pin on the map, the capital it was meant for, a line between them and the distance](./docs/start.png)
 
-- **The map** shows the borders of Europe and no names. Drag it or use the arrow keys to move it. To zoom, pinch, turn
-  the wheel, or press `+` and `-` on the keyboard or on the map.
-- **The language** is Spanish or English. It starts in the browser's language, and the buttons at the top change it.
-- **It needs** no account, no API key and no other site: the browser draws the map from data kept in this repository.
-  The browser needs WebGL 2, and the page says so when it is missing.
+1. Choose 10 capitals or all 45, and how hard it is:
 
-The first way to play comes with [#5](https://github.com/ajmasia/cities-quiz/issues/5): finding the capitals of Europe
-on this map. [#1](https://github.com/ajmasia/cities-quiz/issues/1) has the whole plan.
+   |        | A guess is right within | The question names       |
+   | ------ | ----------------------- | ------------------------ |
+   | Normal | 50 km                   | The city                 |
+   | Easy   | 150 km                  | The city and its country |
+
+2. Tap the map to place the pin, move it until you are sure and confirm.
+3. See where the capital is and how far you were. A miss takes its distance from your kilometres: you start with 150 for
+   each capital, and a right guess takes nothing.
+4. Reach the last capital with kilometres left and you win. At the end you see the ones to review.
+
+**With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
+pin and confirms it.
+
+The game is in Spanish and English: it starts in the browser's language, and the buttons at the top change it. It needs
+no account, no API key and no other site. The browser needs WebGL 2, and the page says so when it is missing.
+
+Next come the other continents and more ways to play: [#1](https://github.com/ajmasia/cities-quiz/issues/1) has the
+whole plan.
 
 The original game, from 2018, is kept in the [`v1.0.0`](https://github.com/ajmasia/cities-quiz/tree/v1.0.0) tag and
 described in [docs/v1](./docs/v1/README.md).
@@ -46,7 +58,7 @@ What the player's browser runs:
 
 | Technology                                            | What it does here                             | Why                                                                                          |
 | ----------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [React](https://react.dev/) (`react`, `react-dom`)    | Draws the page                                | It is what the sector uses                                                                   |
+| [React](https://react.dev/) (`react`, `react-dom`)    | Draws the page                                | It is widely used and well documented, and react-map-gl joins it to MapLibre                 |
 | [MapLibre](https://maplibre.org/) (`maplibre-gl`)     | Draws the map, from files in this repository  | It needs no API key and no map server. Google Maps, which the 2018 version used, needs a key |
 | [react-map-gl](https://visgl.github.io/react-map-gl/) | Puts the map in the page as a React component | It joins React to MapLibre                                                                   |
 
@@ -92,14 +104,14 @@ The browser tests and `npm run logo` need Chromium once: `npx playwright install
 
 ### Where things are
 
-| Path                 | What it holds                                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `src/`               | The game, with its unit tests next to the code: `map/`, `data/` for the countries and `i18n/` for the languages |
-| `e2e/`               | The browser tests                                                                                               |
-| `scripts/`           | What `npm run logo` and the `data:*` commands run                                                               |
-| `public/`            | Files published as they are: the icons and the web manifest                                                     |
-| `docs/`              | How the data is made, the images of this page and the record of the 2018 game                                   |
-| `.github/workflows/` | The [CI workflow](./.github/workflows/ci.yml): checks and publishes                                             |
+| Path                 | What it holds                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/`               | The game, with its unit tests next to the code: `game/` for the rules and the screens, `map/`, `data/` for the countries and `i18n/` for the languages |
+| `e2e/`               | The browser tests                                                                                                                                      |
+| `scripts/`           | What `npm run logo` and the `data:*` commands run                                                                                                      |
+| `public/`            | Files published as they are: the icons and the web manifest                                                                                            |
+| `docs/`              | How the data is made, the images of this page and the record of the 2018 game                                                                          |
+| `.github/workflows/` | The [CI workflow](./.github/workflows/ci.yml): checks and publishes                                                                                    |
 
 ### Publishing
 
