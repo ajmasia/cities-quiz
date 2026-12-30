@@ -30,7 +30,14 @@ export function AnswerPanel({ text, language, guess, isLast, onNext }: Props) {
         <span>{text.distance(distance.toLocaleString(language), nearest.name[language])}</span>
         {exceptions[country.code] && <span>{exceptions[country.code]!.note[language]}</span>}
       </output>
-      <button ref={next} type="button" className="action" onClick={onNext}>
+      <button
+        ref={next}
+        type="button"
+        className="action"
+        // Holding the key that confirmed the pin does not skip the answer.
+        onKeyDown={(event) => event.repeat && event.preventDefault()}
+        onClick={onNext}
+      >
         {isLast ? text.seeResult : text.next}
       </button>
     </div>

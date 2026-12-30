@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { countries } from "../data/countries";
 import type { Messages } from "../i18n/messages";
@@ -8,15 +8,25 @@ const SHORT_GAME = 10;
 
 interface Props {
   text: Messages;
+  /** After a game, the keyboard goes on from here. */
+  takesFocus: boolean;
   onPlay: (amount: number, difficulty: Difficulty) => void;
 }
 
-export function StartCard({ text, onPlay }: Props) {
+export function StartCard({ text, takesFocus, onPlay }: Props) {
+  const form = useRef<HTMLFormElement>(null);
   const [amount, setAmount] = useState(SHORT_GAME);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
 
+  useEffect(() => {
+    if (takesFocus) form.current?.focus();
+  }, [takesFocus]);
+
   return (
     <form
+      ref={form}
+      tabIndex={-1}
+      aria-label={text.newGame}
       className="card start-card"
       onSubmit={(event) => {
         event.preventDefault();

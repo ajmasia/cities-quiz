@@ -73,6 +73,7 @@ export function App() {
         {screen === "start" && (
           <StartCard
             text={text}
+            takesFocus={game !== undefined}
             onPlay={(amount, difficulty) => ask(newGame(countries, amount, difficulty))}
           />
         )}
