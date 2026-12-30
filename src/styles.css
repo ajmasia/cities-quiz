@@ -56,10 +56,18 @@ body {
   color: inherit;
 }
 
-.languages {
-  display: inline-flex;
+.settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  margin-top: 0.75rem;
+}
+
+.languages {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
   padding: 0;
   border: 0;
 }
@@ -83,6 +91,38 @@ body {
 .languages button:focus-visible {
   outline: 3px solid #ff5a36;
   outline-offset: 2px;
+}
+
+.sound {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--accent);
+  background: none;
+  cursor: pointer;
+}
+
+.sound:focus-visible {
+  outline: 3px solid #ff5a36;
+  outline-offset: 2px;
+}
+
+.sound svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound .sound-speaker {
+  fill: currentColor;
 }
 
 .action {
@@ -251,7 +291,12 @@ body {
   gap: 1rem;
 }
 
-.question-status button {
+.question-status div {
+  display: flex;
+  align-items: center;
+}
+
+.question-status button:not(.sound) {
   min-height: 2.75rem;
   padding: 0 0.5rem;
   border: 0;
@@ -320,6 +365,14 @@ body {
   }
 }
 
+/* The numbers and the buttons fit in one line on a phone. */
+@media (max-width: 30rem) {
+  .question-status {
+    gap: 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
 /* A phone on its side: the heading takes one line, to leave the height to the map. */
 @media (max-height: 30rem) {
   .page > header {
@@ -341,7 +394,7 @@ body {
     display: none;
   }
 
-  .languages {
+  .settings {
     margin: 0;
   }
 

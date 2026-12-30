@@ -24,7 +24,8 @@ export interface MapGame {
   pin: Position | undefined;
   /** The capital that was asked, once the player has confirmed the pin. */
   answer: Position | undefined;
-  onPin: (pin: Position) => void;
+  /** While the player moves the map with the keyboard, the pin moves with it. */
+  onPin: (pin: Position, isAiming: boolean) => void;
   onConfirm: () => void;
 }
 
@@ -126,7 +127,7 @@ export function EuropeMap({ text, game, children }: Props) {
   }
 
   function placePin({ lat, lng }: maplibregl.LngLat) {
-    if (isPlacing) game.onPin({ latitude: lat, longitude: lng });
+    if (isPlacing) game.onPin({ latitude: lat, longitude: lng }, isAiming.current);
   }
 
   function placePinAtCentre() {

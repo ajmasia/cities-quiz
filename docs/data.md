@@ -10,6 +10,9 @@ The tests do not use the network either.
 | `src/data/geonames.fixture.json` | The same capitals in a second source. Only the tests read it | [GeoNames](https://www.geonames.org/), `cities500` of 2026-12-30. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `src/data/exceptions.ts` | The capitals that need an explanation | This page |
 
+The sounds are not files: the browser makes them from the notes in `src/sound/sounds.ts`, so they have no other origin and
+no licence of their own.
+
 ## Borders
 
 `npm run data:borders` downloads Natural Earth and writes the file again. It changes three things:

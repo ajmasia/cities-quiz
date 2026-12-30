@@ -3,9 +3,40 @@ import { expect, test, type Page } from "@playwright/test";
 import { countries, type Country } from "../src/data/countries";
 import { exceptions } from "../src/data/exceptions";
 import { newGame, type Position } from "../src/game/locate";
+import { sounds, type Sound } from "../src/sound/sounds";
 
 const pin = (page: Page) => page.locator(".map-pin");
 const button = (page: Page, name: string) => page.getByRole("button", { name });
+
+test.beforeEach(({ page }) => page.addInitScript(recordNotes));
+
+/** Keeps the pitch of every note the page plays. */
+function recordNotes() {
+  const notes: number[] = [];
+  const { start } = OscillatorNode.prototype;
+
+  OscillatorNode.prototype.start = function (this: OscillatorNode, when) {
+    notes.push(this.frequency.value);
+    start.call(this, when);
+  };
+
+  Object.assign(window, { notes });
+}
+
+/** Checks which sounds have played since the last time. */
+async function expectSounds(page: Page, ...expected: Sound[]) {
+  const notes = await page.evaluate(() =>
+    (window as unknown as { notes: number[] }).notes.splice(0),
+  );
+
+  expect(notes).toEqual(expected.flatMap((sound) => sounds[sound].map(({ pitch }) => pitch)));
+}
+
+/** Goes on from an answer, once it has been there for longer than a double tap. */
+async function goOn(page: Page, name: "Next" | "See the result") {
+  await page.waitForTimeout(400);
+  await button(page, name).click();
+}
 
 async function startGame(page: Page) {
   await page.goto("./");
@@ -80,6 +111,7 @@ async function expectInMap(page: Page, selector: string) {
 
 test("a player who finds every capital wins", async ({ page }) => {
   await startGame(page);
+  await expectSounds(page);
 
   for (let question = 1; question <= 10; question += 1) {
     await expect(page.getByText(`Capital ${question} of 10`)).toBeVisible();
@@ -92,10 +124,11 @@ test("a player who finds every capital wins", async ({ page }) => {
 
     const answer = page.getByRole("status");
 
+    await expectSounds(page, "pin", question < 10 ? "right" : "won");
     await expect(answer).toContainText(`Right! ${capital.name.en}, ${name.en}`);
     await expect(answer).toContainText(exceptions[code]?.note.en ?? "Your pin is");
     await expect(page.getByText("1,500 km left")).toBeVisible();
-    await button(page, question < 10 ? "Next" : "See the result").click();
+    await goOn(page, question < 10 ? "Next" : "See the result");
   }
 
   await expect(page.getByRole("heading", { name: "You won!" })).toBeVisible();
@@ -120,14 +153,23 @@ test("a player who runs out of kilometres loses and sees what to review", async 
   await expectInMap(page, ".map-pin");
   await expectInMap(page, ".map-capital");
 
+  await expectSounds(
+    page,
+    "pin",
+    "pin",
+    (await button(page, "Next").isVisible()) ? "wrong" : "lost",
+  );
+
   while (await button(page, "Next").isVisible()) {
-    await button(page, "Next").click();
+    await goOn(page, "Next");
     await tap(page, iceland);
+    await expectSounds(page, "pin");
     await button(page, "Confirm").click();
+    await expectSounds(page, (await button(page, "Next").isVisible()) ? "wrong" : "lost");
   }
 
   await expect(page.getByText("0 km left", { exact: true })).toBeVisible();
-  await button(page, "See the result").click();
+  await goOn(page, "See the result");
   await expect(page.getByRole("heading", { name: "Out of kilometres" })).toBeFocused();
 
   await expect(page.getByRole("listitem").first()).toContainText(`${capital.name.en}, ${name.en}`);
@@ -155,10 +197,17 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
   await expect(page.locator(".map[data-bounds]")).not.toHaveAttribute("data-bounds", bounds!);
   expect(await pin(page).boundingBox()).toEqual(place);
 
+  await expectSounds(page);
+
   // Holding the key does not skip the answer.
   await page.keyboard.down("Enter");
   await page.keyboard.down("Enter");
   await page.keyboard.up("Enter");
+
+  // Playwright reads no description from an `output`, so this follows it by hand.
+  const answer = await page.locator(".panel .action").getAttribute("aria-describedby");
+
+  await expect(page.locator(`#${answer}`)).toHaveText(/^(Right!|Missed\.) .+/);
 
   for (let question = 1; question < 10; question += 1) {
     await expect(page.getByRole("button", { name: /Next|See the result/ })).toBeFocused();
@@ -217,4 +266,52 @@ test("easy names the country, and leaving a game asks first", async ({ page }) =
   await button(page, "Leave").click();
   await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
   await expect(page.getByRole("form", { name: "New game" })).toBeFocused();
+});
+
+test("a double tap on Confirm does not skip the answer", async ({ page }) => {
+  await startGame(page);
+  await tapEdge(page, "left");
+  await button(page, "Confirm").dblclick();
+
+  await expect(page.getByRole("status")).toContainText("Your pin is");
+});
+
+test("the player mutes the game, and it stays muted", async ({ page }) => {
+  const sound = page.getByRole("button", { name: "Sound" });
+
+  await startGame(page);
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.press("Enter");
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await tapEdge(page, "left");
+  await expect(pin(page)).toBeVisible();
+  await expectSounds(page);
+
+  await page.reload();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await sound.click();
+  await button(page, "Play").click();
+  await tapEdge(page, "left");
+  await expectSounds(page, "pin");
+});
+
+test("the game works where the browser plays and keeps nothing", async ({ page }) => {
+  const errors: Error[] = [];
+
+  page.on("pageerror", (error) => errors.push(error));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "AudioContext", { value: undefined });
+    Object.defineProperty(window, "localStorage", {
+      get: () => {
+        throw new Error("Forbidden");
+      },
+    });
+  });
+  await startGame(page);
+  await tapEdge(page, "left");
+  await button(page, "Confirm").click();
+  await expect(page.getByRole("status")).toContainText("Your pin is");
+  await button(page, "Sound").click();
+  await expect(button(page, "Sound")).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
 });

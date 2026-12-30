@@ -43,6 +43,9 @@ Find the capitals of Europe on a map with borders and no names.
 **With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
 pin and confirms it.
 
+**Sounds**: soft ones go with the pin, a hit, a miss and the end of a game. The button with the speaker mutes them, and the
+game remembers it. They never say anything that is not on the screen.
+
 The game is in Spanish and English: it starts in the browser's language, and the buttons at the top change it. It needs
 no account, no API key and no other site. The browser needs WebGL 2, and the page says so when it is missing.
 
@@ -56,11 +59,12 @@ described in [docs/v1](./docs/v1/README.md).
 
 What the player's browser runs:
 
-| Technology                                            | What it does here                             | Why                                                                                          |
-| ----------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [React](https://react.dev/) (`react`, `react-dom`)    | Draws the page                                | It is widely used and well documented, and react-map-gl joins it to MapLibre                 |
-| [MapLibre](https://maplibre.org/) (`maplibre-gl`)     | Draws the map, from files in this repository  | It needs no API key and no map server. Google Maps, which the 2018 version used, needs a key |
-| [react-map-gl](https://visgl.github.io/react-map-gl/) | Puts the map in the page as a React component | It joins React to MapLibre                                                                   |
+| Technology                                                            | What it does here                              | Why                                                                                          |
+| --------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [React](https://react.dev/) (`react`, `react-dom`)                    | Draws the page                                 | It is widely used and well documented, and react-map-gl joins it to MapLibre                 |
+| [MapLibre](https://maplibre.org/) (`maplibre-gl`)                     | Draws the map, from files in this repository   | It needs no API key and no map server. Google Maps, which the 2018 version used, needs a key |
+| [react-map-gl](https://visgl.github.io/react-map-gl/)                 | Puts the map in the page as a React component  | It joins React to MapLibre                                                                   |
+| [Web Audio](https://developer.mozilla.org/docs/Web/API/Web_Audio_API) | Makes the sounds from notes in this repository | The browser already has it: no files, no licences and nothing to download                    |
 
 What a contributor uses:
 
