@@ -8,7 +8,7 @@ const SOUTH_EAST = MercatorCoordinate.fromLngLat([45, 34]);
 export const EUROPE_CENTER = { longitude: 10, latitude: 57 };
 
 /** The borders are too coarse to be seen from closer. */
-const MAX_ZOOM = 7;
+export const MAX_ZOOM = 7;
 
 /** The width of the world in pixels at zoom 0. */
 const WORLD_SIZE = 512;
@@ -33,24 +33,29 @@ function keepCenter(center: number, view: number, start: number, end: number): n
   return Math.min(Math.max(center, lowest), highest);
 }
 
-/**
- * Keeps the camera on Europe. The furthest zoom is the one that fits all of Europe in a map of this
- * size, whatever its shape, so zooming out always ends with every capital in view.
- */
-export function keepEurope({ width, height }: Size, center: LngLat, zoom: number) {
+/** The zoom that fits all of Europe in a map of this size, whatever its shape. */
+export function furthestZoom({ width, height }: Size): number {
   const fitted = Math.min(
     (width - 2 * PADDING) / (SOUTH_EAST.x - NORTH_WEST.x),
     (height - 2 * PADDING) / (SOUTH_EAST.y - NORTH_WEST.y),
   );
 
-  const minZoom = Math.log2(Math.max(fitted, WORLD_SIZE) / WORLD_SIZE);
-  const allowedZoom = Math.min(Math.max(zoom, minZoom), MAX_ZOOM);
+  return Math.log2(Math.max(fitted, WORLD_SIZE) / WORLD_SIZE);
+}
+
+/**
+ * Keeps the camera on Europe, so zooming out always ends with every capital in view. While the
+ * player aims with the centre of the map, that centre can be anywhere in Europe.
+ */
+export function keepEurope(size: Size, center: LngLat, zoom: number, isAiming: boolean) {
+  const allowedZoom = Math.min(Math.max(zoom, furthestZoom(size)), MAX_ZOOM);
   const worldSize = WORLD_SIZE * 2 ** allowedZoom;
+  const view = isAiming ? { width: 0, height: 0 } : size;
   const { x, y } = MercatorCoordinate.fromLngLat(center);
 
   const allowed = new MercatorCoordinate(
-    keepCenter(x, width / worldSize, NORTH_WEST.x, SOUTH_EAST.x),
-    keepCenter(y, height / worldSize, NORTH_WEST.y, SOUTH_EAST.y),
+    keepCenter(x, view.width / worldSize, NORTH_WEST.x, SOUTH_EAST.x),
+    keepCenter(y, view.height / worldSize, NORTH_WEST.y, SOUTH_EAST.y),
   );
 
   return { center: allowed.toLngLat(), zoom: allowedZoom };
