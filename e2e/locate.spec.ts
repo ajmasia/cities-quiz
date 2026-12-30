@@ -110,8 +110,13 @@ async function expectInMap(page: Page, selector: string) {
 }
 
 test("a player who finds every capital wins", async ({ page }) => {
-  await startGame(page);
+  // Ten rounds, on a computer that draws the map with no graphics card.
+  test.setTimeout(90_000);
+  await page.goto("./");
+  await expect(button(page, "Play")).toBeVisible();
   await expectSounds(page);
+  await button(page, "Play").click();
+  await expectSounds(page, "launch");
 
   for (let question = 1; question <= 10; question += 1) {
     await expect(page.getByText(`Capital ${question} of 10`)).toBeVisible();
@@ -155,6 +160,7 @@ test("a player who runs out of kilometres loses and sees what to review", async 
 
   await expectSounds(
     page,
+    "launch",
     "pin",
     "pin",
     (await button(page, "Next").isVisible()) ? "wrong" : "lost",
@@ -197,7 +203,7 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
   await expect(page.locator(".map[data-bounds]")).not.toHaveAttribute("data-bounds", bounds!);
   expect(await pin(page).boundingBox()).toEqual(place);
 
-  await expectSounds(page);
+  await expectSounds(page, "launch");
 
   // Holding the key does not skip the answer.
   await page.keyboard.down("Enter");
@@ -283,6 +289,7 @@ test("the player mutes the game, and it stays muted", async ({ page }) => {
   await expect(sound).toHaveAttribute("aria-pressed", "true");
   await sound.press("Enter");
   await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await expectSounds(page, "launch");
   await tapEdge(page, "left");
   await expect(pin(page)).toBeVisible();
   await expectSounds(page);
@@ -292,7 +299,7 @@ test("the player mutes the game, and it stays muted", async ({ page }) => {
   await sound.click();
   await button(page, "Play").click();
   await tapEdge(page, "left");
-  await expectSounds(page, "pin");
+  await expectSounds(page, "launch", "pin");
 });
 
 test("the game works where the browser plays and keeps nothing", async ({ page }) => {
