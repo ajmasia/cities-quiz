@@ -46,7 +46,7 @@ const EARTH_RADIUS = 6371;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Kilometres between two places over the surface of the Earth. */
-function distanceBetween(a: Position, b: Position): number {
+export function distanceBetween(a: Position, b: Position): number {
   const latitude = Math.sin(toRadians(b.latitude - a.latitude) / 2);
   const longitude = Math.sin(toRadians(b.longitude - a.longitude) / 2);
 
@@ -57,7 +57,7 @@ function distanceBetween(a: Position, b: Position): number {
   return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(chord));
 }
 
-function shuffled<T>(items: readonly T[], random: () => number): T[] {
+export function shuffled<T>(items: readonly T[], random: () => number): T[] {
   const result = [...items];
 
   for (let last = result.length - 1; last > 0; last -= 1) {
