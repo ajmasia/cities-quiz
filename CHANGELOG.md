@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Explore, a way to learn before playing: tap a country, or find it by its name or its capital, and see its flag, capital, continent and population.
 - An Enter button once the map has loaded, so that the background sound comes in with the globe. A muted game, or a browser that already allows sound, opens by itself.
+- Reverse, a third way to play: the map marks a capital, and you choose which one it is from four of the same continent.
 
 ## [2.1.0] - 2026-12-31
 

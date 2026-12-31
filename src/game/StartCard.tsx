@@ -8,9 +8,9 @@ import type { Difficulty } from "./locate";
 const SHORT_GAME = 10;
 
 /** What the player can do with the map. */
-export type Way = "locate" | "explore";
+export type Way = "locate" | "explore" | "reverse";
 
-const WAYS: readonly Way[] = ["locate", "explore"];
+const WAYS: readonly Way[] = ["locate", "explore", "reverse"];
 
 interface Props {
   text: Messages;
@@ -43,6 +43,9 @@ export function StartCard({
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
 
   const all = countriesOf(area).length;
+
+  const hint =
+    way === "reverse" ? (`${difficulty}ReverseHint` as const) : (`${difficulty}Hint` as const);
 
   useEffect(() => {
     if (takesFocus) form.current?.focus();
@@ -104,8 +107,8 @@ export function StartCard({
               </Option>
             ))}
           </Choice>
-          <p>{text[`${difficulty}Hint`]}</p>
-          <p>{rules}</p>
+          <p>{text[hint]}</p>
+          <p>{way === "reverse" ? text.reverseRules : rules}</p>
         </>
       )}
       <div className="start-actions">

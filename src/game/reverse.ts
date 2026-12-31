@@ -27,7 +27,7 @@ const WRONG_CHOICES = 3;
 /** The wrong choices come from this many capitals, the nearest ones: guessing far ones is too easy. */
 const NEAREST = 10;
 
-/** Two capitals closer than this, in kilometres, are the same point even on the closest map. */
+/** The points of two capitals closer than this, in kilometres, touch even on the closest map. */
 const SAME_POINT = 5;
 
 function choicesFor(country: Country, random: () => number): Country[] {

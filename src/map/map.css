@@ -109,6 +109,12 @@
   animation-delay: 0ms;
 }
 
+/* The one that Reverse asks: it stands out over any colour, and needs no wait either. */
+.map-asked {
+  background: var(--hot);
+  animation-delay: 0ms;
+}
+
 .map-capital::after {
   content: "";
   position: absolute;

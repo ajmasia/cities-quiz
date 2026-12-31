@@ -172,6 +172,24 @@ test("Explore has no background, and the start has its own again after it", asyn
   await expectBackground(page, "start");
 });
 
+test("Reverse has no background until its result", async ({ page }) => {
+  await page.goto("./");
+  await page.getByText("Reverse", { exact: true }).click();
+  await expectBackground(page, "start");
+  await button(page, "Play").click();
+  await expectBackground(page, undefined);
+
+  for (let question = 1; question <= 10; question += 1) {
+    await page.keyboard.press("1");
+    await expectBackground(page, undefined);
+    await page.locator(".panel output + .action").press("Enter");
+  }
+
+  const hasWon = await page.getByRole("heading", { name: "You won!" }).isVisible();
+
+  await expectBackground(page, hasWon ? "won" : "lost");
+});
+
 test("winning has its own background, that goes on until the player leaves", async ({ page }) => {
   await chooseMost(page, 250);
   await page.goto("./");
