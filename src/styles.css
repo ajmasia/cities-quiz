@@ -269,7 +269,8 @@ button {
   text-align: start;
 }
 
-.card li span:last-child {
+/* The kilometres. */
+.card li span + span {
   white-space: nowrap;
 }
 

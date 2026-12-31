@@ -23,18 +23,22 @@ async function prepare(page: Page, area: Area = "europe", language: Language = "
 
 /** Starts a game whose first capital is the one of this country. */
 async function startWith(page: Page, code: string, area: Area, language: Language = "en") {
-  const picks = Array.from({ length: 1000 }, (_, index) => index / 1000);
-  const pick = picks.find(
-    (value) => newReverse(area, 1, "easy", () => value).questions[0]?.country.code === code,
-  )!;
+  // The page makes the same numbers from the same seed.
+  const randomFrom = (seed: number) => () => (seed = (seed * 48_271) % 2_147_483_647) / 2 ** 31;
+  let pick = 1;
+
+  while (newReverse(area, 1, "easy", randomFrom(pick)).questions[0]?.country.code !== code) {
+    pick += 7919;
+  }
 
   await prepare(page, area, language);
 
-  // Only the shuffle takes the fixed number: the map needs real ones to work.
-  await button(page, messages[language].play).evaluate((element: HTMLElement, value) => {
+  // Only the shuffle takes them: the map needs real ones to work.
+  await button(page, messages[language].play).evaluate((element: HTMLElement, from) => {
     const { random } = Math;
+    let seed = from;
 
-    Math.random = () => value;
+    Math.random = () => (seed = (seed * 48_271) % 2_147_483_647) / 2 ** 31;
     element.click();
     Math.random = random;
   }, pick);
@@ -282,6 +286,24 @@ for (const size of [
     }
   });
 }
+
+test("a long name to review takes two lines on a phone, and none is cut", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await startWith(page, "VC", "america");
+  await boundsOf(page);
+  await choose(page, false);
+  await goOn(page);
+
+  for (let question = 2; question <= 10; question += 1) {
+    await page.keyboard.press("1");
+    await goOn(page);
+  }
+
+  const list = page.locator(".result-card").getByRole("list");
+
+  await expect(list).toContainText("Kingstown, Saint Vincent and the Grenadines");
+  expect(await list.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});
 
 test("the point is still in view when a phone turns with the map closer", async ({ page }) => {
   await startWith(page, "PT", "europe");
