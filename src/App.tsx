@@ -171,7 +171,7 @@ export function App() {
   function openGuide() {
     guide.current?.showModal();
     // The last time it may have been left at its end.
-    guide.current?.scrollTo(0, 0);
+    guide.current?.querySelector(".scroller")?.scrollTo(0, 0);
   }
 
   const soundButton = <SoundButton label={text.sound} isOn={sound.isOn} onToggle={sound.toggle} />;

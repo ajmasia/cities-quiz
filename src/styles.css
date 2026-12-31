@@ -236,6 +236,19 @@ button {
   animation: enter var(--entrance);
 }
 
+/* The browser's own bar, in the colours of the game: see scrollBar.ts. Its place is always kept. */
+.scroller {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+  transition: scrollbar-color 400ms;
+}
+
+.scroller[data-scrolling] {
+  scrollbar-color: rgb(127 227 238 / 70%) transparent;
+}
+
 .card::backdrop {
   background: rgb(0 0 0 / 53%);
 }
@@ -302,7 +315,6 @@ button {
 
 .result-card ul {
   min-height: 4rem;
-  overflow-y: auto;
 }
 
 .start-actions {
@@ -412,11 +424,24 @@ button {
 .guide {
   width: min(34rem, 100% - 1.5rem);
   max-width: none;
-  padding-top: 0;
-  /* What takes the focus does not stay under the title. */
-  scroll-padding-top: 4.5rem;
+  overflow: hidden;
+  padding: 0;
   text-align: start;
   background: #0b2636;
+}
+
+.guide[open] {
+  display: flex;
+}
+
+/* The bar ends before the round corners. */
+.guide .scroller {
+  flex: 1;
+  min-width: 0;
+  margin: 0.75rem 0.25rem 0.75rem 0;
+  padding: 0 1rem 0.5rem 1.25rem;
+  /* What takes the focus does not stay under the title. */
+  scroll-padding-top: 4rem;
 }
 
 /* The way out stays in view while the rest scrolls. */
@@ -427,8 +452,8 @@ button {
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  margin: 0 -1.25rem;
-  padding: 0.75rem 0.75rem 0.5rem 1.25rem;
+  margin: 0 -1rem 0 -1.25rem;
+  padding: 0 0.5rem 0.5rem 1.25rem;
   background: #0b2636;
 }
 
@@ -851,7 +876,6 @@ button {
 
 .country-list ul {
   flex: 1;
-  overflow-y: auto;
   margin: 0.5rem 0 0;
 }
 

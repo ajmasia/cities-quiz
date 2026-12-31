@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 
 import type { Area } from "../data/countries";
+import { scrollBar } from "../fx/scrollBar";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 import { Choice, Option } from "./Choice";
@@ -28,15 +29,17 @@ interface Props {
 export function HowToPlay({ ref, isReverse, text, ...rest }: Props) {
   return (
     <dialog ref={ref} className="card guide" aria-labelledby="guide-title">
-      <form method="dialog" className="guide-head">
-        <h2 id="guide-title">{text.howToPlay}</h2>
-        <button type="submit" className="icon-button" aria-label={text.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 6 12 12m0-12L6 18" />
-          </svg>
-        </button>
-      </form>
-      {isReverse ? <ReverseGuide text={text} /> : <LocateGuide text={text} {...rest} />}
+      <div ref={scrollBar} className="scroller">
+        <form method="dialog" className="guide-head">
+          <h2 id="guide-title">{text.howToPlay}</h2>
+          <button type="submit" className="icon-button" aria-label={text.close}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12m0-12L6 18" />
+            </svg>
+          </button>
+        </form>
+        {isReverse ? <ReverseGuide text={text} /> : <LocateGuide text={text} {...rest} />}
+      </div>
     </dialog>
   );
 }

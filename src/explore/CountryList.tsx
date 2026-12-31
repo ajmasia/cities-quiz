@@ -1,6 +1,7 @@
 import { useMemo, useState, type KeyboardEvent, type Ref } from "react";
 
 import { countriesOf, type Area, type Country } from "../data/countries";
+import { scrollBar } from "../fx/scrollBar";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 import { inOrder, search } from "./search";
@@ -74,7 +75,7 @@ export function CountryList({ ref, text, language, area, onChoose }: Props) {
         </button>
       </form>
       <output>{found.length === 0 && text.noCountry}</output>
-      <ul>
+      <ul ref={scrollBar} className="scroller">
         {found.map((country) => (
           <li key={country.code}>
             <button type="button" onClick={(event) => choose(event, country)}>

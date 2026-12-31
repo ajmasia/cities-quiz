@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
 import type { Country } from "../data/countries";
+import { scrollBar } from "../fx/scrollBar";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 
@@ -43,7 +44,7 @@ export function ResultCard({
           <h3 id="missed">{text.missed}</h3>
           {/* It scrolls, and not every browser lets the keyboard reach it by itself. */}
           {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-          <ul tabIndex={0} aria-labelledby="missed">
+          <ul ref={scrollBar} className="scroller" tabIndex={0} aria-labelledby="missed">
             {missed.map(({ country, distance }) => (
               <li key={country.code}>
                 <span>
