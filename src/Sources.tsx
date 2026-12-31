@@ -33,7 +33,7 @@ interface Source {
 export function Sources({ text }: { text: Messages }) {
   const sources: Source[] = [
     {
-      about: text.borders,
+      about: text.mapSources,
       name: "Natural Earth",
       url: "https://www.naturalearthdata.com/",
       icon: globe,

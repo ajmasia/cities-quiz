@@ -41,22 +41,28 @@ import {
   type Size,
 } from "./camera";
 import { flyToMap, placeGlobe, turnGlobe } from "./globe";
+import { MapPanel } from "./MapPanel";
 import { pick } from "./pick";
+import { loadRelief, RELIEF_PROTOCOL } from "./relief";
 import {
-  BORDER_FADE,
-  BORDER_OPACITY,
-  gameLayers,
+  fadeLayers,
   globeLayers,
+  hideLayers,
+  LAYER_FADE,
   mapStyle,
+  setVisible,
   showAntarctica,
   showCapitals,
+  showLayers,
 } from "./style";
+import { useLayers } from "./useLayers";
 import { ZoomButton } from "./ZoomButton";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./map.css";
 
 maplibregl.setWorkerUrl(workerUrl);
+maplibregl.addProtocol(RELIEF_PROTOCOL, loadRelief);
 
 type Status = "loading" | "ready" | "noWebgl" | "mapFailed";
 
@@ -194,6 +200,10 @@ export function WorldMap({
   /** The flight has ended, and the map takes what the player does. */
   const [hasLanded, setHasLanded] = useState(false);
   const [zoomLimit, setZoomLimit] = useState<"in" | "out">();
+  const { layers, failed, toggle, retry, failRelief, forgetRelief } = useLayers(
+    map,
+    status === "ready",
+  );
 
   const tellState = useEffectEvent(onState);
 
@@ -361,37 +371,29 @@ export function WorldMap({
 
     if (status !== "ready" || !world) return;
 
-    const setVisible = (layers: string[], isVisible: boolean) => {
-      for (const layer of layers) {
-        world.setLayoutProperty(layer, "visibility", isVisible ? "visible" : "none");
-      }
-    };
-
-    world.setPaintProperty("borders", "line-opacity", isIntro ? 0 : BORDER_OPACITY);
-
     if (isIntro) {
-      setVisible(globeLayers, true);
+      setVisible(world, globeLayers, true);
+      fadeLayers(world);
+      // The next game asks for its pictures again.
+      forgetRelief();
 
       // Coming back from a game, the borders fade before they go.
-      const timer = setTimeout(
-        () => setVisible(gameLayers, false),
-        hasPlayed.current ? BORDER_FADE : 0,
-      );
+      const timer = setTimeout(() => hideLayers(world), hasPlayed.current ? LAYER_FADE : 0);
 
       return () => clearTimeout(timer);
     }
 
     // The globe is under the map until all of it has been drawn.
-    const hideGlobe = () => setVisible(globeLayers, false);
+    const hideGlobe = () => setVisible(world, globeLayers, false);
 
     showAntarctica(world, false);
-    setVisible(gameLayers, true);
+    showLayers(world, layers);
     world.once("idle", hideGlobe);
 
     return () => {
       world.off("idle", hideGlobe);
     };
-  }, [isIntro, status]);
+  }, [isIntro, status, layers, forgetRelief]);
 
   // The points come once the globe is flat.
   useEffect(() => {
@@ -651,8 +653,15 @@ export function WorldMap({
     isHeld.current = target === map.current?.getCanvas() && button === 0 && !ctrlKey;
   }
 
-  function fail({ error }: ErrorEvent) {
+  function fail({ error, ...event }: ErrorEvent) {
     console.error(error);
+
+    // MapLibre says where an error comes from, and its type does not.
+    if ("sourceId" in event && event.sourceId === "relief") {
+      failRelief();
+
+      return;
+    }
 
     if (error instanceof maplibregl.GPUInitializationError) {
       setStatus("noWebgl");
@@ -759,6 +768,7 @@ export function WorldMap({
             isAtLimit={zoomLimit === "out"}
             onZoom={zoomOut}
           />
+          <MapPanel text={text} layers={layers} failed={failed} onToggle={toggle} onRetry={retry} />
         </div>
       )}
       {status === "ready" && children}
