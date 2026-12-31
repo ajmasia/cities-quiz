@@ -444,6 +444,9 @@ export function WorldMap({ text, game, explore, isOpen, onReady, children }: Pro
       const isWhole =
         zoomLimit === "out" && (isPlacing || (isExploring && !chosen)) && !isAiming.current;
 
+      // While the player explores, it may also hold where the map was before turning.
+      if (isWhole) region.current = regions[area];
+
       hud.current = covered(frame.current);
       world.jumpTo({
         padding: hud.current,
