@@ -80,8 +80,13 @@ function covered(frame: HTMLElement | null) {
   const question = frame?.parentElement?.querySelector<HTMLElement>(".question");
   const panel = frame?.parentElement?.querySelector<HTMLElement>(".panel");
 
+  const top = question ? question.offsetTop + question.offsetHeight + GAP : 0;
+
+  // On a phone the zoom buttons go right under the question: see `.map-zoom`.
+  frame?.style.setProperty("--under-question", `${top}px`);
+
   return {
-    top: question ? question.offsetTop + question.offsetHeight + GAP : 0,
+    top,
     bottom: frame && panel ? frame.clientHeight - panel.offsetTop + GAP : 0,
     left: 0,
     right: 0,

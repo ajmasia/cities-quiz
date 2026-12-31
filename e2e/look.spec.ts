@@ -35,35 +35,45 @@ async function expectTurning(page: Page) {
   expect((await look()).equals(before)).toBe(false);
 }
 
-test("no panel or button covers a capital when a game of any area starts", async ({ page }) => {
-  await page.goto("./");
+// The second one is a small phone with the bars of its browser.
+for (const size of [undefined, { width: 375, height: 553 }]) {
+  test(`no panel or button covers a capital when a game of any area starts${size ? " on a short phone" : ""}`, async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(size !== undefined && !isMobile, "the size is the one of a phone");
 
-  for (const area of AREAS) {
-    await page.getByText(messages.en.areas[area], { exact: true }).click();
-    await page.getByText("Easy").click();
-    await page.getByRole("button", { name: "Play", exact: true }).click();
+    if (size) await page.setViewportSize(size);
 
-    const { west, south, east, north } = await boundsOf(page);
-    const { width, height } = page.viewportSize()!;
+    await page.goto("./");
 
-    const places = countriesOf(area).map(({ capital: { name, longitude, latitude } }) => ({
-      name: name.en,
-      // The map may show the place in another turn round the world.
-      x: (((((longitude - west) % 360) + 360) % 360) / (east - west)) * width,
-      y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,
-    }));
+    for (const area of AREAS) {
+      await page.getByText(messages.en.areas[area], { exact: true }).click();
+      await page.getByText("Easy").click();
+      await page.getByRole("button", { name: "Play", exact: true }).click();
 
-    const covered = await page.evaluate(
-      (all) => all.filter(({ x, y }) => document.elementFromPoint(x, y)?.tagName !== "CANVAS"),
-      places,
-    );
+      const { west, south, east, north } = await boundsOf(page);
+      const { width, height } = page.viewportSize()!;
 
-    expect(covered, area).toEqual([]);
-    await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
-    await page.getByRole("button", { name: "Leave" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
-  }
-});
+      const places = countriesOf(area).map(({ capital: { name, longitude, latitude } }) => ({
+        name: name.en,
+        // The map may show the place in another turn round the world.
+        x: (((((longitude - west) % 360) + 360) % 360) / (east - west)) * width,
+        y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,
+      }));
+
+      const covered = await page.evaluate(
+        (all) => all.filter(({ x, y }) => document.elementFromPoint(x, y)?.tagName !== "CANVAS"),
+        places,
+      );
+
+      expect(covered, area).toEqual([]);
+      await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
+      await page.getByRole("button", { name: "Leave" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
+    }
+  });
+}
 
 test("the map can be dragged with all of Europe in view, and never leaves it", async ({ page }) => {
   await page.goto("./");
