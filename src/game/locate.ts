@@ -1,5 +1,6 @@
 import type { City, Country } from "../data/countries";
 import { exceptions } from "../data/exceptions";
+import type { Distances } from "./distances";
 
 export type Difficulty = "normal" | "easy";
 
@@ -22,6 +23,7 @@ export interface Guess {
 
 export interface Game {
   difficulty: Difficulty;
+  distances: Distances;
   questions: readonly Country[];
   guesses: readonly Guess[];
   /** Kilometres left to miss. */
@@ -31,12 +33,6 @@ export interface Game {
 export type Outcome = "playing" | "won" | "lost";
 
 export const BUDGET_PER_CAPITAL = 150;
-
-/** The kilometres that never cost anything: a guess within them is right. */
-export const FREE = 50;
-
-/** The most that one miss can take, so that a single mistake does not end a game. */
-export const MAX_COST = 500;
 
 const EARTH_RADIUS = 6371;
 
@@ -70,11 +66,14 @@ export function newGame(
   countries: readonly Country[],
   amount: number,
   difficulty: Difficulty,
+  distances: Distances,
   random: () => number = Math.random,
 ): Game {
   const questions = shuffled(countries, random).slice(0, amount);
 
-  return { difficulty, questions, guesses: [], left: questions.length * BUDGET_PER_CAPITAL };
+  const left = questions.length * BUDGET_PER_CAPITAL;
+
+  return { difficulty, distances, questions, guesses: [], left };
 }
 
 /** The game after the player confirms the pin for the capital that is being asked. */
@@ -90,7 +89,8 @@ export function answer(game: Game, pin: Position): Game {
   );
 
   const distance = Math.round(distanceBetween(pin, nearest));
-  const cost = Math.min(Math.max(distance - FREE, 0), MAX_COST);
+  const { free, most } = game.distances;
+  const cost = Math.min(Math.max(distance - free, 0), most);
 
   return {
     ...game,

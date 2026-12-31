@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { countriesOf } from "../data/countries";
 import type { Messages } from "../i18n/messages";
+import { Choice, Option } from "./Choice";
 import type { Difficulty } from "./locate";
 
 const SHORT_GAME = 10;
@@ -9,12 +10,14 @@ const ALL = countriesOf("europe").length;
 
 interface Props {
   text: Messages;
+  rules: string;
   /** After a game, the keyboard goes on from here. */
   takesFocus: boolean;
   onPlay: (amount: number, difficulty: Difficulty) => void;
+  onHelp: () => void;
 }
 
-export function StartCard({ text, takesFocus, onPlay }: Props) {
+export function StartCard({ text, rules, takesFocus, onPlay, onHelp }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [amount, setAmount] = useState(SHORT_GAME);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -59,35 +62,15 @@ export function StartCard({ text, takesFocus, onPlay }: Props) {
         ))}
       </Choice>
       <p>{text[`${difficulty}Hint`]}</p>
-      <p>{text.rules}</p>
-      <button type="submit" className="action">
-        {text.play}
-      </button>
+      <p>{rules}</p>
+      <div className="start-actions">
+        <button type="button" className="action action-quiet" onClick={onHelp}>
+          {text.howToPlay}
+        </button>
+        <button type="submit" className="action">
+          {text.play}
+        </button>
+      </div>
     </form>
-  );
-}
-
-function Choice({ legend, children }: { legend: string; children: ReactNode }) {
-  return (
-    <fieldset className="choice">
-      <legend>{legend}</legend>
-      <div>{children}</div>
-    </fieldset>
-  );
-}
-
-interface OptionProps {
-  name: string;
-  isChosen: boolean;
-  onChoose: () => void;
-  children: ReactNode;
-}
-
-function Option({ name, isChosen, onChoose, children }: OptionProps) {
-  return (
-    <label>
-      <input type="radio" name={name} checked={isChosen} onChange={onChoose} />
-      <span>{children}</span>
-    </label>
   );
 }

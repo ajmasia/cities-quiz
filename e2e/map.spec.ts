@@ -14,7 +14,7 @@ async function openMap(page: Page) {
 /** The map takes its first moves from a game. */
 async function startGame(page: Page) {
   await openMap(page);
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
 }
 
 /** Leaves out what changes with the focus and not with the map. */
@@ -184,7 +184,7 @@ test("the page says that the map is loading", async ({ page }) => {
 
   await expect(page.getByRole("status")).toHaveText("Loading the map…");
   load();
-  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toBeHidden();
 });
 

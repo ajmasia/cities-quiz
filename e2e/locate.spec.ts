@@ -2,13 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { countriesOf, type Country } from "../src/data/countries";
 import { exceptions } from "../src/data/exceptions";
+import { DEFAULT_DISTANCES } from "../src/game/distances";
 import { newGame, type Position } from "../src/game/locate";
 import { sounds, type Sound } from "../src/sound/sounds";
 
 const europe = countriesOf("europe");
 
 const pin = (page: Page) => page.locator(".map-pin");
-const button = (page: Page, name: string) => page.getByRole("button", { name });
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 test.beforeEach(({ page }) => page.addInitScript(recordNotes));
 
@@ -49,7 +50,8 @@ async function startGame(page: Page) {
 async function startGameWith(page: Page, code: string, play: string) {
   const picks = Array.from({ length: 1000 }, (_, index) => index / 1000);
   const pick = picks.find(
-    (value) => newGame(europe, 1, "normal", () => value).questions[0]?.code === code,
+    (value) =>
+      newGame(europe, 1, "normal", DEFAULT_DISTANCES, () => value).questions[0]?.code === code,
   )!;
 
   // Only the shuffle takes the fixed number: the map needs real ones to work.
@@ -335,10 +337,14 @@ test("the game works where the browser plays and keeps nothing", async ({ page }
       },
     });
   });
-  await startGame(page);
+  await page.goto("./");
+  await button(page, "How to play").click();
+  await page.getByText("250 km", { exact: true }).click();
+  await button(page, "Close").click();
+  await button(page, "Play").click();
   await tapEdge(page, "left");
   await button(page, "Confirm").click();
-  await expect(page.getByRole("status")).toContainText("Your pin is");
+  await expect(page.getByRole("status")).toContainText("You lose 250 km");
   await button(page, "Sound").click();
   await expect(button(page, "Sound")).toHaveAttribute("aria-pressed", "false");
   expect(errors).toEqual([]);

@@ -12,11 +12,12 @@ interface Props {
   /** The place in the game of the capital on screen, from zero. */
   current: number;
   onLeave: () => void;
+  onHelp: () => void;
   /** What goes beside the button to leave. */
   children: ReactNode;
 }
 
-export function QuestionBar({ text, language, game, current, onLeave, children }: Props) {
+export function QuestionBar({ text, language, game, current, onLeave, onHelp, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { questions, difficulty, left } = game;
   const country = questions[current]!;
@@ -29,6 +30,16 @@ export function QuestionBar({ text, language, game, current, onLeave, children }
         <span>{text.left(shown.toLocaleString(language))}</span>
         <div>
           {children}
+          <button
+            type="button"
+            className="icon-button"
+            aria-label={text.howToPlay}
+            onClick={onHelp}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8.5 9a3.5 3.5 0 1 1 5.5 2.9c-1.3.9-2 1.6-2 3.1m0 3.5v.01" />
+            </svg>
+          </button>
           <button
             type="button"
             className="icon-button"

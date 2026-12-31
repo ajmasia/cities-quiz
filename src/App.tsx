@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { countriesOf } from "./data/countries";
 import { Confetti } from "./fx/Confetti";
 import { Loader } from "./fx/Loader";
 import { AnswerPanel } from "./game/AnswerPanel";
-import { answer, newGame, outcomeOf, type Game, type Guess, type Position } from "./game/locate";
+import { heat } from "./game/heat";
+import { HowToPlay } from "./game/HowToPlay";
+import { answer, newGame, outcomeOf, type Game, type Position } from "./game/locate";
 import { QuestionBar } from "./game/QuestionBar";
 import { ResultCard } from "./game/ResultCard";
+import { rulesOf } from "./game/rules";
 import { StartCard } from "./game/StartCard";
+import { useDistances } from "./game/useDistances";
 import { languageFor } from "./i18n/language";
 import { LanguagePicker } from "./i18n/LanguagePicker";
 import { messages } from "./i18n/messages";
@@ -20,20 +24,13 @@ import { Sources } from "./Sources";
 /** What the player is looking at. */
 type Screen = "start" | "question" | "answer" | "result";
 
-/** From green, for a right guess, to red, for one very far away. */
-function heat({ isRight, distance }: Guess): string {
-  if (isRight) return "#35d08f";
-
-  if (distance < 400) return "#ffd166";
-
-  return distance < 1000 ? "#ff9a3d" : "#f0443e";
-}
-
 export function App() {
   const [language, setLanguage] = useState(() => languageFor(navigator.language));
   const [screen, setScreen] = useState<Screen>("start");
   const [game, setGame] = useState<Game>();
   const [pin, setPin] = useState<Position>();
+  const [distances, setDistances] = useDistances();
+  const guide = useRef<HTMLDialogElement>(null);
   const sound = useSound();
   const [isReady, setIsReady] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -71,6 +68,12 @@ export function App() {
   const isPlaying = game && (screen === "question" || screen === "answer");
   const guess = screen === "answer" ? game?.guesses.at(-1) : undefined;
 
+  function openGuide() {
+    guide.current?.showModal();
+    // The last time it may have been left at its end.
+    guide.current?.scrollTo(0, 0);
+  }
+
   const soundButton = <SoundButton label={text.sound} isOn={sound.isOn} onToggle={sound.toggle} />;
 
   return (
@@ -82,6 +85,7 @@ export function App() {
           game={game}
           current={game.guesses.length - (guess ? 1 : 0)}
           onLeave={() => setScreen("start")}
+          onHelp={openGuide}
         >
           {soundButton}
         </QuestionBar>
@@ -122,10 +126,12 @@ export function App() {
         {screen === "start" && (
           <StartCard
             text={text}
+            rules={rulesOf(text, language, distances)}
+            onHelp={openGuide}
             takesFocus={game !== undefined}
             onPlay={(amount, difficulty) => {
               sound.play("launch");
-              ask(newGame(countriesOf("europe"), amount, difficulty));
+              ask(newGame(countriesOf("europe"), amount, difficulty, distances));
             }}
           />
         )}
@@ -157,6 +163,14 @@ export function App() {
         />
       )}
       {screen === "start" && <Sources text={text} />}
+      <HowToPlay
+        ref={guide}
+        text={text}
+        language={language}
+        distances={distances}
+        playing={isPlaying ? game.distances : undefined}
+        onChange={setDistances}
+      />
       <Loader isDone={isReady} label={text.mapLoading} onClear={() => setIsOpen(true)} />
     </main>
   );
