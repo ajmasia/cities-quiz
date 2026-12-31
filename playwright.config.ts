@@ -4,10 +4,14 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 // The path of the published site: the tests run where the players do.
 const baseURL = `http://localhost:${port}/cities-quiz/`;
 
+// The graphics card of a Mac draws the map with almost no work for the processor. CI has none.
+const args = [
+  "--disable-audio-output",
+  ...(process.platform === "darwin" ? ["--use-angle=metal"] : []),
+];
+
 // The browser lets the page sound from the first moment, so the start opens by itself.
-const launchOptions = {
-  args: ["--disable-audio-output", "--autoplay-policy=no-user-gesture-required"],
-};
+const launchOptions = { args: [...args, "--autoplay-policy=no-user-gesture-required"] };
 
 export default defineConfig({
   testDir: "e2e",
@@ -21,7 +25,7 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     contextOptions: { reducedMotion: "reduce" },
-    launchOptions: { args: ["--disable-audio-output"] },
+    launchOptions: { args },
   },
   projects: [
     { name: "desktop", grepInvert: /@enter/, use: { ...devices["Desktop Chrome"], launchOptions } },
