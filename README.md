@@ -55,9 +55,11 @@ pin and confirms it.
 **Sounds**: soft ones go with the start of a game, the pin, a hit, a miss and the end. The button with the speaker mutes
 them, and the game remembers it. They never say anything that is not on the screen.
 
-**Background sound**: a low chord with some far notes, at random, comes in after your first tap, click or key on the start,
-and goes when you press Play or Explore, which have none. The result has its own, brighter if you win and calmer if you
-lose. The same button mutes it, and it stops while the page is hidden.
+**Background sound**: a low chord with some far notes, at random, comes in with the globe, and goes when you press Play or
+Explore, which have none. Most browsers allow no sound before you do something on the page, so the game waits for you to
+press **Enter** once it has loaded. With the sound muted, or in a browser that allows it, the start opens by itself. The
+result has its own, brighter if you win and calmer if you lose. The same button mutes it, and it stops while the page is
+hidden.
 
 **Motion**: with reduced motion turned on in your device, the globe stays still and the game goes straight to the map.
 
