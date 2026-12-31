@@ -47,6 +47,10 @@ continent, all of them near each other. Easy names its country. The right one tu
 choices and on the map, and the text says it too. There are no kilometres: you win with 7 of each 10 right, and the end
 lists the ones to review.
 
+**Map**, the button beside the zoom, opens a panel that turns three layers on and off, also during a game: the borders, the
+rivers with the lakes, and the relief. Playing with no borders is harder, and the kilometres are the same. No layer shows
+a name. The game remembers the choice, and downloads the rivers and the relief only when they are turned on.
+
 **How to play**, a button on the start and a `?` in a game, opens a panel with two parts:
 
 - The rules: the goal, the pin, the kilometres, what each colour means and the keys.
@@ -93,15 +97,15 @@ What the player's browser runs:
 
 What a contributor uses:
 
-| Technology                                                                                      | What it does here                                                                            | Why                                                                                                           |
-| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [TypeScript](https://www.typescriptlang.org/)                                                   | Checks the types of the game, the scripts and the tests                                      | It finds mistakes before the code runs                                                                        |
-| [Vite](https://vite.dev/)                                                                       | Serves the game in development and builds it                                                 | One tool for both, with a short configuration. The 2018 build, with webpack and node-sass, no longer installs |
-| [Vitest](https://vitest.dev/)                                                                   | Runs the unit tests                                                                          | It shares Vite's configuration, so the tests read the code as the build does                                  |
-| [Testing Library](https://testing-library.com/) and [jsdom](https://github.com/jsdom/jsdom)     | Test the components in a page without a browser                                              | The tests look for what the player sees, such as a heading, and start faster than a browser                   |
-| [Playwright](https://playwright.dev/)                                                           | Tests the built game in Chromium, at desktop and phone size, and draws the icons of the logo | jsdom has no layout and no WebGL: only a browser can draw the map and tell that the page fits the screen      |
-| [oxlint](https://oxc.rs/docs/guide/usage/linter) with [ESLint Stylistic](https://eslint.style/) | Checks the code, and the blank lines around returns, declarations and blocks                 | Biome cannot ask for those blank lines, and typescript-eslint does not support TypeScript 7 yet               |
-| [oxfmt](https://oxc.rs/docs/guide/usage/formatter)                                              | Formats the code and sorts the imports                                                       | It comes from the same project as oxlint, and does both in one step                                           |
+| Technology                                                                                      | What it does here                                                                                                           | Why                                                                                                           |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [TypeScript](https://www.typescriptlang.org/)                                                   | Checks the types of the game, the scripts and the tests                                                                     | It finds mistakes before the code runs                                                                        |
+| [Vite](https://vite.dev/)                                                                       | Serves the game in development and builds it                                                                                | One tool for both, with a short configuration. The 2018 build, with webpack and node-sass, no longer installs |
+| [Vitest](https://vitest.dev/)                                                                   | Runs the unit tests                                                                                                         | It shares Vite's configuration, so the tests read the code as the build does                                  |
+| [Testing Library](https://testing-library.com/) and [jsdom](https://github.com/jsdom/jsdom)     | Test the components in a page without a browser                                                                             | The tests look for what the player sees, such as a heading, and start faster than a browser                   |
+| [Playwright](https://playwright.dev/)                                                           | Tests the built game in Chromium, at desktop and phone size, and draws the icons of the logo and the pictures of the relief | jsdom has no layout and no WebGL: only a browser can draw the map and tell that the page fits the screen      |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter) with [ESLint Stylistic](https://eslint.style/) | Checks the code, and the blank lines around returns, declarations and blocks                                                | Biome cannot ask for those blank lines, and typescript-eslint does not support TypeScript 7 yet               |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter)                                              | Formats the code and sorts the imports                                                                                      | It comes from the same project as oxlint, and does both in one step                                           |
 
 The game is published on [GitHub Pages](https://docs.github.com/pages): it is free, and the game needs no server.
 
@@ -131,9 +135,11 @@ npm run dev     # start the game at http://localhost:5173/cities-quiz/
 | `npm run data:flags`      | Download the flags again                                           |
 | `npm run data:geonames`   | Download the second source of the capitals again. It needs `unzip` |
 | `npm run data:population` | Download the population again                                      |
+| `npm run data:relief`     | Download the relief again. It needs `unzip` and Chromium           |
+| `npm run data:rivers`     | Download the rivers and the lakes again                            |
 | `npm run logo`            | Redo the icons and logo files from `src/logo.svg`                  |
 
-The browser tests and `npm run logo` need Chromium once: `npx playwright install chromium`.
+The browser tests, `npm run logo` and `npm run data:relief` need Chromium once: `npx playwright install chromium`.
 
 ### Where things are
 
@@ -142,7 +148,7 @@ The browser tests and `npm run logo` need Chromium once: `npx playwright install
 | `src/`               | The game, with its unit tests next to the code: `game/` for the rules and the screens, `explore/`, `map/`, `data/` for the countries and `i18n/` for the languages |
 | `e2e/`               | The browser tests                                                                                                                                                  |
 | `scripts/`           | What `npm run logo` and the `data:*` commands run                                                                                                                  |
-| `public/`            | Files published as they are: the icons, the flags and the web manifest                                                                                             |
+| `public/`            | Files published as they are: the icons, the flags, the relief and the web manifest                                                                                 |
 | `docs/`              | How the data is made, the images of this page and the record of the 2018 game                                                                                      |
 | `.github/workflows/` | The [CI workflow](./.github/workflows/ci.yml): checks and publishes                                                                                                |
 
@@ -164,7 +170,7 @@ only the short one, tagged `@smoke`: `npm run test:e2e -- --grep @smoke`.
 
 | Data                                  | Source                                             | License                                                               |
 | ------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
-| Borders                               | [Natural Earth](https://www.naturalearthdata.com/) | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) |
+| Borders, rivers, lakes and relief     | [Natural Earth](https://www.naturalearthdata.com/) | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) |
 | Countries, capitals and coordinates   | [Wikidata](https://www.wikidata.org/)              | [CC0](https://creativecommons.org/publicdomain/zero/1.0/)             |
 | Population                            | [United Nations](https://population.un.org/wpp/)   | [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/)     |
 | Flags                                 | [flag-icons](https://github.com/lipis/flag-icons)  | [MIT](./public/flags/LICENSE)                                         |
