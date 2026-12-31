@@ -1,8 +1,13 @@
-import { LngLat, type LngLatLike, type Map as World } from "maplibre-gl";
+import {
+  LngLat,
+  type LngLatLike,
+  type Map as World,
+  type ProjectionSpecification,
+} from "maplibre-gl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { EUROPE_CENTER } from "./camera";
-import { flyToMap, turnGlobe } from "./globe";
+import { flatness, flyToMap, turnGlobe } from "./globe";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -19,6 +24,7 @@ const control = () => ({ enable: vi.fn<() => void>(), disable: vi.fn<() => void>
 /** A map that only remembers where its camera is. */
 function fakeWorld() {
   const camera = { center: [0, 0] as [number, number], zoom: 0 };
+  let projection: ProjectionSpecification = { type: "vertical-perspective" };
 
   const world = {
     camera,
@@ -27,8 +33,10 @@ function fakeWorld() {
     getCenter: () => ({ lng: camera.center[0], lat: camera.center[1] }),
     getZoom: () => camera.zoom,
     getPadding: () => ({}),
-    getProjection: () => ({ type: "vertical-perspective" }),
-    setProjection: vi.fn<() => void>(),
+    getProjection: () => projection,
+    setProjection: (next: ProjectionSpecification) => {
+      projection = next;
+    },
     jumpTo: ({ center, zoom }: { center: LngLatLike; zoom: number }) => {
       camera.center = LngLat.convert(center).toArray();
       camera.zoom = zoom;
@@ -89,4 +97,42 @@ test.each([-175, -40, 175])("the flight from %i degrees lands on Europe", (longi
 
   expect(world.camera.center[0]).toBeCloseTo(EUROPE_CENTER.lng, 5);
   expect(world.camera.center[1]).toBeCloseTo(EUROPE_CENTER.lat, 5);
+});
+
+test.each([
+  [1280, 800],
+  [1920, 1080],
+  [375, 667],
+])("leaving at any moment of the flight bends the map with no jump: %i x %i", (width, height) => {
+  const size = () => ({ width, height });
+  const padding = { top: 0, bottom: 0, left: 0, right: 0 };
+  // Close to the zoom that fits Europe in each window.
+  const landing = () => ({ zoom: Math.log2(Math.min(width / 100, height / 120)), padding });
+
+  for (let left = 200; left <= 3200; left += 200) {
+    const world = fakeWorld();
+
+    turnGlobe(world, { isFirst: true, size, isHeld: () => false })();
+    world.camera.center = [-40, 22];
+    world.camera.zoom = Math.log2((Math.min(width * 1.25, height * 0.9) * Math.PI) / 512);
+
+    const land = flyToMap(world, landing, vi.fn());
+
+    vi.advanceTimersByTime(left);
+    land();
+
+    let last = flatness(world);
+    let jump = 0;
+    const stop = turnGlobe(world, { isFirst: false, size, isHeld: () => false });
+
+    for (let time = 0; time < 4000; time += 16) {
+      vi.advanceTimersByTime(16);
+      jump = Math.max(jump, Math.abs(flatness(world) - last));
+      last = flatness(world);
+    }
+
+    stop();
+    expect(jump, `left after ${left} ms`).toBeLessThan(0.1);
+    expect(last).toBe(0);
+  }
 });
