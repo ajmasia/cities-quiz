@@ -47,6 +47,18 @@ continent, all of them near each other. Easy names its country. The right one tu
 choices and on the map, and the text says it too. There are no kilometres: you win with 7 of each 10 right, and the end
 lists the ones to review.
 
+**Review** asks again the capitals you have played in Locate, Reverse or Review itself, when it is time. A miss comes back
+the next day, and each day you get a capital right takes it further: 1, 3, 7, 14 and then every 30 days. A game asks up to
+10 that are due in the area, the most overdue first, by placing them on the map. There are no kilometres to lose, and you
+win with 7 of each 10 right. With nothing due, the start says when the next one comes back.
+
+**Your progress**, a button on the start, shows the capitals learned in each area and how many are due today. A capital is
+learned after three right answers on different days, the last one by placing it on the map, and a miss takes that away. When
+the third comes from Reverse, it stays one short until the next right one on the map. The same panel deletes the progress.
+
+Each answer is saved at once in the browser, also in a game you leave, and goes nowhere else. The days are the ones of your
+own calendar. When the browser cannot save, everything can be played, and the panel and Review say that it will be lost.
+
 **Map**, the button beside the zoom, opens a panel that turns three layers on and off, also during a game: the borders, the
 rivers with the lakes, and the relief. Playing with no borders is harder, and the kilometres are the same. No layer shows
 a name. The game remembers the choice, and downloads the rivers and the relief only when they are turned on.
@@ -58,7 +70,8 @@ a name. The game remembers the choice, and downloads the rivers and the relief o
   limit. With no limit, one bad miss can end a game. The game remembers the choice, uses it from the next game on, and has
   a button to go back to 50 and 500.
 
-Reverse has its own rules, colours and keys there, and no distances.
+Reverse has its own rules, colours and keys there, and no distances. Review has its own rules, and says when a capital comes
+back.
 
 **With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
 pin and confirms it. In Reverse, the numbers from `1` to `4` choose a capital, and `Tab` and `Enter` do too. The

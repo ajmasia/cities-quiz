@@ -104,11 +104,12 @@ async function missSpain(page: Page) {
   await button(page, "Confirm").click();
 
   const answer = await page.getByRole("status").textContent();
-  const left = await page.getByText(/km left/).textContent();
 
   // The camera has moved, and the picture is taken once the country is drawn.
   await expect(page.locator(".map")).toHaveAttribute("data-bounds", /,/);
 
+  // The count starts one render after the answer.
+  const left = await page.getByText(/km left/).textContent();
   const { x, y } = (await placer(page))({ latitude: 40.2, longitude: -1.2 });
   const picture = (
     await page.screenshot({ clip: { x, y, width: 1, height: 1 }, scale: "css" })

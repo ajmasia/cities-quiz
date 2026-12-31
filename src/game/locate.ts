@@ -28,8 +28,8 @@ export interface Game {
   distances: Distances;
   questions: readonly Country[];
   guesses: readonly Guess[];
-  /** Kilometres left to miss. */
-  left: number;
+  /** Kilometres left to miss. Review has none. */
+  left: number | undefined;
 }
 
 export type Outcome = "playing" | "won" | "lost";
@@ -83,6 +83,13 @@ export function newGame(
   return { area, difficulty, distances, questions, guesses: [], left };
 }
 
+/** A game with these capitals, in this order, and no kilometres to lose. */
+export const newReview = (
+  area: Area,
+  questions: readonly Country[],
+  distances: Distances,
+): Game => ({ area, difficulty: "normal", distances, questions, guesses: [], left: undefined });
+
 /** The game after the player confirms the pin for the capital that is being asked. */
 export function answer(game: Game, pin: Position): Game {
   const country = game.questions[game.guesses.length];
@@ -97,7 +104,7 @@ export function answer(game: Game, pin: Position): Game {
 
   const distance = Math.round(distanceBetween(pin, nearest));
   const { free, most } = game.distances;
-  const cost = Math.min(Math.max(distance - free, 0), most);
+  const cost = game.left === undefined ? 0 : Math.min(Math.max(distance - free, 0), most);
 
   const longitude = longitudeNear(pin.longitude, country.capital.longitude);
 
@@ -105,14 +112,24 @@ export function answer(game: Game, pin: Position): Game {
     ...game,
     guesses: [
       ...game.guesses,
-      { country, pin: { ...pin, longitude }, nearest, distance, cost, isRight: cost === 0 },
+      { country, pin: { ...pin, longitude }, nearest, distance, cost, isRight: distance <= free },
     ],
-    left: Math.max(0, game.left - cost),
+    left: game.left === undefined ? undefined : Math.max(0, game.left - cost),
   };
 }
 
-export function outcomeOf({ questions, guesses, left }: Game): Outcome {
+/** With no kilometres, seven of each ten win. */
+export const outcomeOfRight = (right: number, total: number): Outcome =>
+  right * 10 >= total * 7 ? "won" : "lost";
+
+export const rightGuesses = ({ guesses }: Game) => guesses.filter(({ isRight }) => isRight).length;
+
+export function outcomeOf(game: Game): Outcome {
+  const { questions, guesses, left } = game;
+
   if (left === 0) return "lost";
 
-  return guesses.length === questions.length ? "won" : "playing";
+  if (guesses.length < questions.length) return "playing";
+
+  return left === undefined ? outcomeOfRight(rightGuesses(game), questions.length) : "won";
 }

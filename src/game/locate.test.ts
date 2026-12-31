@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { countries, countriesOf } from "../data/countries";
 import { DEFAULT_DISTANCES } from "./distances";
-import { answer, newGame, outcomeOf, type Game, type Position } from "./locate";
+import { answer, newGame, newReview, outcomeOf, type Game, type Position } from "./locate";
 
 const country = (code: string) => countries.find((candidate) => candidate.code === code)!;
 
@@ -80,4 +80,21 @@ test("reaching exactly zero loses, on the last capital too", () => {
 
   expect(game.left).toBe(0);
   expect(outcomeOf(game)).toBe("lost");
+});
+
+test.each([
+  [7, "won"],
+  [6, "lost"],
+] as const)("a review takes no kilometres, and %i right of 10 is %s", (right, outcome) => {
+  const questions = countriesOf("europe").slice(0, 10);
+  let game = newReview("europe", questions, { free: 100, most: 250 });
+
+  for (const [index, { capital }] of questions.entries()) {
+    expect(outcomeOf(game)).toBe("playing");
+    game = answer(game, at(capital, index < right ? 90 : 2000));
+  }
+
+  expect(outcomeOf(game)).toBe(outcome);
+  expect(game.left).toBeUndefined();
+  expect(game.guesses.at(-1)).toMatchObject({ cost: 0, isRight: false });
 });

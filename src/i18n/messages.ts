@@ -99,6 +99,36 @@ const en = {
   exploreHint:
     "Tap a country, or the point of its capital, to learn about it. There is nothing to lose.",
   reverse: "Reverse",
+  review: "Review",
+  reviewDue: (due: number) =>
+    due === 1
+      ? "One capital is due today, with no kilometres to lose."
+      : `${due} capitals are due today, with no kilometres to lose.`,
+  reviewMany: (due: number, most: number) =>
+    `${due} capitals are due today. You get the ${most} most overdue, with no kilometres to lose.`,
+  reviewLater: (day: string) => `Nothing is due today. The next capital comes back ${day}.`,
+  tomorrow: "tomorrow",
+  onDay: (day: string) => `on ${day}`,
+  reviewEmpty: "You have not played here yet. Start with Locate or Reverse.",
+  notKept:
+    "This browser is not saving your progress: you will lose it when you close or reload the page.",
+  reviewGoal:
+    "Review asks again the capitals you have played, when it is time. It asks up to 10, the most overdue first, and you win if at least 7 of each 10 are right.",
+  reviewWhen: "When a capital comes back",
+  reviewWhenHelp:
+    "A miss comes back the next day. Each day you get a capital right takes it further: 1, 3, 7, 14 and 30 days. Locate, Reverse and Review all count.",
+  learnedHelp:
+    "A capital is learned after three right answers on different days, the last one by placing it on the map. A miss takes that away.",
+  reviewDistance: (free: string) => `A pin within ${free} km is right. A miss takes no kilometres.`,
+  yourProgress: "Your progress",
+  dueToday: "Due today",
+  learned: "Learned",
+  outOf: (part: number, total: number) => `${part} of ${total}`,
+  deleteProgress: "Delete my progress",
+  deleteQuestion:
+    "Delete everything you have learned on this device? It cannot be undone. The language, the sound and the distances stay.",
+  deleteNow: "Delete it",
+  keepProgress: "Keep it",
   reverseRules: "Choose its capital from four. You win with 7 of each 10 right.",
   normalReverseHint: "The map marks a point, and no country is named.",
   easyReverseHint: "The map marks a point, and its country is named.",
@@ -147,7 +177,8 @@ const en = {
   missed: "The ones to review",
   playAgain: "Play again",
   leave: "Leave",
-  leaveQuestion: "Leave this game? You will lose it.",
+  leaveQuestion: "Leave this game? The answers you have given still count.",
+  leaveUnkept: "Leave this game? You will lose it.",
   stay: "Keep playing",
 };
 
@@ -231,6 +262,36 @@ export const messages: Record<Language, Messages> = {
     explore: "Explorar",
     exploreHint: "Toca un país, o el punto de su capital, para conocerlo. Aquí no se pierde nada.",
     reverse: "Adivinar",
+    review: "Repasar",
+    reviewDue: (due) =>
+      due === 1
+        ? "Hoy te toca una capital, sin perder kilómetros."
+        : `Hoy te tocan ${due} capitales, sin perder kilómetros.`,
+    reviewMany: (due, most) =>
+      `Hoy te tocan ${due} capitales. Salen las ${most} más atrasadas, sin perder kilómetros.`,
+    reviewLater: (day) => `Hoy no te toca ninguna. La próxima capital vuelve ${day}.`,
+    tomorrow: "mañana",
+    onDay: (day) => `el ${day}`,
+    reviewEmpty: "Aún no has jugado aquí. Empieza por Localizar o Adivinar.",
+    notKept: "Este navegador no guarda tu progreso: lo perderás al cerrar o recargar la página.",
+    reviewGoal:
+      "Repasar vuelve a preguntar las capitales que ya has jugado, cuando toca. Salen hasta 10, primero las más atrasadas, y ganas si aciertas al menos 7 de cada 10.",
+    reviewWhen: "Cuándo vuelve una capital",
+    reviewWhenHelp:
+      "Si la fallas, al día siguiente. Cada día que la aciertas tarda más en volver: 1, 3, 7, 14 y 30 días. Cuentan Localizar, Adivinar y Repasar.",
+    learnedHelp:
+      "Una capital está aprendida tras tres aciertos en días distintos, el último poniéndola en el mapa. Si la fallas, deja de estarlo.",
+    reviewDistance: (free) =>
+      `Aciertas si tu pin está, como mucho, a ${free} km. Un fallo no quita kilómetros.`,
+    yourProgress: "Tu progreso",
+    dueToday: "Para hoy",
+    learned: "Aprendidas",
+    outOf: (part, total) => `${part} de ${total}`,
+    deleteProgress: "Borrar mi progreso",
+    deleteQuestion:
+      "¿Borrar todo lo que has aprendido en este dispositivo? No se puede deshacer. El idioma, el sonido y las distancias se quedan.",
+    deleteNow: "Borrarlo",
+    keepProgress: "Conservarlo",
     reverseRules: "Elige su capital entre cuatro. Ganas si aciertas 7 de cada 10.",
     normalReverseHint: "El mapa marca un punto y no se dice el país.",
     easyReverseHint: "El mapa marca un punto y se dice su país.",
@@ -279,7 +340,8 @@ export const messages: Record<Language, Messages> = {
     missed: "Las que toca repasar",
     playAgain: "Jugar otra vez",
     leave: "Salir",
-    leaveQuestion: "¿Salir de esta partida? La perderás.",
+    leaveQuestion: "¿Salir de esta partida? Lo que ya has respondido cuenta.",
+    leaveUnkept: "¿Salir de esta partida? La perderás.",
     stay: "Seguir jugando",
   },
 };

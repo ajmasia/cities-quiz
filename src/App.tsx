@@ -12,16 +12,21 @@ import {
   answer,
   budgetPerCapital,
   newGame,
+  newReview,
   outcomeOf,
+  rightGuesses,
   type Game,
   type Position,
 } from "./game/locate";
+import { dueCountries } from "./game/progress";
+import { ProgressPanel } from "./game/ProgressPanel";
 import { QuestionBar } from "./game/QuestionBar";
 import { ResultCard } from "./game/ResultCard";
 import { choose, newReverse, reverseOutcome, rightAnswers, type ReverseGame } from "./game/reverse";
-import { rulesOf } from "./game/rules";
+import { REVIEW_SIZE, reviewOf, rulesOf } from "./game/rules";
 import { StartCard, type Way } from "./game/StartCard";
 import { useDistances } from "./game/useDistances";
+import { useProgress } from "./game/useProgress";
 import { languageFor } from "./i18n/language";
 import { LanguagePicker } from "./i18n/LanguagePicker";
 import { messages } from "./i18n/messages";
@@ -49,7 +54,9 @@ export function App() {
   const [hasLanded, setHasLanded] = useState(false);
   const [pin, setPin] = useState<Position>();
   const [distances, setDistances] = useDistances();
+  const progress = useProgress();
   const guide = useRef<HTMLDialogElement>(null);
+  const [isProgressOpen, setIsProgressOpen] = useState(false);
   const sound = useSound();
   const [mapState, setMapState] = useState<MapState>("loading");
   const [isOpen, setIsOpen] = useState(false);
@@ -74,6 +81,21 @@ export function App() {
     setPin(undefined);
     setHasLeftStart(true);
     setScreen("question");
+  }
+
+  /** The day may have changed during a game, or with the start in view. */
+  function openStart() {
+    progress.readDay();
+    setScreen("start");
+  }
+
+  function review() {
+    const due = dueCountries(progress.progress, area, progress.readDay());
+
+    if (due.length === 0) return;
+
+    sound.play("launch");
+    ask(newReview(area, due.slice(0, REVIEW_SIZE), distances));
   }
 
   function explore() {
@@ -102,6 +124,8 @@ export function App() {
     setGame(nextGame);
     setPin(guess?.pin);
     setScreen("answer");
+
+    if (guess) progress.record(guess.country, guess.isRight, true);
   }
 
   function chooseCapital(country: Country) {
@@ -110,12 +134,15 @@ export function App() {
 
     const nextGame = choose(reverse, country);
     const outcome = reverseOutcome(nextGame);
+    const made = nextGame.answers.at(-1);
 
     if (outcome !== "playing") sound.play(outcome);
-    else sound.play(nextGame.answers.at(-1)?.isRight ? "right" : "wrong");
+    else sound.play(made?.isRight ? "right" : "wrong");
 
     setReverse(nextGame);
     setScreen("answer");
+
+    if (made) progress.record(made.country, made.isRight, false);
   }
 
   const isAsking = screen === "question" || screen === "answer";
@@ -148,7 +175,10 @@ export function App() {
         difficulty,
         current: place,
         total: questions.length,
-        tally: { left, budget: questions.length * budgetPerCapital(asked) },
+        tally:
+          left === undefined
+            ? { right: rightGuesses(located) }
+            : { left, budget: questions.length * budgetPerCapital(asked) },
       };
     }
 
@@ -174,6 +204,20 @@ export function App() {
     guide.current?.querySelector(".scroller")?.scrollTo(0, 0);
   }
 
+  function openProgress() {
+    progress.readDay();
+    setIsProgressOpen(true);
+  }
+
+  /** The way to play that is on screen, or the one chosen for the next game. */
+  function wayOnScreen(): Way {
+    if (reversed) return "reverse";
+
+    if (located) return located.left === undefined ? "review" : "locate";
+
+    return way;
+  }
+
   const soundButton = <SoundButton label={text.sound} isOn={sound.isOn} onToggle={sound.toggle} />;
 
   return (
@@ -183,7 +227,8 @@ export function App() {
           text={text}
           language={language}
           {...bar}
-          onLeave={() => setScreen("start")}
+          isKept={progress.isKept}
+          onLeave={openStart}
           onHelp={openGuide}
         >
           {soundButton}
@@ -199,6 +244,12 @@ export function App() {
           <div className="settings">
             <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
             {soundButton}
+            <button type="button" className="progress-button" onClick={openProgress}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 20v-6m7 6V4m7 16V9" />
+              </svg>
+              <span>{text.yourProgress}</span>
+            </button>
           </div>
         </header>
       )}
@@ -209,7 +260,7 @@ export function App() {
           area={area}
           chosen={chosen}
           onChoose={setChosen}
-          onLeave={() => setScreen("start")}
+          onLeave={openStart}
         >
           {soundButton}
         </Explore>
@@ -253,10 +304,18 @@ export function App() {
           <StartCard
             text={text}
             rules={rulesOf(text, language, distances)}
+            review={reviewOf(text, language, { ...progress, area })}
+            isKept={progress.isKept}
             way={way}
-            onWay={setWay}
+            onWay={(next) => {
+              progress.readDay();
+              setWay(next);
+            }}
             area={area}
-            onArea={setArea}
+            onArea={(next) => {
+              progress.readDay();
+              setArea(next);
+            }}
             onHelp={openGuide}
             takesFocus={hasLeftStart || hasEntered}
             onPlay={(amount, difficulty) => {
@@ -266,6 +325,7 @@ export function App() {
               else ask(newGame(area, amount, difficulty, distances));
             }}
             onExplore={explore}
+            onReview={review}
           />
         )}
         {ending === "won" && <Confetti />}
@@ -273,12 +333,14 @@ export function App() {
           <ResultCard
             text={text}
             language={language}
-            title={ending === "won" ? text.won : text.lost}
-            right={game.guesses.filter(({ isRight }) => isRight).length}
+            title={
+              ending === "won" ? text.won : text[game.left === undefined ? "reverseLost" : "lost"]
+            }
+            right={rightGuesses(game)}
             total={game.questions.length}
             left={game.left}
             missed={game.guesses.filter(({ isRight }) => !isRight)}
-            onPlayAgain={() => setScreen("start")}
+            onPlayAgain={openStart}
           />
         )}
         {screen === "result" && reverse && (
@@ -289,7 +351,7 @@ export function App() {
             right={rightAnswers(reverse)}
             total={reverse.questions.length}
             missed={reverse.answers.filter(({ isRight }) => !isRight)}
-            onPlayAgain={() => setScreen("start")}
+            onPlayAgain={openStart}
           />
         )}
       </WorldMap>
@@ -339,7 +401,7 @@ export function App() {
       {screen === "start" && <Sources text={text} />}
       <HowToPlay
         ref={guide}
-        isReverse={reversed !== undefined || (screen === "start" && way === "reverse")}
+        way={wayOnScreen()}
         text={text}
         language={language}
         area={located?.area ?? area}
@@ -347,6 +409,16 @@ export function App() {
         playing={located?.distances}
         onChange={setDistances}
       />
+      {isProgressOpen && (
+        <ProgressPanel
+          text={text}
+          progress={progress.progress}
+          today={progress.today}
+          isKept={progress.isKept}
+          onForget={progress.forget}
+          onClose={() => setIsProgressOpen(false)}
+        />
+      )}
       <Loader
         isDone={mapState !== "loading"}
         hasSound={hasSound}
