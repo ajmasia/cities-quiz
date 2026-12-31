@@ -31,6 +31,10 @@ export interface View {
   padding: Padding;
 }
 
+interface Landing extends View {
+  center: LngLat;
+}
+
 /** Starts and ends slowly. */
 const glide = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (-2 * time + 2) ** 3 / 2);
 
@@ -227,21 +231,14 @@ export function turnGlobe(world: World, { isFirst, size, isHeld, onRound }: Glob
   return () => cancelAnimationFrame(frame);
 }
 
-/** Flies from the globe to the map of a game, with its centre there, unless the function it returns is called. */
-export function flyToMap(
-  world: World,
-  destination: LngLat,
-  landing: () => View,
-  onLand: () => void,
-) {
+/** Flies from the globe to the map of a game, unless the function it returns is called. */
+export function flyToMap(world: World, landing: () => Landing, onLand: () => void) {
   world.stop();
   world.dragPan.disable();
 
   const { lng, lat } = world.getCenter();
   const zoom = world.getZoom() - zoomAt(lat);
   const padding = world.getPadding();
-  // The short way round.
-  const turn = ((((destination.lng - lng + 180) % 360) + 360) % 360) - 180;
 
   let lastZoom = world.getZoom();
   let isDiving = false;
@@ -252,11 +249,13 @@ export function flyToMap(
       const way = glide(time);
       // It is read on every step, because the player can turn the phone during the flight.
       const to = landing();
-      const latitude = mix(lat, destination.lat, way);
+      // The short way round.
+      const turn = ((((to.center.lng - lng + 180) % 360) + 360) % 360) - 180;
+      const latitude = mix(lat, to.center.lat, way);
       // It takes off at the speed the globe was turning, and loses it on the way.
       const push = SPIN * FLIGHT * time * (1 - time) ** 2;
       const center: LngLatLike = [lng + turn * way + push, latitude];
-      const height = mix(zoom, to.zoom - zoomAt(destination.lat), way);
+      const height = mix(zoom, to.zoom - zoomAt(to.center.lat), way);
       const nextZoom = height + zoomAt(latitude) - stepBack(time, zoom, to.zoom);
 
       // From its furthest point on it only comes closer, and becomes flat on the way.
@@ -276,7 +275,7 @@ export function flyToMap(
 
       world.jumpTo({
         // It may have gone round the world, and the limits of the map only know one turn of it.
-        center: time === 1 ? destination : center,
+        center: time === 1 ? to.center : center,
         zoom: nextZoom,
         padding: mixPadding(padding, to.padding, way),
       });
