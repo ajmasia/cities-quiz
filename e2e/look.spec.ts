@@ -23,6 +23,19 @@ async function drag(page: Page, x: number, y: number) {
   await page.mouse.up();
 }
 
+/** Checks that the globe turns, with two pictures of it. */
+async function expectTurning(page: Page) {
+  const look = () => page.locator(".map canvas").screenshot();
+
+  // A globe that has just stopped may still be drawing.
+  await page.waitForTimeout(2000);
+
+  const before = await look();
+
+  await page.waitForTimeout(1000);
+  expect((await look()).equals(before)).toBe(false);
+}
+
 test("no panel or button covers a capital when all of Europe is in view", async ({ page }) => {
   await page.goto("./");
   await page.getByText("Easy").click();
@@ -80,7 +93,7 @@ test.describe("with motion", () => {
     await page.getByRole("button", { name: "Leave" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
     await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-    await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
+    await expectTurning(page);
   });
 
   test("a game left while aiming with the keyboard leaves no pin in the next one", async ({
@@ -102,22 +115,20 @@ test.describe("with motion", () => {
 
   test("pressing the start card or the right button leaves the globe turning", async ({ page }) => {
     await page.goto("./");
-    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 
-    const { width } = page.viewportSize()!;
+    // Until the card has come in, a press on its place can fall beside it.
+    await page
+      .getByRole("form", { name: "New game" })
+      .evaluate((card) => Promise.all(card.getAnimations().map(({ finished }) => finished)));
 
-    const presses = [
-      { place: (await page.getByText("Only the city is named.").boundingBox())!, button: "left" },
-      { place: { x: width * 0.7, y: 250 }, button: "right" },
-    ] as const;
+    await page.getByText("Only the city is named.").hover();
+    await page.mouse.down();
+    await expectTurning(page);
+    await page.mouse.up();
 
-    for (const { place, button } of presses) {
-      await page.mouse.move(place.x + 5, place.y + 5);
-      await page.mouse.down({ button });
-      // A globe that stops has its bounds in the page as soon as it is drawn.
-      await page.waitForTimeout(2000);
-      await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
-      await page.mouse.up({ button });
-    }
+    await page.mouse.move(page.viewportSize()!.width * 0.7, 250);
+    await page.mouse.down({ button: "right" });
+    await expectTurning(page);
+    await page.mouse.up({ button: "right" });
   });
 });

@@ -340,8 +340,13 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     onReady();
   }
 
-  /** Leaves the visible area in the page while the map is still, where the browser tests read it. */
+  /**
+   * Leaves the visible area in the page while the map of a game is still, where the browser tests read
+   * it. On a slow machine, MapLibre is also idle between two steps of the globe or the flight.
+   */
   function publishBounds() {
+    if (isFree.current) return;
+
     const bounds = map.current?.getBounds().toArray().flat();
 
     if (frame.current && bounds) frame.current.dataset.bounds = bounds.join(",");
