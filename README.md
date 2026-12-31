@@ -38,6 +38,10 @@ Find the capitals of Africa, America, Asia, Europe, Oceania or the whole world o
 Each country asked takes a colour: green for a right guess, and yellow, orange or red the further the pin was. By the end
 the map shows what you know and what to review.
 
+**Explore** is the other choice of the start, to learn before playing. Tap a country, or the point of its capital, and a
+card shows its flag, capital, continent and population. The search at the top lists the countries of the area by name or
+capital, accents or not, and works with the keyboard alone. There are no kilometres to lose.
+
 **How to play**, a button on the start and a `?` in a game, opens a panel with two parts:
 
 - The rules: the goal, the pin, the kilometres, what each colour means and the keys.
@@ -52,8 +56,8 @@ pin and confirms it.
 them, and the game remembers it. They never say anything that is not on the screen.
 
 **Background sound**: a low chord with some far notes, at random, comes in after your first tap, click or key on the start,
-and goes when you press Play. A game has none. The result has its own, brighter if you win and calmer if you lose. The same
-button mutes it, and it stops while the page is hidden.
+and goes when you press Play or Explore, which have none. The result has its own, brighter if you win and calmer if you
+lose. The same button mutes it, and it stops while the page is hidden.
 
 **Motion**: with reduced motion turned on in your device, the globe stays still and the game goes straight to the map.
 
@@ -102,32 +106,35 @@ npm ci          # install the dependencies
 npm run dev     # start the game at http://localhost:5173/cities-quiz/
 ```
 
-| Command                 | What it does                                                       |
-| ----------------------- | ------------------------------------------------------------------ |
-| `npm run build`         | Build the game into `dist/`                                        |
-| `npm run preview`       | Serve that build, to see it as it is published                     |
-| `npm run typecheck`     | Check the types                                                    |
-| `npm run lint`          | Check the code style and formatting                                |
-| `npm run format`        | Fix the code style and formatting                                  |
-| `npm test`              | Run the unit tests                                                 |
-| `npm run test:e2e`      | Build the game and run every browser test on it in Chromium        |
-| `npm run data:borders`  | Download the borders again                                         |
-| `npm run data:capitals` | Download the countries and their capitals again                    |
-| `npm run data:geonames` | Download the second source of the capitals again. It needs `unzip` |
-| `npm run logo`          | Redo the icons and logo files from `src/logo.svg`                  |
+| Command                   | What it does                                                       |
+| ------------------------- | ------------------------------------------------------------------ |
+| `npm run build`           | Build the game into `dist/`                                        |
+| `npm run preview`         | Serve that build, to see it as it is published                     |
+| `npm run typecheck`       | Check the types                                                    |
+| `npm run lint`            | Check the code style and formatting                                |
+| `npm run format`          | Fix the code style and formatting                                  |
+| `npm test`                | Run the unit tests                                                 |
+| `npm run test:e2e`        | Build the game and run every browser test on it in Chromium        |
+| `npm run data:borders`    | Download the borders again                                         |
+| `npm run data:capitals`   | Download the countries and their capitals again                    |
+| `npm run data:extents`    | Work out again where each country starts and ends                  |
+| `npm run data:flags`      | Download the flags again                                           |
+| `npm run data:geonames`   | Download the second source of the capitals again. It needs `unzip` |
+| `npm run data:population` | Download the population again                                      |
+| `npm run logo`            | Redo the icons and logo files from `src/logo.svg`                  |
 
 The browser tests and `npm run logo` need Chromium once: `npx playwright install chromium`.
 
 ### Where things are
 
-| Path                 | What it holds                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/`               | The game, with its unit tests next to the code: `game/` for the rules and the screens, `map/`, `data/` for the countries and `i18n/` for the languages |
-| `e2e/`               | The browser tests                                                                                                                                      |
-| `scripts/`           | What `npm run logo` and the `data:*` commands run                                                                                                      |
-| `public/`            | Files published as they are: the icons and the web manifest                                                                                            |
-| `docs/`              | How the data is made, the images of this page and the record of the 2018 game                                                                          |
-| `.github/workflows/` | The [CI workflow](./.github/workflows/ci.yml): checks and publishes                                                                                    |
+| Path                 | What it holds                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/`               | The game, with its unit tests next to the code: `game/` for the rules and the screens, `explore/`, `map/`, `data/` for the countries and `i18n/` for the languages |
+| `e2e/`               | The browser tests                                                                                                                                                  |
+| `scripts/`           | What `npm run logo` and the `data:*` commands run                                                                                                                  |
+| `public/`            | Files published as they are: the icons, the flags and the web manifest                                                                                             |
+| `docs/`              | How the data is made, the images of this page and the record of the 2018 game                                                                                      |
+| `.github/workflows/` | The [CI workflow](./.github/workflows/ci.yml): checks and publishes                                                                                                |
 
 ### Publishing
 
@@ -149,6 +156,8 @@ only the short one, tagged `@smoke`: `npm run test:e2e -- --grep @smoke`.
 | ------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------- |
 | Borders                               | [Natural Earth](https://www.naturalearthdata.com/) | [Public domain](https://www.naturalearthdata.com/about/terms-of-use/) |
 | Countries, capitals and coordinates   | [Wikidata](https://www.wikidata.org/)              | [CC0](https://creativecommons.org/publicdomain/zero/1.0/)             |
+| Population                            | [United Nations](https://population.un.org/wpp/)   | [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/)     |
+| Flags                                 | [flag-icons](https://github.com/lipis/flag-icons)  | [MIT](./public/flags/LICENSE)                                         |
 | A second source to check the capitals | [GeoNames](https://www.geonames.org/)              | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)             |
 
 [docs/data.md](./docs/data.md) explains how each file is made, what is changed from its source, and which countries have
