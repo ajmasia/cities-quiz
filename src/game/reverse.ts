@@ -1,6 +1,6 @@
 import { countriesOf, type Area, type Country } from "../data/countries";
 import { exceptions } from "../data/exceptions";
-import { distanceBetween, shuffled, type Difficulty, type Outcome } from "./locate";
+import { distanceBetween, outcomeOfRight, shuffled, type Difficulty, type Outcome } from "./locate";
 
 /** The map marks the capital of a country, and the player chooses its name. */
 export interface ReverseQuestion {
@@ -76,5 +76,5 @@ export const rightAnswers = ({ answers }: ReverseGame) =>
 export function reverseOutcome(game: ReverseGame): Outcome {
   if (game.answers.length < game.questions.length) return "playing";
 
-  return rightAnswers(game) * 10 >= game.questions.length * 7 ? "won" : "lost";
+  return outcomeOfRight(rightAnswers(game), game.questions.length);
 }
