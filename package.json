@@ -20,7 +20,9 @@
     "data:extents": "node scripts/build-extents.ts",
     "data:flags": "node scripts/build-flags.ts",
     "data:geonames": "node scripts/build-geonames.ts",
-    "data:population": "node scripts/build-population.ts"
+    "data:population": "node scripts/build-population.ts",
+    "data:relief": "node scripts/build-relief.ts",
+    "data:rivers": "node scripts/build-rivers.ts"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",
