@@ -333,14 +333,16 @@ test("a phone that turns near Samoa, over the 180th meridian, keeps the map clos
 
   await page.mouse.dblclick(...(await centreOf()));
   await expect(button(page, "Zoom out")).toBeEnabled();
-  await boundsOf(page);
 
-  // To the middle of the map, so that it is still there when the phone turns.
+  // The middle of the map stays at 178 degrees east, with the point at its right, beyond 180.
+  const { west, east } = await boundsOf(page);
   const { width, height } = page.viewportSize()!;
+  const { longitude } = (await asked(page)).capital;
+  const across = ((longitude + 360 - 178) * width) / (east - west);
 
   await page.mouse.move(...(await centreOf()));
   await page.mouse.down();
-  await page.mouse.move(width / 2, height * 0.45, { steps: 5 });
+  await page.mouse.move(width / 2 + across, height * 0.45, { steps: 5 });
   await page.mouse.up();
   await boundsOf(page);
 
