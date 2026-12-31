@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Explore, a way to learn before playing: tap a country, or find it by its name or its capital, and see its flag, capital, continent and population.
+
 ## [2.1.0] - 2026-12-31
 
 The capitals of the whole world, with a new look, sounds and a panel that says how to play.
@@ -22,7 +26,6 @@ The capitals of the whole world, with a new look, sounds and a panel that says h
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
 - A soft background sound on the start and on the result, different after winning and after losing. The same button mutes it.
 - How to play names each colour in words.
-- Explore, a way to learn before playing: tap a country, or find it by its name or its capital, and see its flag, capital, continent and population.
 
 ### Changed
 
