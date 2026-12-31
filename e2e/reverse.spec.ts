@@ -5,7 +5,7 @@ import { exceptions } from "../src/data/exceptions";
 import { newReverse } from "../src/game/reverse";
 import type { Language } from "../src/i18n/language";
 import { languageNames, messages } from "../src/i18n/messages";
-import { boundsOf, button, placer, tap } from "./page";
+import { boundsOf, button, expectNoJump, placer, tap } from "./page";
 
 const choices = (page: Page) => page.locator(".choices button");
 const answer = (page: Page) => page.getByRole("status");
@@ -441,5 +441,15 @@ test.describe("with motion", () => {
     await expect(answer(page)).toBeHidden();
     await page.keyboard.press("1");
     await expect(answer(page)).toBeVisible();
+  });
+
+  test("the map goes from all of Russia to the next question with no jump", async ({ page }) => {
+    await page.clock.install();
+    await startWith(page, "RU", "europe");
+    await boundsOf(page);
+    await choose(page, true);
+    await page.waitForTimeout(1500);
+    await boundsOf(page);
+    await expectNoJump(page, () => page.locator(".panel output + .action").click());
   });
 });

@@ -38,6 +38,7 @@ import {
   regionWithView,
   sizeOnScreen,
   viewOfCountry,
+  type Region,
   type Size,
 } from "./camera";
 import { flyToMap, placeGlobe, turnGlobe } from "./globe";
@@ -248,11 +249,27 @@ export function WorldMap({
     return { width, height: height - hud.current.top - hud.current.bottom };
   }, [fullSize]);
 
+  /** The region, made larger where it takes to hold where the map is now: it never jumps to its limits. */
+  const regionFromHere = useCallback(
+    (whole: Region): Region => {
+      const world = map.current?.getMap();
+
+      if (!world) return whole;
+
+      const place = maplibregl.MercatorCoordinate.fromLngLat(world.getCenter());
+      const now = { x: inTurnOf(whole, place.x), y: place.y, zoom: world.getZoom() };
+
+      return regionWithView(whole, fullSize(), hud.current, now);
+    },
+    [fullSize],
+  );
+
   /** Moves the map until all of the area is in view, in the room that the panels leave. */
   const showArea = useCallback(
     (duration?: number) => {
-      region.current = regions[area];
       hud.current = covered(frame.current);
+      // Once there, `keepToArea` takes the limits back to the area.
+      region.current = regionFromHere(regions[area]);
       map.current?.easeTo({
         center: centreOf(sizeOfMap(), regions[area]),
         zoom: furthestZoom(sizeOfMap(), regions[area]),
@@ -260,7 +277,7 @@ export function WorldMap({
         ...(duration !== undefined && { duration }),
       });
     },
-    [area, sizeOfMap],
+    [area, sizeOfMap, regionFromHere],
   );
 
   /** Moves the map until the pin and the capital are in view, and no panel or button covers them. */
@@ -485,9 +502,9 @@ export function WorldMap({
     if (!pin || !answer) return;
 
     isAiming.current = false;
-    region.current = regionWith(regions[area], [answer, pin]);
+    region.current = regionFromHere(regionWith(regions[area], [answer, pin]));
     showBoth(pin, answer, 900);
-  }, [pin, answer, area, showBoth]);
+  }, [pin, answer, area, showBoth, regionFromHere]);
 
   function updateZoomLimit() {
     const zoom = map.current?.getZoom() ?? 0;
@@ -629,6 +646,22 @@ export function WorldMap({
     if (isAiming.current) placePinAtCentre();
   }
 
+  /** During a question, the limits are the ones of the area as soon as the map is inside them. */
+  function keepToArea() {
+    const world = map.current?.getMap();
+
+    if (!world || isFree.current || (!isPlacing && !isQuizzing)) return;
+
+    const center = world.getCenter();
+    const zoom = world.getZoom();
+    const kept = keepInRegion(sizeOfMap(), regions[area], center, zoom);
+
+    if (kept.center.distanceTo(center) > 1000 || Math.abs(kept.zoom - zoom) > 0.001) return;
+
+    region.current = regions[area];
+    updateZoomLimit();
+  }
+
   function handleKey(event: KeyboardEvent) {
     if (!isPlacing || isFree.current || event.target !== map.current?.getCanvas()) return;
 
@@ -715,6 +748,7 @@ export function WorldMap({
         onDragEnd={openHand}
         onMoveStart={clearBounds}
         onMove={handleMove}
+        onMoveEnd={keepToArea}
         onIdle={publishBounds}
         onResize={handleResize}
         onClick={(event) => {
