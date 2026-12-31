@@ -750,6 +750,10 @@ button {
   color: #b9d6de;
 }
 
+.country-list output:not(:empty) {
+  margin-top: 0.75rem;
+}
+
 .country-list ul {
   flex: 1;
   overflow-y: auto;

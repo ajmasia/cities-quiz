@@ -73,6 +73,7 @@ export function CountryList({ ref, text, language, area, onChoose }: Props) {
           </svg>
         </button>
       </form>
+      <output>{found.length === 0 && text.noCountry}</output>
       <ul>
         {found.map((country) => (
           <li key={country.code}>
@@ -83,7 +84,6 @@ export function CountryList({ ref, text, language, area, onChoose }: Props) {
           </li>
         ))}
       </ul>
-      <output>{found.length === 0 && text.noCountry}</output>
     </dialog>
   );
 }
