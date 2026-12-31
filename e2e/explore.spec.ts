@@ -131,6 +131,40 @@ test("a tap on a country shows its card, and one on what is not asked does nothi
   await expect(page.locator(".map-chosen")).toBeHidden();
 });
 
+test("a tap on Kosovo, that is not asked, chooses no neighbour", async ({ page }) => {
+  await explore(page);
+  await find(page, "ME");
+  await expectInView(page, "ME");
+  // Its south, near Skopje.
+  await tap(page, { latitude: 42.3, longitude: 21.25 });
+  await expect(card(page).getByRole("heading")).toHaveText("Montenegro");
+  // And a little further on, North Macedonia itself.
+  await tap(page, { latitude: 41.5, longitude: 21.5 });
+  await expect(card(page).getByRole("heading")).toHaveText("North Macedonia");
+});
+
+test("a phone turned before choosing shows the area as large as it fits", async ({ page }) => {
+  const upright = { width: 375, height: 667 };
+  const onItsSide = { width: 667, height: 375 };
+
+  await page.setViewportSize(onItsSide);
+  await explore(page, "world");
+
+  const expected = await boundsOf(page);
+
+  await page.setViewportSize(upright);
+  await explore(page, "world");
+  await boundsOf(page);
+  await page.setViewportSize(onItsSide);
+
+  await expect(async () => {
+    const turned = await boundsOf(page);
+
+    expect(turned.north).toBeCloseTo(expected.north, 0);
+    expect(turned.south).toBeCloseTo(expected.south, 0);
+  }).toPass();
+});
+
 for (const [area, codes] of [
   ["europe", ["VA", "MT", "MC"]],
   ["oceania", ["TV", "NR", "PW"]],
@@ -180,6 +214,15 @@ test("a country is found with the keyboard alone, with no accents", async ({ pag
 
   await expect(page.getByRole("listitem")).toHaveCount(195);
   await expect(page.getByRole("listitem").first()).toContainText("Afganistán");
+
+  // What says that nothing is found is under the search, and not under the keyboard of a phone.
+  await page.keyboard.type("zzz");
+
+  const search = (await page.getByRole("searchbox").boundingBox())!;
+  const message = (await page.getByText("Aquí no hay ningún país").boundingBox())!;
+
+  expect(message.y - search.y - search.height).toBeLessThan(40);
+  await page.getByRole("searchbox").fill("");
   await page.keyboard.type("BOGOTA");
   await expect(page.getByRole("listitem")).toHaveText(["ColombiaBogotá"]);
   await page.keyboard.press("Enter");
