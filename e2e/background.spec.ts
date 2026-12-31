@@ -141,7 +141,7 @@ test(
     await expectBackground(page, "start");
     // Its first bell has rung.
     await expect
-      .poll(() => recordingOf(page, ({ levels }) => levels.at(-1)![0]))
+      .poll(() => recordingOf(page, ({ levels }) => levels.at(-1)?.[0] ?? 0))
       .toBeGreaterThan(4);
 
     const levels = await recordingOf(page, (recording) => recording.levels);
@@ -149,9 +149,10 @@ test(
     const loudest = (from: number, to: number) =>
       Math.max(...levels.filter(([time]) => time >= from && time < to).map(([, level]) => level));
 
-    // It comes in little by little.
-    expect(loudest(2, 4)).toBeGreaterThan(0.005);
-    expect(loudest(0, 0.5)).toBeLessThan(loudest(2, 4) / 3);
+    // The press is silent, and then it comes in little by little.
+    expect(loudest(0, 0.55)).toBe(0);
+    expect(loudest(3, 4)).toBeGreaterThan(0.005);
+    expect(loudest(0, 1.2)).toBeLessThan(loudest(3, 4) / 5);
 
     await button(page, "Play").click();
     // It goes little by little too, while the taking off sounds.
@@ -159,6 +160,27 @@ test(
     await expectBackground(page, undefined);
     await miss(page);
     await expectSilence(page);
+  },
+);
+
+test(
+  "Play in the silence after Enter leaves only the taking off",
+  { tag: "@enter" },
+  async ({ page }) => {
+    await page.goto("./");
+    await expect(button(page, "Enter")).toBeVisible();
+
+    // The page presses both itself, because a slow test would be late.
+    await button(page, "Enter").evaluate(async (enter: HTMLElement) => {
+      enter.click();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      document.querySelector<HTMLElement>(".start-actions [type=submit]")!.click();
+    });
+
+    // The background goes before it is heard, and not little by little.
+    await expect.poll(() => recordingOf(page, ({ lastStop }) => lastStop)).toBeGreaterThan(0);
+    expect(await recordingOf(page, ({ lastStop }) => lastStop)).toBeLessThan(0.2);
+    await expectBackground(page, undefined);
   },
 );
 
