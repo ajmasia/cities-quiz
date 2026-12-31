@@ -2,12 +2,9 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
 
-import { countries, type City } from "./countries";
+import { countries, countriesOf, type City } from "./countries";
 import { exceptions } from "./exceptions";
 import geonames from "./geonames.fixture.json";
-
-const EUROPE =
-  "AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA VA";
 
 const MAX_DISTANCE_KM = 10;
 
@@ -23,23 +20,41 @@ function distanceKm(a: Omit<City, "name">, b: Omit<City, "name">): number {
   return 2 * 6371 * Math.asin(Math.sqrt(chord));
 }
 
-test("the 45 countries of Europe are there, once each", () => {
-  const codes = countries
-    .filter(({ continent }) => continent === "europe")
-    .map(({ code }) => code)
-    .toSorted();
+test("there are 195 countries, once each, in five continents", () => {
+  expect(new Set(countries.map(({ code }) => code)).size).toBe(195);
+  expect(countries).toHaveLength(195);
 
-  expect(codes).toEqual(EUROPE.split(" "));
+  expect(
+    (["africa", "america", "asia", "europe", "oceania"] as const).map(
+      (continent) => countriesOf(continent).length,
+    ),
+  ).toEqual([54, 35, 47, 45, 14]);
 });
 
-test.each(countries)("$name.en has its names in both languages", ({ name, capital }) => {
+/** The ones that other lists place somewhere else. */
+test.each([
+  ["CY", "europe"],
+  ["RU", "europe"],
+  ["TR", "asia"],
+  ["GE", "asia"],
+  ["PS", "asia"],
+  ["EG", "africa"],
+])("%s is in %s", (code, continent) => {
+  expect(countries.find((country) => country.code === code)?.continent).toBe(continent);
+});
+
+test.each(countries)("$name.en has its code, names and place", ({ code, name, capital }) => {
+  expect(code).toMatch(/^[A-Z]{2}$/);
+  expect(Math.abs(capital.longitude)).toBeLessThanOrEqual(180);
+  expect(Math.abs(capital.latitude)).toBeLessThanOrEqual(90);
+
   for (const text of [name.en, name.es, capital.name.en, capital.name.es]) {
     expect(text.trim()).not.toBe("");
   }
 });
 
 test.each(countries)("the capital of $name.en is where GeoNames places it", (country) => {
-  const reference = geonames.find((city) => city.isCapital && city.country === country.code);
+  const reference = geonames.find((city) => city.isAsked && city.country === country.code);
 
   expect(reference).toBeDefined();
   expect(distanceKm(country.capital, reference!)).toBeLessThanOrEqual(MAX_DISTANCE_KM);
@@ -48,13 +63,51 @@ test.each(countries)("the capital of $name.en is where GeoNames places it", (cou
 describe("exceptions", () => {
   const document = readFileSync("docs/data.md", "utf8");
 
-  test("they are the Netherlands, Montenegro and Switzerland, with their accepted cities", () => {
+  test("they are the ones of the spec, with their accepted cities", () => {
     const accepted = Object.entries(exceptions).map(([code, exception]) => [
       code,
       exception.accepted.map(({ name }) => name.en),
     ]);
 
-    expect(Object.fromEntries(accepted)).toEqual({ CH: [], ME: ["Cetinje"], NL: ["The Hague"] });
+    expect(Object.fromEntries(accepted)).toEqual({
+      BI: ["Bujumbura"],
+      BJ: ["Cotonou"],
+      BO: ["La Paz"],
+      CH: [],
+      CI: ["Abidjan"],
+      GQ: ["Malabo"],
+      IL: ["Tel Aviv"],
+      LK: ["Colombo"],
+      ME: ["Cetinje"],
+      MY: ["Putrajaya"],
+      NL: ["The Hague"],
+      NR: [],
+      PS: ["East Jerusalem"],
+      SZ: ["Lobamba"],
+      TZ: ["Dar es Salaam"],
+      YE: ["Aden"],
+      ZA: ["Cape Town", "Bloemfontein"],
+    });
+  });
+
+  test.each([
+    ["BI", "Gitega"],
+    ["BJ", "Porto-Novo"],
+    ["BO", "Sucre"],
+    ["CI", "Yamoussoukro"],
+    ["GQ", "Ciudad de la Paz"],
+    ["ID", "Jakarta"],
+    ["IL", "Jerusalem"],
+    ["LK", "Sri Jayawardenepura Kotte"],
+    ["MY", "Kuala Lumpur"],
+    ["NR", "Yaren"],
+    ["PS", "Ramallah"],
+    ["SZ", "Mbabane"],
+    ["TZ", "Dodoma"],
+    ["YE", "Sanaa"],
+    ["ZA", "Pretoria"],
+  ])("%s asks for %s", (code, city) => {
+    expect(countries.find((country) => country.code === code)?.capital.name.en).toBe(city);
   });
 
   test.each(Object.entries(exceptions))("%s is documented as the game shows it", (_, { note }) => {
@@ -62,13 +115,16 @@ describe("exceptions", () => {
     expect(document).toContain(note.es);
   });
 
-  test.each(Object.values(exceptions).flatMap(({ accepted }) => accepted))(
-    "$name.en is where GeoNames places it",
-    (city) => {
-      const reference = geonames.find(({ name }) => name === city.name.en);
+  test.each(
+    Object.entries(exceptions).flatMap(([code, { accepted }]) =>
+      accepted.map((city) => ({ ...city, code })),
+    ),
+  )("$name.en is where GeoNames places it", (city) => {
+    const reference = geonames.find(
+      ({ country, name }) => country === city.code && name === city.name.en,
+    );
 
-      expect(reference).toBeDefined();
-      expect(distanceKm(city, reference!)).toBeLessThanOrEqual(MAX_DISTANCE_KM);
-    },
-  );
+    expect(reference).toBeDefined();
+    expect(distanceKm(city, reference!)).toBeLessThanOrEqual(MAX_DISTANCE_KM);
+  });
 });

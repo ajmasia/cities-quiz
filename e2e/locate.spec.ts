@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { countries, type Country } from "../src/data/countries";
+import { countriesOf, type Country } from "../src/data/countries";
 import { exceptions } from "../src/data/exceptions";
 import { newGame, type Position } from "../src/game/locate";
 import { sounds, type Sound } from "../src/sound/sounds";
+
+const europe = countriesOf("europe");
 
 const pin = (page: Page) => page.locator(".map-pin");
 const button = (page: Page, name: string) => page.getByRole("button", { name });
@@ -47,7 +49,7 @@ async function startGame(page: Page) {
 async function startGameWith(page: Page, code: string, play: string) {
   const picks = Array.from({ length: 1000 }, (_, index) => index / 1000);
   const pick = picks.find(
-    (value) => newGame(countries, 1, "normal", () => value).questions[0]?.code === code,
+    (value) => newGame(europe, 1, "normal", () => value).questions[0]?.code === code,
   )!;
 
   // Only the shuffle takes the fixed number: the map needs real ones to work.
@@ -64,7 +66,7 @@ async function startGameWith(page: Page, code: string, play: string) {
 async function asked(page: Page): Promise<Country> {
   const question = await page.getByRole("heading", { level: 1 }).textContent();
 
-  return countries.find(({ capital }) => question === `Where is ${capital.name.en}?`)!;
+  return europe.find(({ capital }) => question === `Where is ${capital.name.en}?`)!;
 }
 
 /** How far down a map of the world a latitude is, as the map draws it. */
@@ -144,7 +146,7 @@ test("a player who runs out of kilometres loses and sees what to review", async 
   await startGame(page);
 
   const { capital, name } = await asked(page);
-  const iceland = countries.find(({ code }) => code === "IS")!.capital;
+  const iceland = europe.find(({ code }) => code === "IS")!.capital;
 
   // The pin moves from the capital to the other side of the map before it is confirmed.
   await tap(page, capital);
@@ -264,7 +266,7 @@ test("easy names the country, and leaving a game asks first", async ({ page }) =
 
   const question = await page.getByRole("heading", { level: 1 }).textContent();
 
-  expect(countries.map(({ capital, name }) => `Where is ${capital.name.en}?${name.en}`)).toContain(
+  expect(europe.map(({ capital, name }) => `Where is ${capital.name.en}?${name.en}`)).toContain(
     question,
   );
 

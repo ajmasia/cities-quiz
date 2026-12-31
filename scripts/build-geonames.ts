@@ -11,45 +11,74 @@ import { join } from "node:path";
 import { countries } from "../src/data/countries.ts";
 import { exceptions } from "../src/data/exceptions.ts";
 
-const SOURCE = "https://download.geonames.org/export/dump/cities500.zip";
+const SOURCE = "https://download.geonames.org/export/dump";
 const OUTPUT = new URL("../src/data/geonames.fixture.json", import.meta.url);
 
-const response = await fetch(SOURCE);
+/**
+ * The city that is asked, by its number in GeoNames, where its capital (PPLC) is another one or
+ * none. In Oman its capital is the new centre of Muscat, 19 km away from the old city.
+ */
+const ASKED: Record<string, number> = { IL: 281184, LK: 1238992, OM: 13440507, PS: 282239 };
 
-if (!response.ok) throw new Error(`${SOURCE} answered ${response.status}`);
+/** The rows of one of GeoNames' tables, already split into columns. */
+async function download(name: string): Promise<string[][]> {
+  const response = await fetch(`${SOURCE}/${name}.zip`);
 
-const folder = await mkdtemp(join(tmpdir(), "geonames-"));
-const archive = join(folder, "cities500.zip");
+  if (!response.ok) throw new Error(`${response.url} answered ${response.status}`);
 
-await writeFile(archive, response.body ?? "");
+  const folder = await mkdtemp(join(tmpdir(), "geonames-"));
+  const archive = join(folder, `${name}.zip`);
 
-const table = execFileSync("unzip", ["-p", archive], {
-  encoding: "utf8",
-  maxBuffer: 256 * 1024 * 1024,
+  await writeFile(archive, response.body ?? "");
+
+  const table = execFileSync("unzip", ["-p", archive, `${name}.txt`], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+
+  await rm(folder, { recursive: true });
+
+  return table.split("\n").map((line) => line.split("\t"));
+}
+
+// The old city of Muscat has no population there, so it is only in the table of its country.
+const [towns, oman] = await Promise.all([download("cities500"), download("OM")]);
+
+const places = [...towns, ...oman.filter(([id]) => Number(id) === ASKED.OM)].map((columns) => ({
+  id: Number(columns[0]),
+  country: columns[8] ?? "",
+  name: columns[1] ?? "",
+  isCapital: columns[7] === "PPLC",
+  population: Number(columns[14]),
+  longitude: Number(columns[5]),
+  latitude: Number(columns[4]),
+}));
+
+const cities = countries.flatMap(({ code }) => {
+  const own = places.filter(({ country }) => country === code);
+  const asked = own.filter(({ id, isCapital }) => (ASKED[code] ? id === ASKED[code] : isCapital));
+
+  if (asked.length !== 1) throw new Error(`GeoNames has ${asked.length} capitals for ${code}`);
+
+  const accepted = (exceptions[code]?.accepted ?? []).map(({ name }) => {
+    const [largest] = own
+      .filter((place) => place.name === name.en)
+      .toSorted((a, b) => b.population - a.population);
+
+    if (!largest) throw new Error(`GeoNames has no ${name.en} in ${code}`);
+
+    return largest;
+  });
+
+  return [...asked, ...accepted].map(({ id, country, name, longitude, latitude }, index) => ({
+    id,
+    country,
+    name,
+    isAsked: index === 0,
+    longitude,
+    latitude,
+  }));
 });
-
-await rm(folder, { recursive: true });
-
-const codes = new Set<string>(countries.map(({ code }) => code));
-
-const accepted = new Set(
-  Object.values(exceptions).flatMap((exception) => exception.accepted.map(({ name }) => name.en)),
-);
-
-const cities = table
-  .split("\n")
-  .map((line) => line.split("\t"))
-  .map((columns) => ({
-    id: Number(columns[0]),
-    country: columns[8] ?? "",
-    name: columns[1] ?? "",
-    // PPLC is GeoNames' code for the capital of a country.
-    isCapital: columns[7] === "PPLC",
-    longitude: Number(columns[5]),
-    latitude: Number(columns[4]),
-  }))
-  .filter(({ country, name, isCapital }) => codes.has(country) && (isCapital || accepted.has(name)))
-  .toSorted((a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name));
 
 await writeFile(OUTPUT, `${JSON.stringify(cities, null, 2)}\n`);
 

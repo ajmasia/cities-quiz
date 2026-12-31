@@ -100,6 +100,7 @@ npm run dev     # start the game at http://localhost:5173/cities-quiz/
 | `npm test`              | Run the unit tests                                                 |
 | `npm run test:e2e`      | Build the game and test it in Chromium                             |
 | `npm run data:borders`  | Download the borders again                                         |
+| `npm run data:capitals` | Download the countries and their capitals again                    |
 | `npm run data:geonames` | Download the second source of the capitals again. It needs `unzip` |
 | `npm run logo`          | Redo the icons and logo files from `src/logo.svg`                  |
 

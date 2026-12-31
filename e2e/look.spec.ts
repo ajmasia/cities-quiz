@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { countries } from "../src/data/countries";
+import { countriesOf } from "../src/data/countries";
+
+const europe = countriesOf("europe");
 
 /** How far down a map of the world a latitude is, as the map draws it. */
 const mercator = (latitude: number) => Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
@@ -29,7 +31,7 @@ test("no panel or button covers a capital when all of Europe is in view", async 
   const { west, south, east, north } = await boundsOf(page);
   const { width, height } = page.viewportSize()!;
 
-  const places = countries.map(({ capital: { name, longitude, latitude } }) => ({
+  const places = europe.map(({ capital: { name, longitude, latitude } }) => ({
     name: name.en,
     x: ((longitude - west) / (east - west)) * width,
     y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,

@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { countries } from "../src/data/countries";
+import { countriesOf } from "../src/data/countries";
+
+const europe = countriesOf("europe");
 
 const mapOf = (page: Page) => page.getByRole("region", { name: "Map of Europe" });
 
@@ -45,7 +47,7 @@ async function hiddenCapitals(page: Page): Promise<string[]> {
   const bounds = await page.locator(".map").getAttribute("data-bounds");
   const [west = 0, south = 0, east = 0, north = 0] = (bounds ?? "").split(",").map(Number);
 
-  return countries
+  return europe
     .filter(
       ({ capital: { longitude, latitude } }) =>
         longitude < west || longitude > east || latitude < south || latitude > north,

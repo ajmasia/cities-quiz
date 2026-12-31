@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { countries } from "../data/countries";
+import { countriesOf } from "../data/countries";
 import type { Messages } from "../i18n/messages";
 import type { Difficulty } from "./locate";
 
 const SHORT_GAME = 10;
+const ALL = countriesOf("europe").length;
 
 interface Props {
   text: Messages;
@@ -34,7 +35,7 @@ export function StartCard({ text, takesFocus, onPlay }: Props) {
       }}
     >
       <Choice legend={text.capitals}>
-        {[SHORT_GAME, countries.length].map((option) => (
+        {[SHORT_GAME, ALL].map((option) => (
           <Option
             key={option}
             name="amount"
