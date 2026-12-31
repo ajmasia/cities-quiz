@@ -5,7 +5,9 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 const baseURL = `http://localhost:${port}/cities-quiz/`;
 
 // The browser lets the page sound from the first moment, so the start opens by itself.
-const launchOptions = { args: ["--autoplay-policy=no-user-gesture-required"] };
+const launchOptions = {
+  args: ["--disable-audio-output", "--autoplay-policy=no-user-gesture-required"],
+};
 
 export default defineConfig({
   testDir: "e2e",
@@ -15,7 +17,12 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 20_000 },
   // Without animations, the map is where it will be as soon as it moves.
-  use: { baseURL, trace: "retain-on-failure", contextOptions: { reducedMotion: "reduce" } },
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+    contextOptions: { reducedMotion: "reduce" },
+    launchOptions: { args: ["--disable-audio-output"] },
+  },
   projects: [
     { name: "desktop", grepInvert: /@enter/, use: { ...devices["Desktop Chrome"], launchOptions } },
     { name: "phone", grepInvert: /@enter/, use: { ...devices["Pixel 7"], launchOptions } },
