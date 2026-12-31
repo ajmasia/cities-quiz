@@ -54,8 +54,8 @@ export function Explore({ text, language, area, chosen, onChoose, onLeave, child
           </button>
         </div>
       </header>
-      {/* It is always here, so that a screen reader says each card that comes. */}
-      <div aria-live="polite">
+      {/* It is always here, so that a screen reader says each card that comes, and all of it. */}
+      <div aria-live="polite" aria-atomic="true">
         {chosen && (
           <CountryCard
             text={text}
