@@ -294,6 +294,11 @@ button {
   align-self: center;
 }
 
+/* With nothing to review, no list leaves room over the button. */
+.result-card p + .action {
+  margin-top: 0.75rem;
+}
+
 .result-card ul {
   min-height: 4rem;
   overflow-y: auto;

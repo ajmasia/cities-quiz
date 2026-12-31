@@ -161,6 +161,12 @@ test("a player who finds every capital wins", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "You won!" })).toBeVisible();
   await expect(page.getByText("10 of 10 capitals right")).toBeVisible();
+
+  // With nothing to review, the last line is right over the button.
+  const line = (await page.getByText("1,500 km left").boundingBox())!;
+  const again = (await button(page, "Play again").boundingBox())!;
+
+  expect(again.y - line.y - line.height).toBeGreaterThanOrEqual(12);
   await button(page, "Play again").click();
   await expect(button(page, "Play")).toBeVisible();
 });
