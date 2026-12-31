@@ -24,14 +24,15 @@
 
 ## The game
 
-Find the capitals of Europe on a map with borders and no names.
+Find the capitals of Africa, America, Asia, Europe, Oceania or the whole world on a map with borders and no names.
 
 ![A game in English: a pin on the map, the capital it was meant for, a line between them and the distance](./docs/start.png)
 
-1. Choose 10 capitals or all 45, and how hard it is: normal names the city, and easy names its country too.
+1. Choose an area, 10 of its capitals or all of them, and how hard it is: normal names the city, and easy names its
+   country too. The whole world has 195.
 2. Tap the map to place the pin, move it until you are sure and confirm.
 3. See where the capital is and how far you were. The first 50 km are free. Beyond them, a miss takes its kilometres, 500
-   at most, and you start with 150 for each capital. You can change both distances.
+   at most, and you start with 150 for each capital in Europe, and 300 anywhere else. You can change both distances.
 4. Reach the last capital with kilometres left and you win. At the end you see the ones to review.
 
 Each country asked takes a colour: green for a right guess, and yellow, orange or red the further the pin was. By the end
@@ -55,7 +56,7 @@ them, and the game remembers it. They never say anything that is not on the scre
 The game is in Spanish and English: it starts in the browser's language, and the buttons at the top change it. It needs
 no account, no API key and no other site. The browser needs WebGL 2, and the page says so when it is missing.
 
-Next come the other continents and more ways to play: [#1](https://github.com/ajmasia/cities-quiz/issues/1) has the
+Next come more ways to play: [#1](https://github.com/ajmasia/cities-quiz/issues/1) has the
 whole plan.
 
 The original game, from 2018, is kept in the [`v1.0.0`](https://github.com/ajmasia/cities-quiz/tree/v1.0.0) tag and

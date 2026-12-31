@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { countriesOf } from "./data/countries";
+import type { Area } from "./data/countries";
 import { Confetti } from "./fx/Confetti";
 import { Loader } from "./fx/Loader";
 import { AnswerPanel } from "./game/AnswerPanel";
@@ -16,7 +16,7 @@ import { languageFor } from "./i18n/language";
 import { LanguagePicker } from "./i18n/LanguagePicker";
 import { messages } from "./i18n/messages";
 import logo from "./logo-white.svg";
-import { EuropeMap } from "./map/EuropeMap";
+import { WorldMap } from "./map/WorldMap";
 import { SoundButton } from "./sound/SoundButton";
 import { useSound } from "./sound/useSound";
 import { Sources } from "./Sources";
@@ -27,6 +27,7 @@ type Screen = "start" | "question" | "answer" | "result";
 export function App() {
   const [language, setLanguage] = useState(() => languageFor(navigator.language));
   const [screen, setScreen] = useState<Screen>("start");
+  const [area, setArea] = useState<Area>("europe");
   const [game, setGame] = useState<Game>();
   const [pin, setPin] = useState<Position>();
   const [distances, setDistances] = useDistances();
@@ -57,11 +58,13 @@ export function App() {
 
     const nextGame = answer(game, pin);
     const outcome = outcomeOf(nextGame);
+    const guess = nextGame.guesses.at(-1);
 
     if (outcome !== "playing") sound.play(outcome);
-    else sound.play(nextGame.guesses.at(-1)?.isRight ? "right" : "wrong");
+    else sound.play(guess?.isRight ? "right" : "wrong");
 
     setGame(nextGame);
+    setPin(guess?.pin);
     setScreen("answer");
   }
 
@@ -104,13 +107,14 @@ export function App() {
           </header>
         )
       )}
-      <EuropeMap
+      <WorldMap
         text={text}
         isOpen={isOpen}
         onReady={() => setIsReady(true)}
         game={
           isPlaying
             ? {
+                area: game.area,
                 marks: game.guesses.map((made) => ({
                   code: made.country.code,
                   color: heat(made),
@@ -127,11 +131,13 @@ export function App() {
           <StartCard
             text={text}
             rules={rulesOf(text, language, distances)}
+            area={area}
+            onArea={setArea}
             onHelp={openGuide}
             takesFocus={game !== undefined}
             onPlay={(amount, difficulty) => {
               sound.play("launch");
-              ask(newGame(countriesOf("europe"), amount, difficulty, distances));
+              ask(newGame(area, amount, difficulty, distances));
             }}
           />
         )}
@@ -144,7 +150,7 @@ export function App() {
             onPlayAgain={() => setScreen("start")}
           />
         )}
-      </EuropeMap>
+      </WorldMap>
       {screen === "question" && (
         <div className={game?.guesses.length === 0 ? "panel panel-first" : "panel"}>
           <p>{pin ? text.adjustPin : text.placePin}</p>
@@ -167,6 +173,7 @@ export function App() {
         ref={guide}
         text={text}
         language={language}
+        area={isPlaying ? game.area : area}
         distances={distances}
         playing={isPlaying ? game.distances : undefined}
         onChange={setDistances}

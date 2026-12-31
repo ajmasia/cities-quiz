@@ -1,11 +1,23 @@
 import { expect, test } from "vitest";
 
-import { countries } from "../data/countries";
+import { countries, type City } from "../data/countries";
 import borders from "./borders.json";
 
+/** Every shape of each code: some islands of Australia are apart from it. */
 const shapes = new Map(
-  borders.features.map(({ properties, geometry }) => [properties.code, geometry.coordinates]),
+  borders.features.map(({ properties: { code } }) => [
+    code,
+    borders.features
+      .filter(({ properties }) => properties.code === code)
+      .flatMap(({ geometry }) => geometry.coordinates),
+  ]),
 );
+
+const isNear = (place: number[], { longitude, latitude }: City) => {
+  const across = (place[0]! - longitude) * Math.cos((latitude * Math.PI) / 180);
+
+  return Math.hypot(across, place[1]! - latitude) < 0.1;
+};
 
 /** The code of the country that has this place inside its outer borders. */
 function ownerOf(longitude: number, latitude: number) {
@@ -30,6 +42,29 @@ test.each(countries)("$name.en has its borders, in detail", ({ code }) => {
   expect(numbers.length).toBeGreaterThan(0);
   // With one decimal, a border can be 5 km away from its place.
   expect(numbers.some((number) => Number(number.toFixed(1)) !== number)).toBe(true);
+});
+
+test("every capital is in its country, or on its coast", () => {
+  const lost = countries.filter(
+    ({ code, capital }) =>
+      ownerOf(capital.longitude, capital.latitude) !== code &&
+      !shapes.get(code)?.some(([outer]) => outer!.some((place) => isNear(place, capital))),
+  );
+
+  // Both are on a long straight stretch of coast, far from its corners.
+  expect(lost.map(({ code }) => code)).toEqual(["AO", "SO"]);
+});
+
+test.each(["RU", "FJ"])("%s has no border along the 180th meridian", (code) => {
+  const isOnIt = (place: number[] | undefined) => Math.abs(place?.[0] ?? 0) === 180;
+
+  const cuts = shapes
+    .get(code)
+    ?.flatMap(([outer]) =>
+      outer!.filter((place, index) => isOnIt(place) && isOnIt(outer![index + 1])),
+    );
+
+  expect(cuts).toEqual([]);
 });
 
 test.each(["EH", "TW", "XK", "GL", "PR"])("%s is on the map and is not asked", (code) => {

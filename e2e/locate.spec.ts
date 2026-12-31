@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { countriesOf, type Country } from "../src/data/countries";
+import { countries, countriesOf, type Area, type Country } from "../src/data/countries";
 import { exceptions } from "../src/data/exceptions";
 import { DEFAULT_DISTANCES } from "../src/game/distances";
 import { newGame, type Position } from "../src/game/locate";
 import { sounds, type Sound } from "../src/sound/sounds";
 
 const europe = countriesOf("europe");
+const oceania = countriesOf("oceania");
 
 const pin = (page: Page) => page.locator(".map-pin");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -47,11 +48,11 @@ async function startGame(page: Page) {
 }
 
 /** Starts a game whose first capital is the one of this country. */
-async function startGameWith(page: Page, code: string, play: string) {
+async function startGameWith(page: Page, code: string, play: string, area: Area = "europe") {
   const picks = Array.from({ length: 1000 }, (_, index) => index / 1000);
   const pick = picks.find(
     (value) =>
-      newGame(europe, 1, "normal", DEFAULT_DISTANCES, () => value).questions[0]?.code === code,
+      newGame(area, 1, "normal", DEFAULT_DISTANCES, () => value).questions[0]?.code === code,
   )!;
 
   // Only the shuffle takes the fixed number: the map needs real ones to work.
@@ -68,7 +69,7 @@ async function startGameWith(page: Page, code: string, play: string) {
 async function asked(page: Page): Promise<Country> {
   const question = await page.getByRole("heading", { level: 1 }).textContent();
 
-  return europe.find(({ capital }) => question === `Where is ${capital.name.en}?`)!;
+  return countries.find(({ capital }) => question === `Where is ${capital.name.en}?`)!;
 }
 
 /** How far down a map of the world a latitude is, as the map draws it. */
@@ -85,7 +86,8 @@ async function tap(page: Page, { latitude, longitude }: Position) {
 
   await canvas.click({
     position: {
-      x: ((longitude - west) / (east - west)) * width,
+      // The map may show the place in another turn round the world.
+      x: (((((longitude - west) % 360) + 360) % 360) / (east - west)) * width,
       y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,
     },
   });
@@ -200,16 +202,25 @@ test("a player who runs out of kilometres loses and sees what to review", async 
   await expect(page.getByRole("listitem").first()).toContainText(`${capital.name.en}, ${name.en}`);
 });
 
-test("a whole game can be played with the keyboard alone", async ({ page }) => {
+test("a whole game of Oceania can be played with the keyboard alone", async ({ page }) => {
   await page.goto("./");
   await expect(button(page, "Play")).toBeVisible();
+
+  const europeOption = page.getByRole("radio", { name: "Europe" });
+
+  while (!(await europeOption.evaluate((element) => element.matches(":focus")))) {
+    await page.keyboard.press("Tab");
+  }
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Oceania" })).toBeChecked();
 
   while (!(await button(page, "Play").evaluate((element) => element.matches(":focus")))) {
     await page.keyboard.press("Tab");
   }
 
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("region", { name: "Map of Europe" })).toBeFocused();
+  await expect(page.getByRole("region", { name: "Map: Oceania" })).toBeFocused();
 
   // The pin stays at the centre while the map moves under it.
   await page.keyboard.press("+");
@@ -221,6 +232,7 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".map[data-bounds]")).not.toHaveAttribute("data-bounds", bounds!);
   expect(await pin(page).boundingBox()).toEqual(place);
+  expect(oceania).toContain(await asked(page));
 
   await expectSounds(page, "launch");
 
@@ -240,7 +252,7 @@ test("a whole game can be played with the keyboard alone", async ({ page }) => {
     if (!(await button(page, "Next").isVisible())) break;
 
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("region", { name: "Map of Europe" })).toBeFocused();
+    await expect(page.getByRole("region", { name: "Map: Oceania" })).toBeFocused();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
   }
@@ -266,6 +278,26 @@ for (const code of ["ME", "NL"]) {
     await expectInMap(page, ".map-capital");
   });
 }
+
+test("a guess in Fiji from beyond the 180th meridian goes the short way", async ({ page }) => {
+  await page.goto("./");
+  await page.getByText("Oceania").click();
+  await startGameWith(page, "FJ", "Play", "oceania");
+  await expect(page.getByText("3,000 km left")).toBeVisible();
+  await tap(page, { latitude: -18, longitude: -176 });
+  await button(page, "Confirm").click();
+
+  await expect(page.getByRole("status")).toContainText(/Your pin is [56]\d\d km from Suva/);
+  await expectInMap(page, ".map-pin");
+  await expectInMap(page, ".map-capital");
+
+  const from = (await page.locator(".map-capital").boundingBox())!;
+  const to = (await pin(page).boundingBox())!;
+
+  // The pin is at the right of the capital, and not on the other side of the world.
+  expect(to.x).toBeGreaterThan(from.x);
+  expect(to.x - from.x).toBeLessThan(page.viewportSize()!.width);
+});
 
 test("the browser's own zoom keys place no pin", async ({ page }) => {
   await startGame(page);

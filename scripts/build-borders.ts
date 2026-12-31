@@ -253,6 +253,53 @@ const somaliland = territory("Somaliland");
 
 give("Somalia", outerRing(mainlandOf("Somaliland")));
 
+/** How near a point has to be to the 180th meridian to be on the cut, in degrees. */
+const CUT_WIDTH = 0.005;
+
+const isOnCut = ([longitude]: Position) => Math.abs(longitude) > 180 - CUT_WIDTH;
+
+/** The points of a ring from one end of its cut round to the other, both included. */
+function fromCutToCut(ring: Position[]): Position[] {
+  const open = ring.slice(0, -1);
+  const start = open.findIndex(
+    (point, index) => isOnCut(point) && !isOnCut(open.at(index + 1 - open.length)!),
+  );
+  const turned = [...open.slice(start), ...open.slice(0, start)];
+
+  return turned.slice(0, turned.findIndex((point, index) => index > 0 && isOnCut(point)) + 1);
+}
+
+/**
+ * Natural Earth cuts the land that crosses the 180th meridian in two, and the cut would be drawn as a
+ * border. Here each eastern part goes on beyond 180, joined to the western one. The two sides of a cut
+ * do not match point by point, so it takes the ends of the western one.
+ */
+function joinOverMeridian(name: string) {
+  const whole = territory(name);
+  const sides = whole.polygons.filter((polygon) => outerRing(polygon).some(isOnCut));
+  const isEast = (polygon: Polygon) => outerRing(polygon).every(([longitude]) => longitude < 0);
+
+  for (const east of sides.filter(isEast)) {
+    const beyond = fromCutToCut(outerRing(east)).map(([x, y]): Position => [x + 360, y]);
+
+    const west = sides.find((polygon) => {
+      const end = fromCutToCut(outerRing(polygon)).at(-1)!;
+
+      return !isEast(polygon) && Math.abs(end[1] - beyond[0]![1]) < 0.05;
+    });
+
+    if (!west) throw new Error(`${name} has no other side of the 180th meridian`);
+
+    const before = fromCutToCut(outerRing(west));
+
+    west[0] = [...before, ...beyond.slice(1, -1), before[0]!];
+    whole.polygons = whole.polygons.filter((polygon) => polygon !== east);
+  }
+}
+
+joinOverMeridian("Russia");
+joinOverMeridian("Fiji");
+
 const features = territories
   .filter((candidate) => candidate !== somaliland)
   .map(({ code, polygons }) => ({

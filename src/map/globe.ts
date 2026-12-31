@@ -1,7 +1,7 @@
-import type { LngLatLike, Map as World, PaddingOptions } from "maplibre-gl";
+import type { LngLat, LngLatLike, Map as World, PaddingOptions } from "maplibre-gl";
 
 import { animate, isMotionReduced } from "../fx/motion";
-import { EUROPE_CENTER, type Size } from "./camera";
+import type { Size } from "./camera";
 
 /** How fast the globe turns, in degrees each millisecond. */
 const SPIN = 0.005;
@@ -14,6 +14,12 @@ const FLIGHT = 3000;
 
 /** How far a trip between the globe and the map steps back, in zoom. */
 const RUN_UP = 0.75;
+
+/**
+ * How much more it steps back for each zoom that the globe is closer than the map. A map of the whole
+ * world is further away than the globe, and the trip still needs a stretch that only comes closer.
+ */
+const EXTRA_RUN_UP = 0.4;
 
 /** What the globe looks at when nobody has moved it. */
 const LATITUDE = 22;
@@ -88,7 +94,9 @@ export function flatness(world: World): number {
 }
 
 /** How far a trip steps back in the middle, in zoom: it takes a run-up, and then dives. */
-const stepBack = (time: number) => RUN_UP * Math.sin(Math.PI * Math.min(time * 1.15, 1)) ** 2;
+const stepBack = (time: number, globe: number, map: number) =>
+  (RUN_UP + EXTRA_RUN_UP * Math.max(globe - map, 0)) *
+  Math.sin(Math.PI * Math.min(time * 1.15, 1)) ** 2;
 
 /** The player turns the globe, and cannot come closer to it. */
 function setGlobeControls(world: World) {
@@ -128,16 +136,19 @@ interface GlobeOptions {
   isFirst: boolean;
   size: () => Size;
   isHeld: () => boolean;
+  /** Nothing of the flat map is left. */
+  onRound: () => void;
 }
 
 /** Shows a globe that turns until the function it returns is called. */
-export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions) {
+export function turnGlobe(world: World, { isFirst, size, isHeld, onRound }: GlobeOptions) {
   world.stop();
   setGlobeControls(world);
 
   if (isMotionReduced()) {
     world.setProjection({ type: "vertical-perspective" });
     placeGlobe(world, size());
+    onRound();
 
     return () => {};
   }
@@ -156,7 +167,10 @@ export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions)
   const round = world.getZoom() - RUN_UP / 2;
 
   if (flat > 0) bendBetween(world, round, round + RUN_UP / 2 / flat);
-  else world.setProjection({ type: "vertical-perspective" });
+  else {
+    world.setProjection({ type: "vertical-perspective" });
+    onRound();
+  }
 
   let longitude = start.lng;
   let latitude = isFirst ? -12 : start.lat;
@@ -193,11 +207,14 @@ export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions)
     latitude += (LATITUDE - latitude) * (1 - Math.exp(-elapsed / 900)) * Math.min(speed, 1);
 
     const zoom =
-      mix(from.zoom, to.zoom, arrival) + zoomAt(latitude) - (isFirst ? 0 : stepBack(time));
+      mix(from.zoom, to.zoom, arrival) +
+      zoomAt(latitude) -
+      (isFirst ? 0 : stepBack(time, to.zoom, from.zoom));
 
     if (!isRound && (zoom <= round || time === 1)) {
       world.setProjection({ type: "vertical-perspective" });
       isRound = true;
+      onRound();
     }
 
     world.jumpTo({
@@ -210,8 +227,13 @@ export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions)
   return () => cancelAnimationFrame(frame);
 }
 
-/** Flies from the globe to the map of a game, unless the function it returns is called. */
-export function flyToMap(world: World, landing: () => View, onLand: () => void) {
+/** Flies from the globe to the map of a game, with its centre there, unless the function it returns is called. */
+export function flyToMap(
+  world: World,
+  destination: LngLat,
+  landing: () => View,
+  onLand: () => void,
+) {
   world.stop();
   world.dragPan.disable();
 
@@ -219,7 +241,7 @@ export function flyToMap(world: World, landing: () => View, onLand: () => void) 
   const zoom = world.getZoom() - zoomAt(lat);
   const padding = world.getPadding();
   // The short way round.
-  const turn = ((((EUROPE_CENTER.lng - lng + 180) % 360) + 360) % 360) - 180;
+  const turn = ((((destination.lng - lng + 180) % 360) + 360) % 360) - 180;
 
   let lastZoom = world.getZoom();
   let isDiving = false;
@@ -230,12 +252,12 @@ export function flyToMap(world: World, landing: () => View, onLand: () => void) 
       const way = glide(time);
       // It is read on every step, because the player can turn the phone during the flight.
       const to = landing();
-      const latitude = mix(lat, EUROPE_CENTER.lat, way);
+      const latitude = mix(lat, destination.lat, way);
       // It takes off at the speed the globe was turning, and loses it on the way.
       const push = SPIN * FLIGHT * time * (1 - time) ** 2;
       const center: LngLatLike = [lng + turn * way + push, latitude];
-      const height = mix(zoom, to.zoom - zoomAt(EUROPE_CENTER.lat), way);
-      const nextZoom = height + zoomAt(latitude) - stepBack(time);
+      const height = mix(zoom, to.zoom - zoomAt(destination.lat), way);
+      const nextZoom = height + zoomAt(latitude) - stepBack(time, zoom, to.zoom);
 
       // From its furthest point on it only comes closer, and becomes flat on the way.
       if (!isDiving && nextZoom > lastZoom && time < 1) {
@@ -254,7 +276,7 @@ export function flyToMap(world: World, landing: () => View, onLand: () => void) 
 
       world.jumpTo({
         // It may have gone round the world, and the limits of the map only know one turn of it.
-        center: time === 1 ? EUROPE_CENTER : center,
+        center: time === 1 ? destination : center,
         zoom: nextZoom,
         padding: mixPadding(padding, to.padding, way),
       });

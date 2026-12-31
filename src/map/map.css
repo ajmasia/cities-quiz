@@ -2,6 +2,13 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  transition: background-color 600ms;
+}
+
+/* A phone held upright is taller than the whole world: beyond the poles there is sea, once the flight lands. */
+.map-playing {
+  background-color: #0a2f45;
+  transition: background-color 700ms 2.3s;
 }
 
 /* The edges of the map fall into the dark, which gives it depth. */
@@ -41,10 +48,10 @@
   animation: appear 600ms 2.4s both;
 }
 
-/* On a phone Europe takes all the width, and north of it there is only sea and ice. */
+/* On a phone an area takes all the width, and no capital is near its north east corner. */
 @media (max-width: 48rem) and (orientation: portrait) {
   .map-zoom {
-    top: 11rem;
+    top: var(--under-question, 11rem);
     translate: none;
   }
 }

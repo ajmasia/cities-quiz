@@ -1,5 +1,11 @@
-import type { LineLayerSpecification, StyleSpecification } from "maplibre-gl";
+import type {
+  FilterSpecification,
+  LineLayerSpecification,
+  Map as World,
+  StyleSpecification,
+} from "maplibre-gl";
 
+import { isMotionReduced } from "../fx/motion";
 import bordersUrl from "./borders.json?url";
 
 const SEA = "#0a2f45";
@@ -11,6 +17,11 @@ export const BORDER_OPACITY = 0.75;
 /** The time the borders take to come and go, in milliseconds. */
 export const BORDER_FADE = 1600;
 
+/** Only the globe has Antarctica: it has no capital, and a flat map stretches it along its foot. */
+const ANTARCTICA: FilterSpecification = ["==", ["get", "code"], "AQ"];
+
+const THE_REST: FilterSpecification = ["!=", ["get", "code"], "AQ"];
+
 /**
  * A band of shallow water along the coast. It is solid and not see-through: a see-through line gets
  * darker where it overlaps itself, and draws spikes at every corner of the coast.
@@ -21,11 +32,13 @@ function shallows(
   color: string,
   far: number,
   near: number,
+  filter = THE_REST,
 ): LineLayerSpecification {
   return {
     id: `${source}-${id}`,
     type: "line",
     source,
+    filter,
     layout: { "line-join": "round", "line-cap": "round" },
     paint: {
       "line-color": color,
@@ -49,9 +62,30 @@ export const mapStyle: StyleSpecification = {
     { id: "sea", type: "background", paint: { "background-color": SEA } },
     shallows("world", "far-shore", "#0d3850", 5, 22),
     shallows("world", "shore", "#11455d", 2.5, 11),
-    { id: "world-land", type: "fill", source: "world", paint: { "fill-color": LAND } },
+    {
+      id: "world-land",
+      type: "fill",
+      source: "world",
+      filter: THE_REST,
+      paint: { "fill-color": LAND },
+    },
+    shallows("world", "ice-far-shore", "#0d3850", 5, 22, ANTARCTICA),
+    shallows("world", "ice-shore", "#11455d", 2.5, 11, ANTARCTICA),
+    {
+      id: "world-ice",
+      type: "fill",
+      source: "world",
+      filter: ANTARCTICA,
+      paint: { "fill-color": LAND },
+    },
     shallows("borders", "shore", "#0f3f57", 4, 16),
-    { id: "land", type: "fill", source: "borders", paint: { "fill-color": LAND } },
+    {
+      id: "land",
+      type: "fill",
+      source: "borders",
+      filter: THE_REST,
+      paint: { "fill-color": LAND },
+    },
     {
       id: "marks",
       type: "fill",
@@ -63,6 +97,7 @@ export const mapStyle: StyleSpecification = {
       id: "borders",
       type: "line",
       source: "borders",
+      filter: THE_REST,
       layout: { "line-join": "round" },
       paint: {
         "line-color": SHORE,
@@ -75,6 +110,32 @@ export const mapStyle: StyleSpecification = {
 };
 
 /** The layers that only the globe has, and the ones that only a game has: both at once are slow. */
-export const globeLayers = ["world-far-shore", "world-shore", "world-land"];
+export const globeLayers = [
+  "world-far-shore",
+  "world-shore",
+  "world-land",
+  "world-ice-far-shore",
+  "world-ice-shore",
+  "world-ice",
+];
+
+/** The layers of Antarctica, with the property that makes each one fade. */
+const iceLayers = [
+  ["world-ice-far-shore", "line-opacity"],
+  ["world-ice-shore", "line-opacity"],
+  ["world-ice", "fill-opacity"],
+] as const;
+
+/** How long Antarctica takes to come and go. It is gone before the globe starts to become flat. */
+const ICE_FADE = 1000;
 
 export const gameLayers = ["borders-shore", "land", "marks", "borders"];
+
+export function showAntarctica(world: World, isVisible: boolean) {
+  const transition = { duration: isMotionReduced() ? 0 : ICE_FADE, delay: 0 };
+
+  for (const [layer, opacity] of iceLayers) {
+    world.setPaintProperty(layer, `${opacity}-transition`, transition);
+    world.setPaintProperty(layer, opacity, isVisible ? 1 : 0);
+  }
+}

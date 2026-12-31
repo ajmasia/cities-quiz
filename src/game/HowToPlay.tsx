@@ -1,16 +1,20 @@
 import type { Ref } from "react";
 
+import type { Area } from "../data/countries";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 import { Choice, Option } from "./Choice";
 import { DEFAULT_DISTANCES, FREE_OPTIONS, MOST_OPTIONS, type Distances } from "./distances";
 import { FAR, heatColors, NEAR } from "./heat";
+import { budgetPerCapital } from "./locate";
 import { rulesOf } from "./rules";
 
 interface Props {
   ref: Ref<HTMLDialogElement>;
   text: Messages;
   language: Language;
+  /** The area of the game on screen, or the one chosen for the next. */
+  area: Area;
   /** The ones for the next game. */
   distances: Distances;
   /** The ones of the game on screen, which do not change. */
@@ -19,7 +23,7 @@ interface Props {
 }
 
 /** How the game is played, and the distances that the player can choose. */
-export function HowToPlay({ ref, text, language, distances, playing, onChange }: Props) {
+export function HowToPlay({ ref, text, language, area, distances, playing, onChange }: Props) {
   const inWords = (kilometres: number) => kilometres.toLocaleString(language);
   const current = playing ?? distances;
 
@@ -46,7 +50,7 @@ export function HowToPlay({ ref, text, language, distances, playing, onChange }:
           </svg>
         </button>
       </form>
-      <p>{text.goal}</p>
+      <p>{text.goal(inWords(budgetPerCapital(area)))}</p>
       <h3>{text.pinTitle}</h3>
       <p>{text.pinHelp}</p>
       <h3>{text.kilometres}</h3>

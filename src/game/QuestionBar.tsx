@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from "react";
 import { useCounted } from "../fx/motion";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
-import { BUDGET_PER_CAPITAL, type Game } from "./locate";
+import { budgetPerCapital, type Game } from "./locate";
 
 interface Props {
   text: Messages;
@@ -19,7 +19,7 @@ interface Props {
 
 export function QuestionBar({ text, language, game, current, onLeave, onHelp, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { questions, difficulty, left } = game;
+  const { area, questions, difficulty, left } = game;
   const country = questions[current]!;
   const shown = useCounted(left);
 
@@ -52,7 +52,7 @@ export function QuestionBar({ text, language, game, current, onLeave, onHelp, ch
           </button>
         </div>
       </div>
-      <progress aria-hidden="true" value={shown} max={questions.length * BUDGET_PER_CAPITAL} />
+      <progress aria-hidden="true" value={shown} max={questions.length * budgetPerCapital(area)} />
       <h1 aria-live="polite">
         {text.question(country.capital.name[language])}
         {difficulty === "easy" && <small>{country.name[language]}</small>}

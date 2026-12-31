@@ -14,14 +14,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - How to play: a panel with the rules, the colours and the keys, on the start and during a game.
 - Distances to choose in that panel: how near a right guess is, and the most that a miss takes.
 
-- The data of the 195 countries of the world, with their borders in detail. The game still asks only for Europe.
+- Play in Africa, America, Asia, Europe, Oceania or the whole world, with 300 km per capital outside Europe.
+- The data of the 195 countries of the world, with their borders in detail.
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
 
 ### Changed
 
 - The first 50 km are free in both difficulties, and a miss takes the kilometres beyond them, 500 at most. Easy only adds the name of the country.
 - The game is always dark.
-- The map can be dragged at any zoom.
+- The map can be dragged at any zoom, and the player can come closer.
 - CI runs one short browser test on one machine. The whole suite runs on a computer before a pull request.
 - On a wide window, the result is at the left of the globe and does not cover it.
 
@@ -30,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - After a guess, a screen reader says the answer and not only the name of the next button.
 - A double tap on Confirm no longer skips the answer.
 - The globe comes back with no jump from a flight left halfway, and no press outside it or right click stops it.
+- The flight starts with no jump from a globe turned to a pole.
 
 ## [2.0.0] - 2026-12-30
 

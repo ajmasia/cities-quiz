@@ -1,4 +1,4 @@
-import type { City, Country } from "../data/countries";
+import { countriesOf, type Area, type City, type Country } from "../data/countries";
 import { exceptions } from "../data/exceptions";
 import type { Distances } from "./distances";
 
@@ -11,6 +11,7 @@ export interface Position {
 
 export interface Guess {
   country: Country;
+  /** Where the player put it, in the same turn round the world as the capital: beyond 180 if it takes. */
   pin: Position;
   /** The accepted city that is closest to the pin: the capital, but for the exceptions. */
   nearest: City;
@@ -22,6 +23,7 @@ export interface Guess {
 }
 
 export interface Game {
+  area: Area;
   difficulty: Difficulty;
   distances: Distances;
   questions: readonly Country[];
@@ -32,7 +34,12 @@ export interface Game {
 
 export type Outcome = "playing" | "won" | "lost";
 
-export const BUDGET_PER_CAPITAL = 150;
+/** The kilometres to miss for each capital. Europe is small, and its capitals are close together. */
+export const budgetPerCapital = (area: Area) => (area === "europe" ? 150 : 300);
+
+/** The same longitude, in the turn round the world that is nearest to another one. */
+const longitudeNear = (longitude: number, other: number) =>
+  longitude - 360 * Math.round((longitude - other) / 360);
 
 const EARTH_RADIUS = 6371;
 
@@ -63,17 +70,17 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 }
 
 export function newGame(
-  countries: readonly Country[],
+  area: Area,
   amount: number,
   difficulty: Difficulty,
   distances: Distances,
   random: () => number = Math.random,
 ): Game {
-  const questions = shuffled(countries, random).slice(0, amount);
+  const questions = shuffled(countriesOf(area), random).slice(0, amount);
 
-  const left = questions.length * BUDGET_PER_CAPITAL;
+  const left = questions.length * budgetPerCapital(area);
 
-  return { difficulty, distances, questions, guesses: [], left };
+  return { area, difficulty, distances, questions, guesses: [], left };
 }
 
 /** The game after the player confirms the pin for the capital that is being asked. */
@@ -92,9 +99,14 @@ export function answer(game: Game, pin: Position): Game {
   const { free, most } = game.distances;
   const cost = Math.min(Math.max(distance - free, 0), most);
 
+  const longitude = longitudeNear(pin.longitude, country.capital.longitude);
+
   return {
     ...game,
-    guesses: [...game.guesses, { country, pin, nearest, distance, cost, isRight: cost === 0 }],
+    guesses: [
+      ...game.guesses,
+      { country, pin: { ...pin, longitude }, nearest, distance, cost, isRight: cost === 0 },
+    ],
     left: Math.max(0, game.left - cost),
   };
 }

@@ -1,26 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 
-import { countriesOf } from "../data/countries";
+import { AREAS, countriesOf, type Area } from "../data/countries";
 import type { Messages } from "../i18n/messages";
 import { Choice, Option } from "./Choice";
 import type { Difficulty } from "./locate";
 
 const SHORT_GAME = 10;
-const ALL = countriesOf("europe").length;
 
 interface Props {
   text: Messages;
   rules: string;
+  area: Area;
+  onArea: (area: Area) => void;
   /** After a game, the keyboard goes on from here. */
   takesFocus: boolean;
   onPlay: (amount: number, difficulty: Difficulty) => void;
   onHelp: () => void;
 }
 
-export function StartCard({ text, rules, takesFocus, onPlay, onHelp }: Props) {
+export function StartCard({ text, rules, area, onArea, takesFocus, onPlay, onHelp }: Props) {
   const form = useRef<HTMLFormElement>(null);
-  const [amount, setAmount] = useState(SHORT_GAME);
+  const [isShort, setIsShort] = useState(true);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+
+  const all = countriesOf(area).length;
 
   useEffect(() => {
     if (takesFocus) form.current?.focus();
@@ -34,20 +37,28 @@ export function StartCard({ text, rules, takesFocus, onPlay, onHelp }: Props) {
       className="card start-card"
       onSubmit={(event) => {
         event.preventDefault();
-        onPlay(amount, difficulty);
+        onPlay(isShort ? SHORT_GAME : all, difficulty);
       }}
     >
-      <Choice legend={text.capitals}>
-        {[SHORT_GAME, ALL].map((option) => (
+      <Choice legend={text.area}>
+        {AREAS.map((option) => (
           <Option
             key={option}
-            name="amount"
-            isChosen={option === amount}
-            onChoose={() => setAmount(option)}
+            name="area"
+            isChosen={option === area}
+            onChoose={() => onArea(option)}
           >
-            {option === SHORT_GAME ? option : text.allCapitals(option)}
+            {text.areas[option]}
           </Option>
         ))}
+      </Choice>
+      <Choice legend={text.capitals}>
+        <Option name="amount" isChosen={isShort} onChoose={() => setIsShort(true)}>
+          {SHORT_GAME}
+        </Option>
+        <Option name="amount" isChosen={!isShort} onChoose={() => setIsShort(false)}>
+          {text.allCapitals(all)}
+        </Option>
       </Choice>
       <Choice legend={text.difficulty}>
         {(["normal", "easy"] as const).map((option) => (
