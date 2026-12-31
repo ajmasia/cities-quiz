@@ -165,7 +165,8 @@ button {
   filter: drop-shadow(0 0 18px rgb(127 227 238 / 55%));
 }
 
-.title h1 {
+.title h1,
+.loader-name {
   margin: 0;
   font-size: clamp(2.25rem, 9vw, 4.5rem);
   font-weight: 800;
@@ -939,7 +940,22 @@ button {
   animation: leave 500ms both ease-in;
 }
 
-/* The logo stays where it is when the button takes the place of the text. */
+.loader .loader-name {
+  font-size: clamp(2.25rem, 9vw, 3.75rem);
+}
+
+/* A phone on its side. */
+@media (max-height: 33.99rem) {
+  .loader {
+    gap: 0.75rem;
+  }
+
+  .loader .loader-name {
+    font-size: 2.25rem;
+  }
+}
+
+/* The logo and the name stay where they are when the button takes the place of the text. */
 .loader > output,
 .loader > .action {
   min-height: 3rem;

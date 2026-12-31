@@ -98,6 +98,10 @@ export function Loader({ isDone, hasSound, label, enterLabel, onClear }: Props) 
         {!hasButton && <span />}
         <img src={logo} alt="" />
       </div>
+      {/* The title of the start says it to a screen reader. */}
+      <p className="loader-name" aria-hidden="true">
+        Cities Quiz
+      </p>
       {hasButton ? (
         <button
           type="button"

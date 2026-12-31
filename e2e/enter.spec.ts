@@ -17,13 +17,41 @@ for (const { locale, name, card, key } of [
     test.use({ locale });
 
     test(`"${name}" is in view and works with ${key} alone`, async ({ page }) => {
+      const title = page.locator(".loader-name");
+      const boxes: unknown[] = [];
+
+      let load = () => {};
+
+      const isAllowed = new Promise<void>((resolve) => {
+        load = resolve;
+      });
+
+      await page.route("**/borders*", async (route) => {
+        await isAllowed;
+        await route.continue();
+      });
       await page.goto("./");
-      await expect(enter(page, name)).toBeFocused();
 
       for (const size of sizes) {
         await page.setViewportSize(size);
-        await expect(enter(page, name)).toBeInViewport({ ratio: 1 });
+        await expect(title).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole("status")).toBeInViewport({ ratio: 1 });
+        boxes.push(await title.boundingBox());
       }
+
+      load();
+      await expect(enter(page, name)).toBeFocused();
+
+      for (const [index, size] of sizes.entries()) {
+        await page.setViewportSize(size);
+        await expect(enter(page, name)).toBeInViewport({ ratio: 1 });
+        // Nothing moves when the button takes the place of the text.
+        expect(await title.boundingBox()).toEqual(boxes[index]);
+      }
+
+      // Only the start says the name to a screen reader, once it is open.
+      await expect(page.getByRole("heading", { name: "Cities Quiz" })).toHaveCount(0);
+      await expect(title).toHaveAttribute("aria-hidden", "true");
 
       await page.keyboard.press(key);
       await expect(page.getByRole("form", { name: card })).toBeFocused();

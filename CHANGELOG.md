@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Every choice of the start is in view on a short phone, with no need to scroll.
+- The name of the game is under the logo while it loads.
 - The lists have a thin scroll bar in the colours of the game, seen only while they scroll.
 
 ## [2.1.0] - 2026-12-31
