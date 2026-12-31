@@ -15,14 +15,18 @@ no licence of their own.
 
 ## Borders
 
-`npm run data:borders` downloads Natural Earth and writes the file again. It changes three things:
+`npm run data:borders` downloads Natural Earth and writes the file again. It changes four things:
 
 - It keeps only the country code. A territory with no ISO code has `null`, and is drawn like the rest.
-- It rounds the coordinates to about 1 km near Europe, or 100 m for the smallest shapes, and to 10 km in the rest of the
-  world, which is only seen from far away at the sides of a wide window. The other continents come from widening
-  `DETAILED` in the script.
-- It draws Crimea as part of Ukraine, as the General Assembly of the United Nations does (resolution 68/262). Natural
-  Earth draws who controls a place, so it has Crimea in Russia.
+- It rounds the coordinates to about 1 km, or 100 m for the smallest shapes, everywhere but in Antarctica, where nobody
+  is asked and 10 km is enough.
+- It leaves out the points that are on a straight line between their neighbours, which change nothing.
+- It follows the United Nations where Natural Earth draws who controls a place: Crimea is in Ukraine (General Assembly
+  resolution 68/262), the Golan Heights in Syria (Security Council resolution 497), all of Western Sahara is apart from
+  Morocco (it is on the list of Non-Self-Governing Territories) and Somaliland is in Somalia. Northern Cyprus is still
+  drawn apart from Cyprus.
+
+Territories that are not asked, such as Western Sahara, Kosovo, Taiwan or Greenland, are on the map like the rest.
 
 ## Countries
 

@@ -9,7 +9,7 @@ type Position = [number, number];
 type Polygon = Position[][];
 
 interface SourceFeature {
-  properties: { ISO_A2_EH: string };
+  properties: { ISO_A2_EH: string; NAME: string };
   geometry:
     | { type: "Polygon"; coordinates: Polygon }
     | { type: "MultiPolygon"; coordinates: Polygon[] };
@@ -20,11 +20,41 @@ const SOURCE =
 
 const OUTPUT = new URL("../src/map/borders.json", import.meta.url);
 
-/** Europe with room around it: the part of the map that can be seen from close. */
-const DETAILED = { west: -60, south: 10, east: 90, north: 82 };
+/** Nobody is asked about it, so it keeps the precision that is enough for the globe. */
+const COARSE = "AQ";
 
 /** A point inside Crimea, which Natural Earth draws as part of Russia. */
 const CRIMEA: Position = [34.2, 45.2];
+
+/**
+ * The border between Israel and the Golan Heights, from Lebanon to Jordan. Natural Earth has it in
+ * its file of disputed areas.
+ */
+const GOLAN: Position[] = [
+  [35.787459, 33.369772],
+  [35.734439, 33.332591],
+  [35.627211, 33.275049],
+  [35.602871, 33.240607],
+  [35.64075, 33.200196],
+  [35.635272, 33.118341],
+  [35.600597, 33.039586],
+  [35.577291, 33.009613],
+  [35.588557, 32.952769],
+  [35.614498, 32.890861],
+  [35.632895, 32.866573],
+  [35.635686, 32.8073],
+  [35.608142, 32.759784],
+  [35.591657, 32.722654],
+  [35.611243, 32.682062],
+  [35.734439, 32.728881],
+  [35.787253, 32.734927],
+];
+
+/** The border between Morocco and Western Sahara, a parallel from the ocean to Algeria. */
+const SAHARA: Position[] = [
+  [-13.17, 27.667],
+  [-8.67, 27.667],
+];
 
 function box(ring: Position[]) {
   const longitudes = ring.map(([longitude]) => longitude);
@@ -94,33 +124,61 @@ function joinRings(first: Position[], second: Position[]): Position[] {
   return [...outline, ...added.slice(1)];
 }
 
-function round(polygon: Polygon): Polygon {
+/** Cuts a ring in two along a line that crosses it, from its point nearest to each end of the line. */
+function cut(ring: Position[], line: Position[]): [Position[], Position[]] {
+  const open = ring.slice(0, -1);
+
+  const nearest = ([x, y]: Position) =>
+    open.reduce(
+      (best, [pointX, pointY], index) => {
+        const distance = Math.hypot(pointX - x, pointY - y);
+
+        return distance < best.distance ? { index, distance } : best;
+      },
+      { index: 0, distance: Infinity },
+    ).index;
+
+  const [start, end] = [line[0], line.at(-1)].map((point) => nearest(point!)) as [number, number];
+  const turned = [...open.slice(start), ...open.slice(0, start)];
+  const length = (end - start + open.length) % open.length;
+  const inner = line.slice(1, -1);
+  const first = [...turned.slice(0, length + 1), ...inner.toReversed()];
+  const second = [...turned.slice(length), turned[0]!, ...inner];
+
+  return [
+    [...first, first[0]!],
+    [...second, second[0]!],
+  ];
+}
+
+/** Whether a point is on the straight line between its neighbours, so that the shape is the same without it. */
+function isSpare([x, y]: Position, before: Position | undefined, after: Position | undefined) {
+  if (!before || !after) return false;
+
+  const turn = (x - before[0]) * (after[1] - y) - (y - before[1]) * (after[0] - x);
+  const goesOn = (x - before[0]) * (after[0] - x) + (y - before[1]) * (after[1] - y) > 0;
+
+  return Math.abs(turn) < 1e-9 && goesOn;
+}
+
+function round(polygon: Polygon, isCoarse: boolean): Polygon {
   const { west, east } = box(outerRing(polygon));
   const isSmall = east - west < 0.5;
 
-  // It depends on the point and not on its country, so that neighbours keep the same border.
-  const decimalsFor = ([longitude, latitude]: Position): number => {
-    const isDetailed =
-      longitude > DETAILED.west &&
-      longitude < DETAILED.east &&
-      latitude > DETAILED.south &&
-      latitude < DETAILED.north;
-
-    // About 10 km far from Europe and 1 km in it, or 100 m for the shapes that 1 km would deform.
-    if (!isDetailed) return 1;
-
-    return isSmall ? 3 : 2;
-  };
+  // About 1 km, or 100 m for the shapes that 1 km would deform, and 10 km for the coarse ones.
+  const detail = isSmall ? 3 : 2;
+  const decimals = isCoarse ? 1 : detail;
 
   return polygon
     .map((ring) => {
-      const rounded = ring.map((point): Position => {
-        const decimals = decimalsFor(point);
+      const rounded = ring.map(([longitude, latitude]): Position => [
+        Number(longitude.toFixed(decimals)),
+        Number(latitude.toFixed(decimals)),
+      ]);
 
-        return [Number(point[0].toFixed(decimals)), Number(point[1].toFixed(decimals))];
-      });
-
-      return rounded.filter((point, index) => String(point) !== String(rounded[index - 1]));
+      return rounded
+        .filter((point, index) => String(point) !== String(rounded[index - 1]))
+        .filter((point, index, points) => !isSpare(point, points[index - 1], points[index + 1]));
     })
     .filter((ring) => ring.length > 3);
 }
@@ -131,33 +189,81 @@ if (!response.ok) throw new Error(`${SOURCE} answered ${response.status}`);
 
 const source = (await response.json()) as { features: SourceFeature[] };
 
-const countries = source.features.map(({ properties, geometry }) => ({
+interface Territory {
+  code: string | null;
+  name: string;
+  polygons: Polygon[];
+}
+
+const territories = source.features.map(({ properties, geometry }): Territory => ({
   // Natural Earth writes -99 for a territory with no ISO code.
   code: properties.ISO_A2_EH === "-99" ? null : properties.ISO_A2_EH,
+  name: properties.NAME,
   polygons: geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates,
 }));
 
-const russia = countries.find(({ code }) => code === "RU");
-const ukraine = countries.find(({ code }) => code === "UA");
+function territory(name: string): Territory {
+  const found = territories.find((candidate) => candidate.name === name);
 
-if (!russia || !ukraine) throw new Error("Russia or Ukraine is missing");
+  if (!found) throw new Error(`${name} is missing`);
 
+  return found;
+}
+
+/** The largest shape of a territory, without its islands. */
+function mainlandOf(name: string): Polygon {
+  const [largest] = territory(name).polygons.toSorted(
+    (a, b) => outerRing(b).length - outerRing(a).length,
+  );
+
+  if (!largest) throw new Error(`${name} has no shape`);
+
+  return largest;
+}
+
+/** Adds a shape to the mainland it shares a border with. */
+function give(name: string, ring: Position[]) {
+  const mainland = mainlandOf(name);
+
+  mainland[0] = joinRings(outerRing(mainland), ring);
+}
+
+// Natural Earth draws who controls a place, and the game follows the United Nations.
+const russia = territory("Russia");
 const crimea = russia.polygons.find((polygon) => contains(polygon, CRIMEA));
-const mainland = ukraine.polygons.toSorted((a, b) => outerRing(b).length - outerRing(a).length)[0];
 
-if (!crimea || !mainland) throw new Error("Crimea or the mainland of Ukraine is missing");
+if (!crimea) throw new Error("Crimea is missing");
 
 russia.polygons = russia.polygons.filter((polygon) => polygon !== crimea);
-mainland[0] = joinRings(outerRing(mainland), outerRing(crimea));
+give("Ukraine", outerRing(crimea));
 
-const features = countries
+const israel = mainlandOf("Israel");
+const [golan, restOfIsrael] = cut(outerRing(israel), GOLAN);
+
+israel[0] = restOfIsrael;
+give("Syria", golan);
+
+const morocco = mainlandOf("Morocco");
+const [restOfMorocco, sahara] = cut(outerRing(morocco), SAHARA);
+
+morocco[0] = restOfMorocco;
+give("W. Sahara", sahara);
+
+const somaliland = territory("Somaliland");
+
+give("Somalia", outerRing(mainlandOf("Somaliland")));
+
+const features = territories
+  .filter((candidate) => candidate !== somaliland)
   .map(({ code, polygons }) => ({
     type: "Feature",
     properties: { code },
     geometry: {
       type: "MultiPolygon",
       // An island too small for its precision is left with no ring.
-      coordinates: polygons.map(round).filter((polygon) => polygon.length > 0),
+      coordinates: polygons
+        .map((polygon) => round(polygon, code === COARSE))
+        .filter((polygon) => polygon.length > 0),
     },
   }))
   .filter(({ geometry }) => geometry.coordinates.length > 0);
