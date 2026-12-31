@@ -136,16 +136,19 @@ interface GlobeOptions {
   isFirst: boolean;
   size: () => Size;
   isHeld: () => boolean;
+  /** Nothing of the flat map is left. */
+  onRound: () => void;
 }
 
 /** Shows a globe that turns until the function it returns is called. */
-export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions) {
+export function turnGlobe(world: World, { isFirst, size, isHeld, onRound }: GlobeOptions) {
   world.stop();
   setGlobeControls(world);
 
   if (isMotionReduced()) {
     world.setProjection({ type: "vertical-perspective" });
     placeGlobe(world, size());
+    onRound();
 
     return () => {};
   }
@@ -164,7 +167,10 @@ export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions)
   const round = world.getZoom() - RUN_UP / 2;
 
   if (flat > 0) bendBetween(world, round, round + RUN_UP / 2 / flat);
-  else world.setProjection({ type: "vertical-perspective" });
+  else {
+    world.setProjection({ type: "vertical-perspective" });
+    onRound();
+  }
 
   let longitude = start.lng;
   let latitude = isFirst ? -12 : start.lat;
@@ -208,6 +214,7 @@ export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions)
     if (!isRound && (zoom <= round || time === 1)) {
       world.setProjection({ type: "vertical-perspective" });
       isRound = true;
+      onRound();
     }
 
     world.jumpTo({

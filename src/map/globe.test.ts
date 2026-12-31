@@ -61,6 +61,7 @@ test("the globe turns at a steady pace and size, waits while it is held and goes
     isFirst: true,
     size: () => ({ width: 1280, height: 800 }),
     isHeld: () => isHeld,
+    onRound: vi.fn<() => void>(),
   });
 
   const turnedIn = (milliseconds: number) => {
@@ -90,7 +91,7 @@ test("the globe turns at a steady pace and size, waits while it is held and goes
 });
 
 test.each(AREAS)("the flight to %s takes the short way from any side of the globe", (area) => {
-  const target = centreOf(regions[area]);
+  const target = centreOf({ width: 1280, height: 800 }, regions[area]);
 
   for (const longitude of [-175, -40, 90, 175]) {
     const world = fakeWorld();
@@ -137,18 +138,28 @@ test.each([
     for (let left = 200; left <= 3200; left += 200) {
       const world = fakeWorld();
 
-      turnGlobe(world, { isFirst: true, size, isHeld: () => false })();
+      turnGlobe(world, {
+        isFirst: true,
+        size,
+        isHeld: () => false,
+        onRound: vi.fn<() => void>(),
+      })();
       world.camera.center = [-40, 22];
       world.camera.zoom = Math.log2((Math.min(width * 1.25, height * 0.9) * Math.PI) / 512);
 
-      const land = flyToMap(world, centreOf(regions[area]), landing, vi.fn());
+      const land = flyToMap(world, centreOf(size(), regions[area]), landing, vi.fn());
 
       vi.advanceTimersByTime(left);
       land();
 
       let last = flatness(world);
       let jump = 0;
-      const stop = turnGlobe(world, { isFirst: false, size, isHeld: () => false });
+      const stop = turnGlobe(world, {
+        isFirst: false,
+        size,
+        isHeld: () => false,
+        onRound: vi.fn<() => void>(),
+      });
 
       for (let time = 0; time < 4000; time += 16) {
         vi.advanceTimersByTime(16);

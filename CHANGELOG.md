@@ -31,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - After a guess, a screen reader says the answer and not only the name of the next button.
 - A double tap on Confirm no longer skips the answer.
 - The globe comes back with no jump from a flight left halfway, and no press outside it or right click stops it.
+- The flight starts with no jump from a globe turned to a pole.
 
 ## [2.0.0] - 2026-12-30
 

@@ -12,6 +12,8 @@ export interface Region {
   north: number;
   east: number;
   south: number;
+  /** What goes in the middle of a window with height to spare, when it is not the middle of the region. */
+  middle?: number;
 }
 
 function regionOf(west: number, north: number, east: number, south: number): Region {
@@ -28,8 +30,9 @@ export const regions: Record<Area, Region> = {
   asia: regionOf(24, 57, 150, -14),
   europe: regionOf(-25, 71.5, 45, 34),
   oceania: regionOf(111, 18, 199, -48),
-  // It is cut in the Pacific, far from any capital, so none is at an edge.
-  world: regionOf(-150, 72, 210, -52),
+  // It leaves out the middle of the Pacific, which has no capital, so that the rest is larger.
+  // On a phone held upright all the land is in view, from Greenland to Cape Horn, and it is centred.
+  world: { ...regionOf(-126, 72, 200, -50), middle: 0.365 },
 };
 
 /** The room around a place that has to be in view, for its marker and the zoom buttons. */
@@ -59,12 +62,11 @@ export function regionWith(region: Region, places: Position[]): Region {
 
   // They move together, to keep the short way between them.
   const turns = Math.round((points[0]?.x ?? 0) - middleOf(region));
-  const isWorld = region.east - region.west >= 1;
 
   return {
-    west: isWorld ? region.west : Math.min(region.west, ...points.map(({ x }) => x - turns - ROOM)),
+    west: Math.min(region.west, ...points.map(({ x }) => x - turns - ROOM)),
     north: Math.min(region.north, ...points.map(({ y }) => y - ROOM)),
-    east: isWorld ? region.east : Math.max(region.east, ...points.map(({ x }) => x - turns + ROOM)),
+    east: Math.max(region.east, ...points.map(({ x }) => x - turns + ROOM)),
     south: Math.max(region.south, ...points.map(({ y }) => y + ROOM)),
   };
 }
@@ -72,7 +74,7 @@ export function regionWith(region: Region, places: Position[]): Region {
 /** The zoom that fits the whole region in a map of this size, whatever its shape. */
 export function furthestZoom({ width, height }: Size, region: Region): number {
   const fitted = Math.min(
-    (width - 2 * PADDING) / (region.east - region.west),
+    (width - 2 * PADDING) / Math.min(region.east - region.west, 1),
     (height - 2 * PADDING) / (region.south - region.north),
   );
 
@@ -89,7 +91,7 @@ export function keepInRegion(size: Size, region: Region, center: LngLat, zoom: n
   const near = x - Math.round(x - middleOf(region));
 
   const allowed = new MercatorCoordinate(
-    // The whole world has no edge at its sides.
+    // One as wide as the world has no edge at its sides.
     region.east - region.west >= 1 ? near : clamp(near, region.west, region.east),
     clamp(y, region.north, region.south),
   );
@@ -100,9 +102,27 @@ export function keepInRegion(size: Size, region: Region, center: LngLat, zoom: n
   };
 }
 
+/** The furthest the player can turn the globe to a pole, in degrees. */
+const MAX_LATITUDE = 70;
+
+/**
+ * Keeps the centre of the globe away from the poles. Near them it takes a zoom under -2 to keep its
+ * size, which the steps of a flight cannot set, and the flight would start with a jump.
+ */
+export const keepOffPoles = ({ lng, lat }: LngLat, zoom: number) => ({
+  center: new LngLat(lng, clamp(lat, -MAX_LATITUDE, MAX_LATITUDE)),
+  zoom,
+});
+
 /** Where every question starts, with all of the region in view. */
-export function centreOf(region: Region): LngLat {
-  return new MercatorCoordinate(middleOf(region), (region.north + region.south) / 2)
+export function centreOf(size: Size, region: Region): LngLat {
+  const { north, south, middle = (north + south) / 2 } = region;
+  const world = WORLD_SIZE * 2 ** furthestZoom(size, region);
+  // How far it can go up or down with all of the region still in view.
+  const spare = Math.max((size.height - 2 * PADDING) / world - (south - north), 0) / 2;
+  const centre = (north + south) / 2;
+
+  return new MercatorCoordinate(middleOf(region), clamp(middle, centre - spare, centre + spare))
     .toLngLat()
     .wrap();
 }

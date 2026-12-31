@@ -20,13 +20,21 @@ import {
   centreOf,
   furthestZoom,
   keepInRegion,
+  keepOffPoles,
   MAX_ZOOM,
   regions,
   regionWith,
   type Size,
 } from "./camera";
 import { flyToMap, placeGlobe, turnGlobe } from "./globe";
-import { BORDER_FADE, BORDER_OPACITY, gameLayers, globeLayers, mapStyle } from "./style";
+import {
+  BORDER_FADE,
+  BORDER_OPACITY,
+  gameLayers,
+  globeLayers,
+  mapStyle,
+  showAntarctica,
+} from "./style";
 import { ZoomButton } from "./ZoomButton";
 
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -241,6 +249,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     // The globe is under the map until all of it has been drawn.
     const hideGlobe = () => setVisible(globeLayers, false);
 
+    showAntarctica(world, false);
     setVisible(gameLayers, true);
     world.once("idle", hideGlobe);
 
@@ -260,6 +269,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
       isFirst: !hasPlayed.current,
       size: fullSize,
       isHeld: () => isHeld.current,
+      onRound: () => showAntarctica(world, true),
     });
   }, [isIntro, status, isOpen, fullSize]);
 
@@ -279,7 +289,10 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
       return { zoom: furthestZoom(sizeOfMap(), regions[area]), padding: hud.current };
     };
 
-    return flyToMap(world, centreOf(regions[area]), landing, () => {
+    // It also measures the panels, which the centre depends on.
+    landing();
+
+    return flyToMap(world, centreOf(sizeOfMap(), regions[area]), landing, () => {
       region.current = regions[area];
       isFree.current = false;
     });
@@ -298,7 +311,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     region.current = regions[area];
     hud.current = covered(frame.current);
     map.current?.easeTo({
-      center: centreOf(regions[area]),
+      center: centreOf(sizeOfMap(), regions[area]),
       zoom: furthestZoom(sizeOfMap(), regions[area]),
       padding: hud.current,
     });
@@ -335,7 +348,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
         padding: hud.current,
         // A phone that turns with all of the area in view still has it in view.
         ...(isWhole && {
-          center: centreOf(region.current),
+          center: centreOf(sizeOfMap(), region.current),
           zoom: furthestZoom(sizeOfMap(), region.current),
         }),
       });
@@ -351,7 +364,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     const zoom = (map.current?.getZoom() ?? 0) - 1;
 
     if (zoom > furthest) map.current?.easeTo({ zoom });
-    else map.current?.easeTo({ zoom: furthest, center: centreOf(region.current) });
+    else map.current?.easeTo({ zoom: furthest, center: centreOf(sizeOfMap(), region.current) });
   }
 
   function start() {
@@ -464,7 +477,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
         initialViewState={{ longitude: -40, latitude: 22, zoom: 0 }}
         transformConstrain={(center, zoom) =>
           isFree.current
-            ? { center, zoom }
+            ? keepOffPoles(center, zoom)
             : keepInRegion(sizeOfMap(), region.current, center, zoom)
         }
         maxPitch={0}

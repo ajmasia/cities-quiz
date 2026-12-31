@@ -2,7 +2,15 @@ import { LngLat, MercatorCoordinate } from "maplibre-gl";
 import { expect, test } from "vitest";
 
 import { AREAS, countriesOf } from "../data/countries";
-import { centreOf, furthestZoom, keepInRegion, regions, regionWith, type Region } from "./camera";
+import {
+  centreOf,
+  furthestZoom,
+  keepInRegion,
+  keepOffPoles,
+  regions,
+  regionWith,
+  type Region,
+} from "./camera";
 
 const FIJI = { longitude: 178.44, latitude: -18.13 };
 
@@ -36,12 +44,17 @@ test("the map stays on Oceania on both sides of the 180th meridian", () => {
   expect(keep(90)).toBeCloseTo(111);
 });
 
-test("the whole world has no edge at its sides, and a map cannot go further out than its area", () => {
+test("a map cannot go further out than its area, nor than one turn round the world", () => {
   const size = { width: 375, height: 500 };
-  const { center, zoom } = keepInRegion(size, regions.world, new LngLat(-150.5, 0), -5);
+  const { zoom } = keepInRegion(size, regions.world, new LngLat(0, 0), -5);
 
-  expect(center.lng).toBeCloseTo(-150.5);
   expect(zoom).toBe(furthestZoom(size, regions.world));
+
+  // A pin on the other side of the world from the capital.
+  const both = regionWith(regions.world, [FIJI, { longitude: 350, latitude: 0 }]);
+
+  expect(2 ** furthestZoom(size, both) * 512).toBeCloseTo(375 - 16);
+  expect(keepInRegion(size, both, new LngLat(-140, 0), 2).center.lng).toBeCloseTo(-140);
 });
 
 test("a pin over the meridian hardly makes Oceania larger, and one far away makes it as large as it takes", () => {
@@ -54,5 +67,19 @@ test("a pin over the meridian hardly makes Oceania larger, and one far away make
 
   expect(far.west).toBe(regions.oceania.west);
   expect(far.east).toBeCloseTo(300 / 360 + 0.5 + 0.07);
-  expect(centreOf(regions.oceania).lng).toBeCloseTo(155);
+});
+
+test("the land of the whole world is in the middle of a tall window, and its capitals of a wide one", () => {
+  const tall = centreOf({ width: 375, height: 450 }, regions.world);
+  const wide = centreOf({ width: 1280, height: 500 }, regions.world);
+
+  expect(tall.lat).toBeGreaterThan(wide.lat + 10);
+  expect(MercatorCoordinate.fromLngLat(wide).y).toBeCloseTo(
+    (regions.world.north + regions.world.south) / 2,
+  );
+});
+
+test("the globe stays off the poles, where a flight would start with a jump", () => {
+  expect(keepOffPoles(new LngLat(10, -89), 0).center).toEqual(new LngLat(10, -70));
+  expect(keepOffPoles(new LngLat(10, 22), 0).center).toEqual(new LngLat(10, 22));
 });
