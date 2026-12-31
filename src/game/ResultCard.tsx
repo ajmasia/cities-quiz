@@ -26,8 +26,10 @@ export function ResultCard({ text, language, game, onPlayAgain }: Props) {
       <p>{text.left(game.left.toLocaleString(language))}</p>
       {missed.length > 0 && (
         <>
-          <h3>{text.missed}</h3>
-          <ul>
+          <h3 id="missed">{text.missed}</h3>
+          {/* It scrolls, and not every browser lets the keyboard reach it by itself. */}
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <ul tabIndex={0} aria-labelledby="missed">
             {missed.map(({ country, distance }) => (
               <li key={country.code}>
                 <span>
