@@ -25,6 +25,15 @@
   outline-offset: -3px;
 }
 
+/* Where nothing is put or chosen on the map, it has an open hand, that only closes when it moves. */
+.map .maplibregl-canvas-container.maplibregl-interactive:active {
+  cursor: grab;
+}
+
+.is-dragging * {
+  cursor: grabbing !important;
+}
+
 .map-message {
   display: grid;
   place-content: center;

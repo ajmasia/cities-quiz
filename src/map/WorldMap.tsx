@@ -124,6 +124,11 @@ interface Props {
   children?: ReactNode;
 }
 
+/** The hand closes over the whole page, because a drag also goes over the panels. */
+const closeHand = () => document.documentElement.classList.add("is-dragging");
+
+const openHand = () => document.documentElement.classList.remove("is-dragging");
+
 /** Free pixels between the panels that float over the map and what has to be seen. */
 const GAP = 8;
 
@@ -354,6 +359,7 @@ export function WorldMap({
   useEffect(() => {
     const letGo = () => {
       isHeld.current = false;
+      openHand();
     };
 
     const events = ["pointerup", "pointercancel", "blur"];
@@ -361,6 +367,8 @@ export function WorldMap({
     for (const event of events) window.addEventListener(event, letGo);
 
     return () => {
+      letGo();
+
       for (const event of events) window.removeEventListener(event, letGo);
     };
   }, []);
@@ -703,6 +711,8 @@ export function WorldMap({
         attributionControl={false}
         cursor={isPlacing ? "crosshair" : isExploring ? "pointer" : undefined}
         onLoad={start}
+        onDragStart={closeHand}
+        onDragEnd={openHand}
         onMoveStart={clearBounds}
         onMove={handleMove}
         onIdle={publishBounds}
@@ -745,7 +755,11 @@ export function WorldMap({
             latitude={pin.latitude}
             anchor="bottom"
             draggable={isPlacing}
-            onDragEnd={({ lngLat }) => placePin(lngLat)}
+            onDragStart={closeHand}
+            onDragEnd={({ lngLat }) => {
+              openHand();
+              placePin(lngLat);
+            }}
           >
             <svg className="map-pin" viewBox="0 0 24 32" aria-hidden="true">
               <path d="M12 31C9.5 23 1.5 19 1.5 11.5a10.5 10.5 0 1 1 21 0C22.5 19 14.5 23 12 31Z" />
