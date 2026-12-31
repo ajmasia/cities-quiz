@@ -65,10 +65,16 @@ test("the globe and the map of a game are held with a closed hand", async ({ pag
   await expectHand(page, [250, 300], "grab");
 });
 
-test("the map of Explore is held with a closed hand", async ({ page }) => {
-  await page.goto("./");
-  await page.getByText("Explore", { exact: true }).click();
-  await button(page, "Explore").click();
-  await expect(page.locator(".map[data-bounds]")).toBeAttached();
-  await expectHand(page, EMPTY, "pointer");
-});
+// In Reverse nothing is put or chosen on the map.
+for (const [way, start, atRest] of [
+  ["Explore", "Explore", "pointer"],
+  ["Reverse", "Play", "grab"],
+] as const) {
+  test(`the map of ${way} is held with a closed hand`, async ({ page }) => {
+    await page.goto("./");
+    await page.getByText(way, { exact: true }).click();
+    await button(page, start).click();
+    await expect(page.locator(".map[data-bounds]")).toBeAttached();
+    await expectHand(page, EMPTY, atRest);
+  });
+}

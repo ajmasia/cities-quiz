@@ -179,6 +179,26 @@ test("a layer that cannot be loaded says so, stops nothing and can be tried agai
   await expect(layer(page, "Rivers and lakes")).toBeFocused();
 });
 
+test("in Reverse, the numbers answer nothing while the panel is open", async ({ page }) => {
+  await chooseLayers(page, "borders,rivers,relief");
+  await page.goto("./");
+  await page.getByText("Reverse", { exact: true }).click();
+  await button(page, "Play").click();
+  await boundsOf(page);
+
+  // It has nothing over it, and the choices are for the keys.
+  await expect(page.locator(".map-asked")).toBeInViewport({ ratio: 1 });
+  await button(page, "Map").click();
+  await layer(page, "Rivers and lakes").click();
+  await page.keyboard.press("1");
+  await expect(page.locator(".choices button").first()).toBeEnabled();
+  await expect(layer(page, "Relief")).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("1");
+  await expect(page.locator(".choices button").first()).toBeDisabled();
+});
+
 test("a game does not begin with the failures of the last one", async ({ page }) => {
   await page.route(FILES, (route) => route.fulfill({ status: 404 }));
   await chooseLayers(page, "borders,rivers,relief");
