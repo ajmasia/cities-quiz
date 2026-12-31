@@ -6,7 +6,9 @@ export type Layer = (typeof LAYERS)[number];
 export type Layers = Record<Layer, boolean>;
 
 /** The ones that are downloaded when they are turned on, and may not come. */
-export type LoadedLayer = Exclude<Layer, "borders">;
+export const LOADED_LAYERS = ["rivers", "relief"] as const;
+
+export type LoadedLayer = (typeof LOADED_LAYERS)[number];
 
 const DEFAULT_LAYERS: Layers = { borders: true, rivers: false, relief: false };
 

@@ -179,6 +179,26 @@ test("a layer that cannot be loaded says so, stops nothing and can be tried agai
   await expect(layer(page, "Rivers and lakes")).toBeFocused();
 });
 
+test("a game does not begin with the failures of the last one", async ({ page }) => {
+  await page.route(FILES, (route) => route.fulfill({ status: 404 }));
+  await chooseLayers(page, "borders,rivers,relief");
+  await startGame(page);
+  await button(page, "Leave").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
+  // The relief fades on the globe, and goes on asking for pictures: see `LAYER_FADE`.
+  await page.waitForTimeout(2000);
+  await page.unroute(FILES);
+
+  const rivers = page.waitForResponse((response) => response.url().includes("/rivers-"));
+
+  await button(page, "Play").click();
+  expect((await rivers).ok()).toBe(true);
+  await boundsOf(page);
+  await button(page, "Map").click();
+  await expect(layer(page, "Relief")).toBeChecked();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("the layers of the last visit do not delay the start", async ({ page }) => {
   // They never answer.
   await page.route(FILES, () => {});

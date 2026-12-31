@@ -1,7 +1,7 @@
 import { useRef, type FocusEvent } from "react";
 
 import type { Messages } from "../i18n/messages";
-import { LAYERS, type Layer, type Layers, type LoadedLayer } from "./layers";
+import { LAYERS, LOADED_LAYERS, type Layer, type Layers, type LoadedLayer } from "./layers";
 
 interface Props {
   text: Messages;
@@ -52,7 +52,7 @@ export function MapPanel({ text, layers, failed, onToggle, onRetry }: Props) {
             </label>
           ))}
         </fieldset>
-        {failed.map((layer) => (
+        {LOADED_LAYERS.filter((layer) => failed.includes(layer)).map((layer) => (
           <div key={layer} className="map-panel-failed">
             <p id={`failed-${layer}`} role="alert">
               {text.layerFailed[layer]}

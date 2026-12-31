@@ -205,7 +205,7 @@ export function WorldMap({
   /** The flight has ended, and the map takes what the player does. */
   const [hasLanded, setHasLanded] = useState(false);
   const [zoomLimit, setZoomLimit] = useState<"in" | "out">();
-  const { layers, failed, toggle, retry, failRelief, forgetRelief } = useLayers(
+  const { layers, failed, toggle, retry, failRelief, forgetFailures } = useLayers(
     map,
     status === "ready",
   );
@@ -382,8 +382,6 @@ export function WorldMap({
     if (isIntro) {
       setVisible(world, globeLayers, true);
       fadeLayers(world);
-      // The next game asks for its pictures again.
-      forgetRelief();
 
       // Coming back from a game, the borders fade before they go.
       const timer = setTimeout(() => hideLayers(world), hasPlayed.current ? LAYER_FADE : 0);
@@ -401,7 +399,7 @@ export function WorldMap({
     return () => {
       world.off("idle", hideGlobe);
     };
-  }, [isIntro, status, layers, forgetRelief]);
+  }, [isIntro, status, layers]);
 
   // The points come once the globe is flat.
   useEffect(() => {
@@ -442,6 +440,8 @@ export function WorldMap({
     hasPlayed.current = true;
     // The last game may have been left while aiming.
     isAiming.current = false;
+    // Each game asks again for what the last one could not load.
+    forgetFailures();
 
     const landing = () => {
       hud.current = covered(frame.current);
@@ -465,7 +465,7 @@ export function WorldMap({
       stop();
       setHasLanded(false);
     };
-  }, [isIntro, area, sizeOfMap]);
+  }, [isIntro, area, sizeOfMap, forgetFailures]);
 
   // Every question starts with all of its area in view, and the keyboard on the map.
   useEffect(() => {

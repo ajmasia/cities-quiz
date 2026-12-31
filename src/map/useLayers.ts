@@ -33,7 +33,7 @@ export function useLayers(map: RefObject<MapRef | null>, isReady: boolean) {
   );
 
   const failRelief = useCallback(() => fail("relief"), [fail]);
-  const forgetRelief = useCallback(() => forget("relief"), [forget]);
+  const forgetFailures = useCallback(() => setFailed([]), []);
 
   const wantsRivers = isReady && layers.rivers && !failed.includes("rivers");
 
@@ -75,5 +75,5 @@ export function useLayers(map: RefObject<MapRef | null>, isReady: boolean) {
     if (layer === "relief") map.current?.getMap().refreshTiles("relief");
   }
 
-  return { layers, failed, toggle, retry, failRelief, forgetRelief };
+  return { layers, failed, toggle, retry, failRelief, forgetFailures };
 }
