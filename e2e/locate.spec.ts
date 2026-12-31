@@ -14,13 +14,15 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 
 test.beforeEach(({ page }) => page.addInitScript(recordNotes));
 
-/** Keeps the pitch of every note the page plays. */
+/** Keeps the pitch of every note the page plays, and none of its background: see `background.ts`. */
 function recordNotes() {
   const notes: number[] = [];
   const { start } = OscillatorNode.prototype;
 
   OscillatorNode.prototype.start = function (this: OscillatorNode, when) {
-    notes.push(this.frequency.value);
+    // The background is made of voices out of tune and of sines.
+    if (this.type === "triangle" && this.detune.value === 0) notes.push(this.frequency.value);
+
     start.call(this, when);
   };
 
