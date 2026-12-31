@@ -26,9 +26,9 @@ async function expectTurning(page: Page) {
   expect((await look()).equals(before)).toBe(false);
 }
 
-// The second one is a small phone with the bars of its browser.
-for (const size of [undefined, { width: 375, height: 553 }]) {
-  test(`no panel or button covers a capital when a game of any area starts${size ? " on a short phone" : ""}`, async ({
+// A small phone with the bars of its browser, and a phone on its side.
+for (const size of [undefined, { width: 375, height: 553 }, { width: 667, height: 375 }]) {
+  test(`no panel or button covers a capital when a game of any area starts${size ? ` at ${size.width}x${size.height}` : ""}`, async ({
     page,
     isMobile,
   }) => {

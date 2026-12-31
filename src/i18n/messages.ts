@@ -37,6 +37,16 @@ const en = {
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   borders: "Borders",
+  rivers: "Rivers and lakes",
+  relief: "Relief",
+  mapOptions: "Map",
+  layers: "Layers",
+  layerFailed: {
+    rivers: "The rivers could not be loaded.",
+    relief: "The relief could not be loaded.",
+  },
+  tryAgain: "Try again",
+  mapSources: "Borders, rivers and relief",
   countries: "Countries",
   code: "Code",
   noWebgl:
@@ -160,6 +170,16 @@ export const messages: Record<Language, Messages> = {
     zoomIn: "Acercar",
     zoomOut: "Alejar",
     borders: "Fronteras",
+    rivers: "Ríos y lagos",
+    relief: "Relieve",
+    mapOptions: "Mapa",
+    layers: "Capas",
+    layerFailed: {
+      rivers: "No se han podido cargar los ríos.",
+      relief: "No se ha podido cargar el relieve.",
+    },
+    tryAgain: "Intentar otra vez",
+    mapSources: "Fronteras, ríos y relieve",
     countries: "Países",
     code: "Código",
     noWebgl:

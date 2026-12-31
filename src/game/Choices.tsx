@@ -34,8 +34,10 @@ export function Choices({ text, language, question, answer, onChoose }: Props) {
     const press = (event: KeyboardEvent) => {
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
 
-      // How to play, or the question to leave, is over the game.
-      if (event.repeat || hasModifier || document.querySelector("dialog[open]")) return;
+      // How to play, the question to leave or the layers of the map are over the game.
+      const isCovered = document.querySelector("dialog[open], :popover-open") !== null;
+
+      if (event.repeat || hasModifier || isCovered) return;
 
       const chosen = choices[Number(event.key) - 1];
 

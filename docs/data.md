@@ -6,6 +6,8 @@ The tests do not use the network either.
 | File | What it holds | Source |
 | --- | --- | --- |
 | `src/map/borders.json` | The shapes of the countries, with their code and no name | [Natural Earth](https://www.naturalearthdata.com/) 5.1.2, scale 1:50m. Public domain |
+| `src/map/rivers.json` | The rivers and the lakes, with how large each one is and no name | [Natural Earth](https://www.naturalearthdata.com/) 5.1.2, scale 1:50m. Public domain |
+| `public/relief/` | The relief of the land, as grey pictures | [Natural Earth](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/), shaded relief at 1:50m, version 2.0.0. Public domain |
 | `src/data/countries.json` | The 195 countries, with their continent, their capital, its coordinates and the names in Spanish and English | [Wikidata](https://www.wikidata.org/), read on 2026-12-31. CC0 |
 | `src/data/geonames.fixture.json` | The same capitals, and the other cities that are accepted, in a second source. Only the tests read it | [GeoNames](https://www.geonames.org/), `cities500` and `OM` of 2026-12-31. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `src/data/population.json` | The population of the 195 countries in 2026 | [World Population Prospects 2024](https://population.un.org/wpp/) of the United Nations. [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/) |
@@ -31,6 +33,26 @@ no licence of their own.
 - It joins the land of Russia and Fiji that Natural Earth cuts at the 180th meridian, where the game would draw a border.
 
 Territories that are not asked, such as Western Sahara, Kosovo, Taiwan or Greenland, are on the map like the rest.
+
+## Rivers and lakes
+
+`npm run data:rivers` downloads them and writes the file again. It rounds the coordinates to about 1 km, as the borders,
+and keeps only the rank of each one, from 1 for the largest rivers. From far away the map draws only the large ones.
+
+## Relief
+
+`npm run data:relief` downloads the shaded relief and writes its pictures again. It needs the `unzip` command and the
+Chromium of the browser tests, which writes them as WebP. It changes two things:
+
+- It draws the relief on the flat map's projection, and cuts it in squares of 512 pixels at five sizes, from one picture
+  for the whole world to 256. The game asks only for the ones in view, and needs no map server.
+- It keeps them grey. The game gives them its own colours when they load, in `src/map/relief.ts`: slopes in the shade are
+  darker, slopes in the light are lighter, and the sea and flat land stay as they were.
+
+The source has no more detail than this, so the relief fades away as the player comes closer, before its pixels show.
+
+The rivers and the relief take 2.4 MB in all, and a test fails beyond 5. The game downloads each one only when the player
+turns it on.
 
 ## Countries
 
