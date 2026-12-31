@@ -51,6 +51,10 @@ pin and confirms it.
 **Sounds**: soft ones go with the start of a game, the pin, a hit, a miss and the end. The button with the speaker mutes
 them, and the game remembers it. They never say anything that is not on the screen.
 
+**Background sound**: a low chord with some far notes, at random, comes in after your first tap, click or key on the start,
+and goes when you press Play. A game has none. The result has its own, brighter if you win and calmer if you lose. The same
+button mutes it, and it stops while the page is hidden.
+
 **Motion**: with reduced motion turned on in your device, the globe stays still and the game goes straight to the map.
 
 The game is in Spanish and English: it starts in the browser's language, and the buttons at the top change it. It needs

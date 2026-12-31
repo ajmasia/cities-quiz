@@ -1,3 +1,5 @@
+import { wakeAudio } from "./audio";
+
 interface Note {
   /** In hertz. */
   pitch: number;
@@ -44,22 +46,20 @@ const VOLUME = 0.12;
 /** The time a note takes to reach its volume: without it, it starts with a click. */
 const ATTACK = 0.01;
 
-let context: AudioContext | undefined;
+/** When the last sound ends, in the time of the audio. */
+let endsAt = 0;
 
-/**
- * Plays a sound of the game. Browsers only allow it once the player has done something on the page,
- * so the first call must come from a tap, a click or a key. Without sound, the game goes on.
- */
+/** How much is left of the sounds that are playing, in seconds. */
+export const soundLeft = (audio: AudioContext) => Math.max(endsAt - audio.currentTime, 0);
+
 export function play(sound: Sound) {
-  try {
-    context ??= new AudioContext();
+  const audio = wakeAudio();
 
-    // A phone stops it when the player goes to another app.
-    if (context.state !== "running") void context.resume().catch(() => {});
+  if (!audio) return;
 
-    for (const note of sounds[sound]) playNote(context, note);
-  } catch {
-    // The browser cannot play sounds, and none says anything that the screen does not show.
+  for (const note of sounds[sound]) {
+    playNote(audio, note);
+    endsAt = Math.max(endsAt, audio.currentTime + note.start + note.length);
   }
 }
 

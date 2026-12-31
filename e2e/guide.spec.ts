@@ -28,7 +28,7 @@ test("a player looks up how to play in a game, and finds the pin where it was", 
   await guide(page).getByText("No limit", { exact: true }).click();
   await expect(guide(page)).toContainText("This game keeps its distances");
   await expect(guide(page)).toContainText("The first 100 km are free");
-  await expect(guide(page)).toContainText("Right: 50 km or less");
+  await expect(guide(page)).toContainText("Green: right, 50 km or less");
   await page.keyboard.press("Escape");
 
   await expect(button(page, "How to play")).toBeFocused();
@@ -89,6 +89,13 @@ test("on a narrow phone, in Spanish, the whole guide can be read and the numbers
   const dialog = page.getByRole("dialog", { name: "Cómo se juega" });
 
   expect(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  await expect(dialog.locator(".guide-colors li")).toHaveText([
+    "Verde: acierto, 50 km o menos",
+    "Amarillo: fallo por menos de 400 km",
+    "Naranja: fallo por menos de 1000 km",
+    "Rojo: fallo por 1000 km o más",
+  ]);
+
   await button(page, "Volver a 50 y 500 km").scrollIntoViewIfNeeded();
   await expect(button(page, "Volver a 50 y 500 km")).toBeInViewport({ ratio: 1 });
   await expect(button(page, "Cerrar")).toBeInViewport({ ratio: 1 });

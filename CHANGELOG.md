@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Play in Africa, America, Asia, Europe, Oceania or the whole world, with 300 km per capital outside Europe.
 - The data of the 195 countries of the world, with their borders in detail.
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
+- A soft background sound on the start and on the result, different after winning and after losing. The same button mutes it.
+- How to play names each colour in words.
 
 ### Changed
 
@@ -25,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The map can be dragged at any zoom, and the player can come closer.
 - CI runs one short browser test on one machine. The whole suite runs on a computer before a pull request.
 - On a wide window, the result is at the left of the globe and does not cover it.
+- With many capitals to review only their list scrolls, and "Play again" is always in view.
 
 ### Fixed
 
@@ -32,6 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A double tap on Confirm no longer skips the answer.
 - The globe comes back with no jump from a flight left halfway, and no press outside it or right click stops it.
 - The flight starts with no jump from a globe turned to a pole.
+- A phone that turns during the flight to the whole world lands with every capital in view.
 
 ## [2.0.0] - 2026-12-30
 

@@ -18,6 +18,7 @@ import { messages } from "./i18n/messages";
 import logo from "./logo-white.svg";
 import { WorldMap } from "./map/WorldMap";
 import { SoundButton } from "./sound/SoundButton";
+import { useBackground } from "./sound/useBackground";
 import { useSound } from "./sound/useSound";
 import { Sources } from "./Sources";
 
@@ -70,6 +71,11 @@ export function App() {
 
   const isPlaying = game && (screen === "question" || screen === "answer");
   const guess = screen === "answer" ? game?.guesses.at(-1) : undefined;
+
+  const outcome = screen === "result" && game ? outcomeOf(game) : "playing";
+  const ending = outcome === "playing" ? undefined : outcome;
+
+  useBackground(screen === "start" ? "start" : ending, sound.isOn);
 
   function openGuide() {
     guide.current?.showModal();
@@ -141,7 +147,7 @@ export function App() {
             }}
           />
         )}
-        {screen === "result" && game && outcomeOf(game) === "won" && <Confetti />}
+        {ending === "won" && <Confetti />}
         {screen === "result" && game && (
           <ResultCard
             text={text}

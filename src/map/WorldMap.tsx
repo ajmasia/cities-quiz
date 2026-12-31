@@ -286,13 +286,16 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     const landing = () => {
       hud.current = covered(frame.current);
 
-      return { zoom: furthestZoom(sizeOfMap(), regions[area]), padding: hud.current };
+      const size = sizeOfMap();
+
+      return {
+        center: centreOf(size, regions[area]),
+        zoom: furthestZoom(size, regions[area]),
+        padding: hud.current,
+      };
     };
 
-    // It also measures the panels, which the centre depends on.
-    landing();
-
-    return flyToMap(world, centreOf(sizeOfMap(), regions[area]), landing, () => {
+    return flyToMap(world, landing, () => {
       region.current = regions[area];
       isFree.current = false;
     });

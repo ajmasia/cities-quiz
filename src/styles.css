@@ -280,6 +280,30 @@ button {
   gap: 0.75rem;
 }
 
+/* Only its list scrolls, so the button is always in view. */
+.result-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.result-card p {
+  margin-bottom: 0;
+}
+
+.result-card .action {
+  align-self: center;
+}
+
+/* With nothing to review, no list leaves room over the button. */
+.result-card p + .action {
+  margin-top: 0.75rem;
+}
+
+.result-card ul {
+  min-height: 4rem;
+  overflow-y: auto;
+}
+
 .start-actions {
   display: flex;
   gap: 0.5rem;
@@ -799,6 +823,23 @@ button {
 
   .start-card p {
     margin-bottom: 0.25rem;
+  }
+
+  .map > .result-card {
+    max-height: calc(100% - 1rem);
+    padding-block: 0.75rem;
+  }
+
+  .result-card p {
+    margin: 0.25rem 0 0;
+  }
+
+  .result-card h3 {
+    margin-top: 0.5rem;
+  }
+
+  .result-card ul {
+    margin: 0.25rem 0 0.5rem;
   }
 
   .sources {

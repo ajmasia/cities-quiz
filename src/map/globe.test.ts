@@ -7,7 +7,7 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { AREAS } from "../data/countries";
-import { centreOf, furthestZoom, regions } from "./camera";
+import { centreOf, furthestZoom, regions, type Size } from "./camera";
 import { flatness, flyToMap, turnGlobe } from "./globe";
 
 beforeEach(() => {
@@ -100,9 +100,13 @@ test.each(AREAS)("the flight to %s takes the short way from any side of the glob
 
     let last = longitude;
     let travelled = 0;
-    const landing = () => ({ zoom: 2, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+    const landing = () => ({
+      center: target,
+      zoom: 2,
+      padding: { top: 0, bottom: 0, left: 0, right: 0 },
+    });
 
-    flyToMap(world, target, landing, vi.fn());
+    flyToMap(world, landing, vi.fn());
 
     for (let time = 0; time < 4000; time += 16) {
       vi.advanceTimersByTime(16);
@@ -120,6 +124,26 @@ test.each(AREAS)("the flight to %s takes the short way from any side of the glob
   }
 });
 
+test("a phone that turns during the flight to the whole world lands where all of it is in view", () => {
+  const world = fakeWorld();
+  let size: Size = { width: 375, height: 667 };
+  const landingNow = () => ({
+    center: centreOf(size, regions.world),
+    zoom: furthestZoom(size, regions.world),
+    padding: { top: 0, bottom: 0, left: 0, right: 0 },
+  });
+
+  flyToMap(world, landingNow, vi.fn());
+  vi.advanceTimersByTime(1500);
+  size = { width: 667, height: 375 };
+  vi.advanceTimersByTime(2000);
+
+  const { center, zoom } = landingNow();
+
+  expect(world.camera.center[1]).toBeCloseTo(center.lat, 5);
+  expect(world.camera.zoom).toBeCloseTo(zoom, 5);
+});
+
 test.each([
   [1280, 800],
   [1920, 1080],
@@ -131,6 +155,7 @@ test.each([
   for (const area of ["europe", "oceania", "world"] as const) {
     // The panels take some of the height.
     const landing = () => ({
+      center: centreOf(size(), regions[area]),
       zoom: furthestZoom({ width, height: height - 200 }, regions[area]),
       padding,
     });
@@ -147,7 +172,7 @@ test.each([
       world.camera.center = [-40, 22];
       world.camera.zoom = Math.log2((Math.min(width * 1.25, height * 0.9) * Math.PI) / 512);
 
-      const land = flyToMap(world, centreOf(size(), regions[area]), landing, vi.fn());
+      const land = flyToMap(world, landing, vi.fn());
 
       vi.advanceTimersByTime(left);
       land();

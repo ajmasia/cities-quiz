@@ -14,13 +14,15 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 
 test.beforeEach(({ page }) => page.addInitScript(recordNotes));
 
-/** Keeps the pitch of every note the page plays. */
+/** Keeps the pitch of every note the page plays, and none of its background: see `background.ts`. */
 function recordNotes() {
   const notes: number[] = [];
   const { start } = OscillatorNode.prototype;
 
   OscillatorNode.prototype.start = function (this: OscillatorNode, when) {
-    notes.push(this.frequency.value);
+    // The background is made of voices out of tune and of sines.
+    if (this.type === "triangle" && this.detune.value === 0) notes.push(this.frequency.value);
+
     start.call(this, when);
   };
 
@@ -159,6 +161,12 @@ test("a player who finds every capital wins", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "You won!" })).toBeVisible();
   await expect(page.getByText("10 of 10 capitals right")).toBeVisible();
+
+  // With nothing to review, the last line is right over the button.
+  const line = (await page.getByText("1,500 km left").boundingBox())!;
+  const again = (await button(page, "Play again").boundingBox())!;
+
+  expect(again.y - line.y - line.height).toBeGreaterThanOrEqual(12);
   await button(page, "Play again").click();
   await expect(button(page, "Play")).toBeVisible();
 });
@@ -167,7 +175,9 @@ test("a player who runs out of kilometres loses and sees what to review", async 
   await startGame(page);
 
   const { capital, name } = await asked(page);
-  const iceland = europe.find(({ code }) => code === "IS")!.capital;
+  const [iceland, cyprus] = ["IS", "CY"].map((code) =>
+    europe.find((country) => country.code === code)!,
+  );
 
   // The pin moves from the capital to the other side of the map before it is confirmed.
   await tap(page, capital);
@@ -189,7 +199,8 @@ test("a player who runs out of kilometres loses and sees what to review", async 
 
   while (await button(page, "Next").isVisible()) {
     await goOn(page, "Next");
-    await tap(page, iceland);
+    // The game can also ask for the one that is tapped to miss.
+    await tap(page, ((await asked(page)) === iceland ? cyprus : iceland)!.capital);
     await expectSounds(page, "pin");
     await button(page, "Confirm").click();
     await expectSounds(page, (await button(page, "Next").isVisible()) ? "wrong" : "lost");
