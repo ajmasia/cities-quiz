@@ -72,6 +72,8 @@ for (const size of [
   { width: 412, height: 839 },
   { width: 844, height: 390 },
   { width: 667, height: 375 },
+  { width: 740, height: 360 },
+  { width: 360, height: 640 },
 ]) {
   test(`every choice of the start is in view at ${size.width}x${size.height}`, async ({
     page,
@@ -84,18 +86,30 @@ for (const size of [
     for (const language of ["en", "es"] as const) {
       await button(page, languageNames[language]).click();
 
-      for (const way of ["locate", "explore", "reverse"] as const) {
+      for (const way of ["locate", "explore", "reverse", "review"] as const) {
         await page.getByText(messages[language][way], { exact: true }).click();
 
         const form = page.locator(".start-card");
 
-        await expect(form.getByRole("radio")).toHaveCount(way === "explore" ? 9 : 13);
+        await expect(form.getByRole("radio")).toHaveCount(
+          way === "explore" || way === "review" ? 10 : 14,
+        );
 
         for (const control of await form.locator("label, button").all()) {
           await expect(control).toBeInViewport({ ratio: 1 });
           // Nothing is over it.
-          await control.click({ trial: true });
+          await control.click({ trial: true, force: await control.isDisabled() });
+          expect(
+            await control.evaluate((element) => element.scrollWidth - element.clientWidth),
+          ).toBeLessThanOrEqual(0);
         }
+
+        await expect(button(page, messages[language].yourProgress)).toBeInViewport({ ratio: 1 });
+        await button(page, messages[language].yourProgress).click({ trial: true });
+        // Its name takes one line.
+        expect(
+          (await button(page, messages[language].yourProgress).boundingBox())!.height,
+        ).toBeLessThan(46);
       }
     }
   });

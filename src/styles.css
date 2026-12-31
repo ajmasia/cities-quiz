@@ -216,6 +216,42 @@ button {
   background: #dff6fa;
 }
 
+/* The name of the button is seen where there is room, and read by a screen reader everywhere. */
+.progress-button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem 0 0.625rem;
+  border: 1px solid var(--edge);
+  border-radius: 2rem;
+  white-space: nowrap;
+  background: var(--glass);
+  pointer-events: auto;
+}
+
+.progress-button svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+@media (max-width: 39.99rem) {
+  .progress-button {
+    padding: 0 0.6875rem;
+  }
+
+  .progress-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* It scrolls inside when it does not fit. */
 .card {
   z-index: 2;
@@ -390,6 +426,14 @@ button {
   line-height: 1.15;
 }
 
+/* Four names in a line, on a narrow phone or beside the other choices. */
+@media (max-width: 30rem), (max-height: 33.99rem) and (orientation: landscape) {
+  .start-card > .choice:first-child div {
+    gap: 0.375rem;
+    font-size: 0.875rem;
+  }
+}
+
 .start-card p {
   margin: 0 0 0.5rem;
   line-height: 1.35;
@@ -512,6 +556,36 @@ button {
 .guide .action {
   width: 100%;
   padding: 0 1rem;
+}
+
+/* The progress: one line for each area. */
+
+.not-kept {
+  color: #ffd0a8;
+}
+
+.progress-table {
+  width: 100%;
+  margin: 0.25rem 0 0.75rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-table :is(th, td) {
+  padding: 0.375rem 0 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--edge);
+  font-weight: 400;
+  text-align: end;
+}
+
+.progress-table :is(th, td):first-child {
+  padding-left: 0;
+  text-align: start;
+}
+
+.progress-table thead th,
+.progress-table tr:last-child > * {
+  font-weight: 600;
 }
 
 .sources {
@@ -1134,6 +1208,10 @@ button {
   .start-card .action {
     min-height: 2.75rem;
   }
+
+  .progress-table :is(th, td) {
+    padding-block: 0.25rem;
+  }
 }
 
 /* On a phone the two numbers go one over the other, beside the buttons, and take no more height. */
@@ -1204,7 +1282,7 @@ button {
 
   /* The ways and the areas go beside the other two choices, and the sources at the side of the card. */
   .map > .start-card {
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1.6fr 1fr;
     inset: auto 8.25rem 0.75rem;
     width: auto;
     max-width: 36rem;
@@ -1232,7 +1310,7 @@ button {
     grid-row: 1 / 3;
   }
 
-  /* The hint of Explore takes the place of those two choices. */
+  /* The hint of Explore or of Review takes the place of those two choices. */
   .start-card > .choice:nth-child(2) + p {
     grid-row: 1 / 5;
     grid-column: 2;
@@ -1252,6 +1330,11 @@ button {
 
   .start-card .action {
     min-height: 2.75rem;
+  }
+
+  .progress-table :is(th, td) {
+    padding-block: 0.125rem;
+    line-height: 1.3;
   }
 
   .map > .result-card {
@@ -1340,7 +1423,22 @@ button {
   }
 }
 
-@media (max-width: 45rem) and (max-height: 33.99rem) and (orientation: landscape) {
+/* The lowest phones, with the bars of their browser. */
+@media (max-height: 23rem) and (orientation: landscape) {
+  .start-card .choice {
+    margin-bottom: 0.25rem;
+  }
+
+  .start-card .choice div {
+    gap: 0.375rem;
+  }
+
+  .start-card p {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 52rem) and (max-height: 33.99rem) and (orientation: landscape) {
   .map > .start-card {
     left: 0.75rem;
   }

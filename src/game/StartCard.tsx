@@ -8,13 +8,17 @@ import type { Difficulty } from "./locate";
 const SHORT_GAME = 10;
 
 /** What the player can do with the map. */
-export type Way = "locate" | "explore" | "reverse";
+export type Way = "locate" | "explore" | "reverse" | "review";
 
-const WAYS: readonly Way[] = ["locate", "explore", "reverse"];
+const WAYS: readonly Way[] = ["locate", "explore", "reverse", "review"];
 
 interface Props {
   text: Messages;
   rules: string;
+  /** What there is to review in the area, and whether a review can start. */
+  review: { hint: string; canStart: boolean };
+  /** Whether the browser saves the progress. */
+  isKept: boolean;
   way: Way;
   onWay: (way: Way) => void;
   area: Area;
@@ -23,12 +27,15 @@ interface Props {
   takesFocus: boolean;
   onPlay: (amount: number, difficulty: Difficulty) => void;
   onExplore: () => void;
+  onReview: () => void;
   onHelp: () => void;
 }
 
 export function StartCard({
   text,
   rules,
+  review,
+  isKept,
   way,
   onWay,
   area,
@@ -36,6 +43,7 @@ export function StartCard({
   takesFocus,
   onPlay,
   onExplore,
+  onReview,
   onHelp,
 }: Props) {
   const form = useRef<HTMLFormElement>(null);
@@ -61,6 +69,7 @@ export function StartCard({
         event.preventDefault();
 
         if (way === "explore") onExplore();
+        else if (way === "review") onReview();
         else onPlay(isShort ? SHORT_GAME : all, difficulty);
       }}
     >
@@ -83,9 +92,13 @@ export function StartCard({
           </Option>
         ))}
       </Choice>
-      {way === "explore" ? (
-        <p>{text.exploreHint}</p>
-      ) : (
+      {way === "explore" && <p>{text.exploreHint}</p>}
+      {way === "review" && (
+        <p>
+          {review.hint} {!isKept && <strong className="not-kept">{text.notKept}</strong>}
+        </p>
+      )}
+      {(way === "locate" || way === "reverse") && (
         <>
           <Choice legend={text.capitals}>
             <Option name="amount" isChosen={isShort} onChoose={() => setIsShort(true)}>
@@ -115,8 +128,8 @@ export function StartCard({
         <button type="button" className="action action-quiet" onClick={onHelp}>
           {text.howToPlay}
         </button>
-        <button type="submit" className="action">
-          {way === "explore" ? text.explore : text.play}
+        <button type="submit" className="action" disabled={way === "review" && !review.canStart}>
+          {way === "explore" || way === "review" ? text[way] : text.play}
         </button>
       </div>
     </form>

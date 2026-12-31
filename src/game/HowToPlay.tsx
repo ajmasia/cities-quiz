@@ -9,11 +9,12 @@ import { DEFAULT_DISTANCES, FREE_OPTIONS, MOST_OPTIONS, type Distances } from ".
 import { FAR, heatColors, NEAR } from "./heat";
 import { budgetPerCapital } from "./locate";
 import { rulesOf } from "./rules";
+import type { Way } from "./StartCard";
 
 interface Props {
   ref: Ref<HTMLDialogElement>;
-  /** Reverse has rules of its own, and no distances. */
-  isReverse: boolean;
+  /** Reverse has rules of its own and no distances, and Review has no kilometres to lose. */
+  way: Way;
   text: Messages;
   language: Language;
   /** The area of the game on screen, or the one chosen for the next. */
@@ -26,7 +27,7 @@ interface Props {
 }
 
 /** How the game is played, and the distances that the player can choose. */
-export function HowToPlay({ ref, isReverse, text, ...rest }: Props) {
+export function HowToPlay({ ref, way, text, ...rest }: Props) {
   return (
     <dialog ref={ref} className="card guide" aria-labelledby="guide-title">
       <div ref={scrollBar} className="scroller">
@@ -38,7 +39,11 @@ export function HowToPlay({ ref, isReverse, text, ...rest }: Props) {
             </svg>
           </button>
         </form>
-        {isReverse ? <ReverseGuide text={text} /> : <LocateGuide text={text} {...rest} />}
+        {way === "reverse" ? (
+          <ReverseGuide text={text} />
+        ) : (
+          <LocateGuide text={text} isReview={way === "review"} {...rest} />
+        )}
       </div>
     </dialog>
   );
@@ -101,11 +106,23 @@ function ReverseGuide({ text }: { text: Messages }) {
   );
 }
 
-type LocateProps = Omit<Props, "ref" | "isReverse">;
+type LocateProps = Omit<Props, "ref" | "way"> & { isReview: boolean };
 
-function LocateGuide({ text, language, area, distances, playing, onChange }: LocateProps) {
+/** The rules of Locate and the ones of Review, which is played the same way. */
+function LocateGuide({
+  text,
+  isReview,
+  language,
+  area,
+  distances,
+  playing,
+  onChange,
+}: LocateProps) {
   const inWords = (kilometres: number) => kilometres.toLocaleString(language);
   const current = playing ?? distances;
+
+  const rules = (of: Distances) =>
+    isReview ? text.reviewDistance(inWords(of.free)) : rulesOf(text, language, of);
 
   const colors = [
     [heatColors.right, text.colorRight(inWords(current.free))],
@@ -122,11 +139,18 @@ function LocateGuide({ text, language, area, distances, playing, onChange }: Loc
 
   return (
     <>
-      <p>{text.goal(inWords(budgetPerCapital(area)))}</p>
+      <p>{isReview ? text.reviewGoal : text.goal(inWords(budgetPerCapital(area)))}</p>
+      {isReview && (
+        <>
+          <h3>{text.reviewWhen}</h3>
+          <p>{text.reviewWhenHelp}</p>
+          <p>{text.learnedHelp}</p>
+        </>
+      )}
       <h3>{text.pinTitle}</h3>
       <p>{text.pinHelp}</p>
       <h3>{text.kilometres}</h3>
-      <p>{rulesOf(text, language, current)}</p>
+      <p>{rules(current)}</p>
       <h3>{text.colors}</h3>
       <p>{text.colorsHelp}</p>
       <Colors rows={colors} />
@@ -145,31 +169,37 @@ function LocateGuide({ text, language, area, distances, playing, onChange }: Loc
           </Option>
         ))}
       </Choice>
-      <Choice legend={text.most}>
-        {MOST_OPTIONS.map((most) => (
-          <Option
-            key={most}
-            name="most"
-            isChosen={most === distances.most}
-            onChoose={() => onChange({ ...distances, most })}
-          >
-            {most === Infinity ? text.noLimit : text.kilometresOf(inWords(most))}
-          </Option>
-        ))}
-      </Choice>
-      <p>{text.noLimitWarning}</p>
+      {!isReview && (
+        <>
+          <Choice legend={text.most}>
+            {MOST_OPTIONS.map((most) => (
+              <Option
+                key={most}
+                name="most"
+                isChosen={most === distances.most}
+                onChoose={() => onChange({ ...distances, most })}
+              >
+                {most === Infinity ? text.noLimit : text.kilometresOf(inWords(most))}
+              </Option>
+            ))}
+          </Choice>
+          <p>{text.noLimitWarning}</p>
+        </>
+      )}
       {playing && (
         <p>
-          <strong>{text.nextGame}</strong> {rulesOf(text, language, distances)}
+          <strong>{text.nextGame}</strong> {rules(distances)}
         </p>
       )}
-      <button
-        type="button"
-        className="action action-quiet"
-        onClick={() => onChange(DEFAULT_DISTANCES)}
-      >
-        {text.resetDistances(inWords(DEFAULT_DISTANCES.free), inWords(DEFAULT_DISTANCES.most))}
-      </button>
+      {!isReview && (
+        <button
+          type="button"
+          className="action action-quiet"
+          onClick={() => onChange(DEFAULT_DISTANCES)}
+        >
+          {text.resetDistances(inWords(DEFAULT_DISTANCES.free), inWords(DEFAULT_DISTANCES.most))}
+        </button>
+      )}
     </>
   );
 }
