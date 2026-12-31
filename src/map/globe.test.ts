@@ -144,6 +144,22 @@ test("a phone that turns during the flight to the whole world lands where all of
   expect(world.camera.zoom).toBeCloseTo(zoom, 5);
 });
 
+// MapLibre cuts its tiles then, and the ones of a flat map cross the globe.
+test("leaving the map has something of a globe from the moment it sets the bend", () => {
+  const world = fakeWorld();
+
+  world.setProjection({ type: "mercator" });
+  turnGlobe(world, {
+    isFirst: false,
+    size: () => ({ width: 1280, height: 800 }),
+    isHeld: () => false,
+    onRound: vi.fn<() => void>(),
+  })();
+
+  expect(flatness(world)).toBeLessThan(1);
+  expect(flatness(world)).toBeGreaterThan(0.99);
+});
+
 test.each([
   [1280, 800],
   [1920, 1080],
