@@ -144,6 +144,63 @@ test("a phone that turns during the flight to the whole world lands where all of
   expect(world.camera.zoom).toBeCloseTo(zoom, 5);
 });
 
+test.each([
+  [1280, 800],
+  [412, 839],
+])(
+  "the flight takes three seconds each way, with no jump and no stop: %i x %i",
+  (width, height) => {
+    const size = () => ({ width, height });
+    const onLand = vi.fn<() => void>();
+    const options = { size, isHeld: () => false, onRound: vi.fn<() => void>() };
+
+    for (const area of AREAS) {
+      const world = fakeWorld();
+      const steps: number[] = [];
+
+      const follow = (milliseconds: number) => {
+        for (let time = 0; time < milliseconds; time += 16) {
+          const { zoom, center } = world.camera;
+
+          vi.advanceTimersByTime(16);
+
+          const turn = Math.abs(world.camera.center[0] - center[0]) % 360;
+
+          // The last step may take the same place in another turn round the world.
+          steps.push(Math.abs(world.camera.zoom - zoom) + Math.min(turn, 360 - turn) / 90);
+        }
+      };
+
+      world.camera.center = [-40, 22];
+      world.camera.zoom = 1.8;
+      flyToMap(
+        world,
+        () => ({
+          center: centreOf(size(), regions[area]),
+          zoom: furthestZoom({ width, height: height - 200 }, regions[area]),
+          padding: { top: 0, bottom: 0, left: 0, right: 0 },
+        }),
+        onLand,
+      );
+      follow(2900);
+      expect(onLand).not.toHaveBeenCalled();
+      follow(150);
+      expect(onLand).toHaveBeenCalledOnce();
+      onLand.mockClear();
+
+      const stop = turnGlobe(world, { ...options, isFirst: false });
+
+      // It waits a moment before it leaves the map.
+      follow(2700);
+      stop();
+
+      expect(Math.max(...steps), `to ${area}`).toBeLessThan(0.12);
+      // It is never still in the middle of the flight.
+      expect(Math.min(...steps.slice(20, 160)), `to ${area}`).toBeGreaterThan(0);
+    }
+  },
+);
+
 // MapLibre cuts its tiles then, and the ones of a flat map cross the globe.
 test("leaving the map has something of a globe from the moment it sets the bend", () => {
   const world = fakeWorld();
