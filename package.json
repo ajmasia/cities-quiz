@@ -17,7 +17,10 @@
     "test:e2e": "playwright test",
     "data:borders": "node scripts/build-borders.ts",
     "data:capitals": "node scripts/build-capitals.ts",
-    "data:geonames": "node scripts/build-geonames.ts"
+    "data:extents": "node scripts/build-extents.ts",
+    "data:flags": "node scripts/build-flags.ts",
+    "data:geonames": "node scripts/build-geonames.ts",
+    "data:population": "node scripts/build-population.ts"
   },
   "dependencies": {
     "maplibre-gl": "^6.23.1",
