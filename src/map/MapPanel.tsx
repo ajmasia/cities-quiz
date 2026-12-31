@@ -13,11 +13,15 @@ interface Props {
 
 /** The button that opens what the map shows, and its panel. The browser closes it with Escape or a tap out. */
 export function MapPanel({ text, layers, failed, onToggle, onRetry }: Props) {
+  const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
   /** With the keyboard, what the player goes to must not stay under the panel. */
   function handleBlur({ relatedTarget }: FocusEvent) {
-    if (relatedTarget && !panel.current?.contains(relatedTarget)) panel.current?.hidePopover();
+    // The button closes the panel by itself, and would open it again.
+    if (!relatedTarget || relatedTarget === button.current) return;
+
+    if (!panel.current?.contains(relatedTarget)) panel.current?.hidePopover();
   }
 
   function retry(layer: LoadedLayer) {
@@ -28,7 +32,7 @@ export function MapPanel({ text, layers, failed, onToggle, onRetry }: Props) {
 
   return (
     <>
-      <button type="button" aria-label={text.mapOptions} popoverTarget="map-panel">
+      <button ref={button} type="button" aria-label={text.mapOptions} popoverTarget="map-panel">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m12 4 9 5-9 5-9-5ZM3.5 13.5 12 18.5l8.5-5" />
         </svg>

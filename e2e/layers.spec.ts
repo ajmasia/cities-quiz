@@ -57,6 +57,12 @@ test("the layers are turned on in a game, which goes on, and are kept", async ({
   await layer(page, "Borders").click();
   expect(files.filter((url) => !url.startsWith(baseURL!))).toEqual([]);
 
+  // The button also closes it, with the focus still on a layer.
+  await button(page, "Map").click();
+  await expect(layer(page, "Relief")).toBeHidden();
+  await button(page, "Map").click();
+  await expect(layer(page, "Relief")).toBeVisible();
+
   // The same game goes on.
   await page.keyboard.press("Escape");
   await expect(layer(page, "Relief")).toBeHidden();
