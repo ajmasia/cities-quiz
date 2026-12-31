@@ -209,7 +209,7 @@ export const messages: Record<Language, Messages> = {
     locate: "Localizar",
     explore: "Explorar",
     exploreHint: "Toca un país, o el punto de su capital, para conocerlo. Aquí no se pierde nada.",
-    reverse: "Al revés",
+    reverse: "Adivinar",
     reverseRules: "Elige su capital entre cuatro. Ganas si aciertas 7 de cada 10.",
     normalReverseHint: "El mapa marca un punto y no se dice el país.",
     easyReverseHint: "El mapa marca un punto y se dice su país.",
