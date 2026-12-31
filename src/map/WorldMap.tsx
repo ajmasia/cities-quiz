@@ -30,6 +30,7 @@ import {
   inTurnOf,
   keepInRegion,
   keepOffPoles,
+  longitudeIn,
   MAX_ZOOM,
   regionOfCountry,
   regions,
@@ -716,7 +717,8 @@ export function WorldMap({
         {reverse && hasLanded && (
           <Marker
             key={reverse.asked.code}
-            longitude={reverse.asked.capital.longitude}
+            // A wide window shows the world more than once, and it goes where the area is.
+            longitude={longitudeIn(regions[area], reverse.asked.capital.longitude)}
             latitude={reverse.asked.capital.latitude}
             style={{ pointerEvents: "none" }}
           >

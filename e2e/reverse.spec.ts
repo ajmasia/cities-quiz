@@ -66,10 +66,24 @@ async function goOn(page: Page) {
   await page.locator(".panel output + .action").click();
 }
 
+/** Finds where the page marks each place: a wide window shows the world more than once. */
+async function markPlacer(page: Page) {
+  const pointOf = await placer(page);
+  const { west, east } = await boundsOf(page);
+  const { width } = page.viewportSize()!;
+  const world = (360 / (east - west)) * width;
+
+  return (place: Country["capital"]) => {
+    const { x, y } = pointOf(place);
+
+    return { x: x - world * Math.round((x - width / 2) / world), y };
+  };
+}
+
 /** Checks that the point and the four choices are in view, with nothing over them. */
 async function expectAllInView(page: Page, country: Country) {
   await expect(async () => {
-    const { x, y } = (await placer(page))(country.capital);
+    const { x, y } = (await markPlacer(page))(country.capital);
     const point = (await page.locator(".map-asked").boundingBox())!;
     const bar = (await page.locator(".question").boundingBox())!;
     const panel = (await page.locator(".panel").boundingBox())!;
@@ -227,7 +241,7 @@ for (const size of [
       await expectAllInView(page, await asked(page, "es"));
 
       // The same goes for every capital that the game can mark.
-      const pointOf = await placer(page);
+      const pointOf = await markPlacer(page);
       const places = countriesOf(area).map(({ capital }) => ({
         name: capital.name.en,
         ...pointOf(capital),
