@@ -1,36 +1,47 @@
 import { LngLat, MercatorCoordinate } from "maplibre-gl";
 
+import type { Area } from "../data/countries";
 import type { Position } from "../game/locate";
 
-/** A part of the world, as MapLibre measures it: from 0 to 1, starting at the north west. */
-export interface Area {
+/**
+ * A part of the world, as MapLibre measures it: from 0 to 1, starting at the north west. One that
+ * goes over the 180th meridian ends beyond 1.
+ */
+export interface Region {
   west: number;
   north: number;
   east: number;
   south: number;
 }
 
-const NORTH_WEST = MercatorCoordinate.fromLngLat([-25, 71.5]);
-const SOUTH_EAST = MercatorCoordinate.fromLngLat([45, 34]);
+function regionOf(west: number, north: number, east: number, south: number): Region {
+  const start = MercatorCoordinate.fromLngLat([west, north]);
+  const end = MercatorCoordinate.fromLngLat([east, south]);
 
-/** The area that holds every capital of Europe, with some room around it. */
-export const EUROPE: Area = {
-  west: NORTH_WEST.x,
-  north: NORTH_WEST.y,
-  east: SOUTH_EAST.x,
-  south: SOUTH_EAST.y,
+  return { west: start.x, north: start.y, east: end.x, south: end.y };
+}
+
+/** What each area shows: every capital of it, with some room around for the zoom buttons. */
+export const regions: Record<Area, Region> = {
+  africa: regionOf(-30, 40, 66, -37),
+  america: regionOf(-128, 54, -30, -54),
+  asia: regionOf(24, 57, 150, -14),
+  europe: regionOf(-25, 71.5, 45, 34),
+  oceania: regionOf(111, 18, 199, -48),
+  // It is cut in the Pacific, far from any capital, so none is at an edge.
+  world: regionOf(-150, 72, 210, -52),
 };
 
 /** The room around a place that has to be in view, for its marker and the zoom buttons. */
 const ROOM = 0.07;
 
 /** The borders are too coarse to be seen from closer. */
-export const MAX_ZOOM = 7;
+export const MAX_ZOOM = 9;
 
 /** The width of the world in pixels at zoom 0. */
 const WORLD_SIZE = 512;
 
-/** Free pixels on each side of Europe when all of it is in view. */
+/** Free pixels on each side of the region when all of it is in view. */
 const PADDING = 8;
 
 export interface Size {
@@ -38,48 +49,60 @@ export interface Size {
   height: number;
 }
 
-/** Europe, made larger where it takes to hold these places too: a pin can be far outside it. */
-export function europeWith(places: Position[]): Area {
+const middleOf = ({ west, east }: Region) => (west + east) / 2;
+
+/** The region, made larger where it takes to hold these places too: a pin can be far outside it. */
+export function regionWith(region: Region, places: Position[]): Region {
   const points = places.map(({ longitude, latitude }) =>
     MercatorCoordinate.fromLngLat([longitude, latitude]),
   );
 
+  // They move together, to keep the short way between them.
+  const turns = Math.round((points[0]?.x ?? 0) - middleOf(region));
+  const isWorld = region.east - region.west >= 1;
+
   return {
-    west: Math.min(EUROPE.west, ...points.map(({ x }) => x - ROOM)),
-    north: Math.min(EUROPE.north, ...points.map(({ y }) => y - ROOM)),
-    east: Math.max(EUROPE.east, ...points.map(({ x }) => x + ROOM)),
-    south: Math.max(EUROPE.south, ...points.map(({ y }) => y + ROOM)),
+    west: isWorld ? region.west : Math.min(region.west, ...points.map(({ x }) => x - turns - ROOM)),
+    north: Math.min(region.north, ...points.map(({ y }) => y - ROOM)),
+    east: isWorld ? region.east : Math.max(region.east, ...points.map(({ x }) => x - turns + ROOM)),
+    south: Math.max(region.south, ...points.map(({ y }) => y + ROOM)),
   };
 }
 
-/** The zoom that fits the whole area in a map of this size, whatever its shape. */
-export function furthestZoom({ width, height }: Size, area: Area): number {
+/** The zoom that fits the whole region in a map of this size, whatever its shape. */
+export function furthestZoom({ width, height }: Size, region: Region): number {
   const fitted = Math.min(
-    (width - 2 * PADDING) / (area.east - area.west),
-    (height - 2 * PADDING) / (area.south - area.north),
+    (width - 2 * PADDING) / (region.east - region.west),
+    (height - 2 * PADDING) / (region.south - region.north),
   );
 
-  return Math.log2(Math.max(fitted, WORLD_SIZE) / WORLD_SIZE);
+  return Math.log2(Math.max(fitted, 1) / WORLD_SIZE);
 }
 
 const clamp = (value: number, lowest: number, highest: number) =>
   Math.min(Math.max(value, lowest), highest);
 
-/** Keeps the centre of the map in the area, and the zoom between all of it and the closest one. */
-export function keepInArea(size: Size, area: Area, center: LngLat, zoom: number) {
+/** Keeps the centre of the map in the region, and the zoom between all of it and the closest one. */
+export function keepInRegion(size: Size, region: Region, center: LngLat, zoom: number) {
   const { x, y } = MercatorCoordinate.fromLngLat(center);
+  // The centre may be in another turn round the world.
+  const near = x - Math.round(x - middleOf(region));
 
   const allowed = new MercatorCoordinate(
-    clamp(x, area.west, area.east),
-    clamp(y, area.north, area.south),
+    // The whole world has no edge at its sides.
+    region.east - region.west >= 1 ? near : clamp(near, region.west, region.east),
+    clamp(y, region.north, region.south),
   );
 
-  return { center: allowed.toLngLat(), zoom: clamp(zoom, furthestZoom(size, area), MAX_ZOOM) };
+  return {
+    center: allowed.toLngLat().wrap(),
+    zoom: clamp(zoom, furthestZoom(size, region), MAX_ZOOM),
+  };
 }
 
-export function centreOf({ west, east, north, south }: Area): LngLat {
-  return new MercatorCoordinate((west + east) / 2, (north + south) / 2).toLngLat();
+/** Where every question starts, with all of the region in view. */
+export function centreOf(region: Region): LngLat {
+  return new MercatorCoordinate(middleOf(region), (region.north + region.south) / 2)
+    .toLngLat()
+    .wrap();
 }
-
-/** Where every question starts, with all of Europe in view. */
-export const EUROPE_CENTER = centreOf(EUROPE);

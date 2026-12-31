@@ -6,7 +6,8 @@ import {
 } from "maplibre-gl";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { EUROPE_CENTER } from "./camera";
+import { AREAS } from "../data/countries";
+import { centreOf, furthestZoom, regions } from "./camera";
 import { flatness, flyToMap, turnGlobe } from "./globe";
 
 beforeEach(() => {
@@ -88,15 +89,34 @@ test("the globe turns at a steady pace and size, waits while it is held and goes
   expect(turnedIn(1000)).toBe(0);
 });
 
-test.each([-175, -40, 175])("the flight from %i degrees lands on Europe", (longitude) => {
-  const world = fakeWorld();
+test.each(AREAS)("the flight to %s takes the short way from any side of the globe", (area) => {
+  const target = centreOf(regions[area]);
 
-  world.camera.center = [longitude, 22];
-  flyToMap(world, () => ({ zoom: 2, padding: { top: 0, bottom: 0, left: 0, right: 0 } }), vi.fn());
-  vi.advanceTimersByTime(4000);
+  for (const longitude of [-175, -40, 90, 175]) {
+    const world = fakeWorld();
 
-  expect(world.camera.center[0]).toBeCloseTo(EUROPE_CENTER.lng, 5);
-  expect(world.camera.center[1]).toBeCloseTo(EUROPE_CENTER.lat, 5);
+    world.camera.center = [longitude, 22];
+
+    let last = longitude;
+    let travelled = 0;
+    const landing = () => ({ zoom: 2, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+
+    flyToMap(world, target, landing, vi.fn());
+
+    for (let time = 0; time < 4000; time += 16) {
+      vi.advanceTimersByTime(16);
+
+      const now = world.camera.center[0];
+
+      // The last step may take the same place in another turn round the world.
+      travelled += Math.abs(((((now - last + 180) % 360) + 360) % 360) - 180);
+      last = now;
+    }
+
+    expect(travelled, `from ${longitude}`).toBeLessThan(200);
+    expect(world.camera.center[0]).toBeCloseTo(target.lng, 5);
+    expect(world.camera.center[1]).toBeCloseTo(target.lat, 5);
+  }
 });
 
 test.each([
@@ -106,33 +126,39 @@ test.each([
 ])("leaving at any moment of the flight bends the map with no jump: %i x %i", (width, height) => {
   const size = () => ({ width, height });
   const padding = { top: 0, bottom: 0, left: 0, right: 0 };
-  // Close to the zoom that fits Europe in each window.
-  const landing = () => ({ zoom: Math.log2(Math.min(width / 100, height / 120)), padding });
 
-  for (let left = 200; left <= 3200; left += 200) {
-    const world = fakeWorld();
+  for (const area of ["europe", "oceania", "world"] as const) {
+    // The panels take some of the height.
+    const landing = () => ({
+      zoom: furthestZoom({ width, height: height - 200 }, regions[area]),
+      padding,
+    });
 
-    turnGlobe(world, { isFirst: true, size, isHeld: () => false })();
-    world.camera.center = [-40, 22];
-    world.camera.zoom = Math.log2((Math.min(width * 1.25, height * 0.9) * Math.PI) / 512);
+    for (let left = 200; left <= 3200; left += 200) {
+      const world = fakeWorld();
 
-    const land = flyToMap(world, landing, vi.fn());
+      turnGlobe(world, { isFirst: true, size, isHeld: () => false })();
+      world.camera.center = [-40, 22];
+      world.camera.zoom = Math.log2((Math.min(width * 1.25, height * 0.9) * Math.PI) / 512);
 
-    vi.advanceTimersByTime(left);
-    land();
+      const land = flyToMap(world, centreOf(regions[area]), landing, vi.fn());
 
-    let last = flatness(world);
-    let jump = 0;
-    const stop = turnGlobe(world, { isFirst: false, size, isHeld: () => false });
+      vi.advanceTimersByTime(left);
+      land();
 
-    for (let time = 0; time < 4000; time += 16) {
-      vi.advanceTimersByTime(16);
-      jump = Math.max(jump, Math.abs(flatness(world) - last));
-      last = flatness(world);
+      let last = flatness(world);
+      let jump = 0;
+      const stop = turnGlobe(world, { isFirst: false, size, isHeld: () => false });
+
+      for (let time = 0; time < 4000; time += 16) {
+        vi.advanceTimersByTime(16);
+        jump = Math.max(jump, Math.abs(flatness(world) - last));
+        last = flatness(world);
+      }
+
+      stop();
+      expect(jump, `${area}, left after ${left} ms`).toBeLessThan(0.1);
+      expect(last).toBe(0);
     }
-
-    stop();
-    expect(jump, `left after ${left} ms`).toBeLessThan(0.1);
-    expect(last).toBe(0);
   }
 });

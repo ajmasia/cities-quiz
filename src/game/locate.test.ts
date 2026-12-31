@@ -1,24 +1,42 @@
 import { expect, test } from "vitest";
 
-import { countries } from "../data/countries";
+import { countries, countriesOf } from "../data/countries";
 import { DEFAULT_DISTANCES } from "./distances";
 import { answer, newGame, outcomeOf, type Game, type Position } from "./locate";
 
 const country = (code: string) => countries.find((candidate) => candidate.code === code)!;
 
-const gameOf = (codes: string[], distances = DEFAULT_DISTANCES): Game =>
-  newGame(codes.map(country), codes.length, "normal", distances, () => 0);
+const gameOf = (codes: string[], distances = DEFAULT_DISTANCES): Game => ({
+  ...newGame("europe", codes.length, "normal", distances),
+  questions: codes.map(country),
+});
 
 const at = ({ latitude, longitude }: Position, kilometresNorth = 0): Position => ({
   latitude: latitude + kilometresNorth / 111.195,
   longitude,
 });
 
-test.each([10, 45])("a game of %i asks that many capitals and repeats none", (amount) => {
-  const { questions, left } = newGame(countries, amount, "normal", DEFAULT_DISTANCES);
+test.each([
+  ["africa", 10, 3000],
+  ["america", 35, 10_500],
+  ["asia", 47, 14_100],
+  ["europe", 45, 6750],
+  ["oceania", 14, 4200],
+  ["world", 195, 58_500],
+] as const)("a game of %s asks %i of its capitals once each, with %i km", (area, amount, left) => {
+  const game = newGame(area, amount, "normal", DEFAULT_DISTANCES);
 
-  expect(new Set(questions.map(({ code }) => code)).size).toBe(amount);
-  expect(left).toBe(amount * 150);
+  expect(new Set(game.questions).size).toBe(amount);
+  expect(countriesOf(area)).toEqual(expect.arrayContaining([...game.questions]));
+  expect(game.left).toBe(left);
+});
+
+test.each([-179.5, 180.5, 540.5])("a pin at %f is near Fiji, by the short way", (longitude) => {
+  const { capital } = country("FJ");
+  const guess = answer(gameOf(["FJ"]), { ...capital, longitude }).guesses[0];
+
+  expect(guess?.distance).toBeCloseTo(218, -1);
+  expect(guess?.pin.longitude).toBe(180.5);
 });
 
 test.each([

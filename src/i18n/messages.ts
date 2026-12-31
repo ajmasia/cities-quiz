@@ -1,12 +1,35 @@
+import type { Area } from "../data/countries";
 import type { Language, Translated } from "./language";
 
 export const languageNames: Translated = { en: "English", es: "Español" };
 
+const areas: Record<Language, Record<Area, string>> = {
+  en: {
+    africa: "Africa",
+    america: "America",
+    asia: "Asia",
+    europe: "Europe",
+    oceania: "Oceania",
+    world: "The whole world",
+  },
+  es: {
+    africa: "África",
+    america: "América",
+    asia: "Asia",
+    europe: "Europa",
+    oceania: "Oceanía",
+    world: "Todo el mundo",
+  },
+};
+
 const en = {
+  area: "Area",
+  areas: areas.en,
   tagline: "Learn the capitals of the world by placing them on a map.",
   language: "Language",
   sound: "Sound",
-  map: "Map of Europe. Move it with the arrow keys and zoom with plus and minus. In a game, Enter places the pin at the centre and confirms it.",
+  map: (area: string) =>
+    `Map: ${area}. Move it with the arrow keys and zoom with plus and minus. In a game, Enter places the pin at the centre and confirms it.`,
   mapLoading: "Loading the map…",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
@@ -29,7 +52,8 @@ const en = {
     `The first ${free} km are free. Beyond them you lose every kilometre of a miss.`,
   howToPlay: "How to play",
   close: "Close",
-  goal: "Find each capital on the map. You start with 150 km for each one, and win if you reach the last with some left. At zero the game ends.",
+  goal: (each: string) =>
+    `Find each capital on the map. You start with ${each} km for each one, and win if you reach the last with some left. At zero the game ends.`,
   pinTitle: "The pin",
   pinHelp:
     "Tap or click the map to place it. Drag it, or tap somewhere else, to move it. When you are sure, press Confirm.",
@@ -83,10 +107,13 @@ export type Messages = typeof en;
 export const messages: Record<Language, Messages> = {
   en,
   es: {
+    area: "Zona",
+    areas: areas.es,
     tagline: "Aprende las capitales del mundo situándolas en un mapa.",
     language: "Idioma",
     sound: "Sonido",
-    map: "Mapa de Europa. Muévelo con las flechas y cambia el zoom con más y menos. En una partida, Intro pone el pin en el centro y lo confirma.",
+    map: (area) =>
+      `Mapa: ${area}. Muévelo con las flechas y cambia el zoom con más y menos. En una partida, Intro pone el pin en el centro y lo confirma.`,
     mapLoading: "Cargando el mapa…",
     zoomIn: "Acercar",
     zoomOut: "Alejar",
@@ -109,7 +136,8 @@ export const messages: Record<Language, Messages> = {
       `Los primeros ${free} km son gratis. Más allá, pierdes todos los kilómetros del fallo.`,
     howToPlay: "Cómo se juega",
     close: "Cerrar",
-    goal: "Encuentra cada capital en el mapa. Empiezas con 150 km por cada una, y ganas si llegas a la última y te queda alguno. Si te quedas a cero, se acaba la partida.",
+    goal: (each) =>
+      `Encuentra cada capital en el mapa. Empiezas con ${each} km por cada una, y ganas si llegas a la última y te queda alguno. Si te quedas a cero, se acaba la partida.`,
     pinTitle: "El pin",
     pinHelp:
       "Toca el mapa o haz clic en él para ponerlo. Arrástralo, o toca en otro sitio, para moverlo. Cuando lo tengas claro, pulsa Confirmar.",

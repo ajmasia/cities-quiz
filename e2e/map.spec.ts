@@ -4,7 +4,7 @@ import { countriesOf } from "../src/data/countries";
 
 const europe = countriesOf("europe");
 
-const mapOf = (page: Page) => page.getByRole("region", { name: "Map of Europe" });
+const mapOf = (page: Page) => page.getByRole("region", { name: /^Map: / });
 
 async function openMap(page: Page) {
   await page.goto("./");
@@ -165,7 +165,7 @@ test("the map takes the language the player chooses", async ({ page }) => {
   await openMap(page);
   await page.getByRole("button", { name: "Español" }).click();
 
-  await expect(page.getByRole("region", { name: "Mapa de Europa" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Mapa: Todo el mundo" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Jugar" })).toBeVisible();
 });
 
