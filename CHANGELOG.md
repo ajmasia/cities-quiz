@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - An Enter button once the map has loaded, so that the background sound comes in with the globe. A muted game, or a browser that already allows sound, opens by itself.
 - Reverse, a third way to play: the map marks a capital, and you choose which one it is from four of the same continent.
 
+### Changed
+
+- Every choice of the start is in view on a short phone, with no need to scroll.
+
 ## [2.1.0] - 2026-12-31
 
 The capitals of the whole world, with a new look, sounds and a panel that says how to play.

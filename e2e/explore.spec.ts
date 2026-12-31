@@ -67,6 +67,7 @@ async function expectInView(page: Page, code: string) {
 
 for (const size of [
   { width: 1280, height: 720 },
+  { width: 375, height: 553 },
   { width: 375, height: 667 },
   { width: 412, height: 839 },
   { width: 844, height: 390 },
@@ -83,12 +84,12 @@ for (const size of [
     for (const language of ["en", "es"] as const) {
       await button(page, languageNames[language]).click();
 
-      for (const way of ["locate", "explore"] as const) {
+      for (const way of ["locate", "explore", "reverse"] as const) {
         await page.getByText(messages[language][way], { exact: true }).click();
 
         const form = page.locator(".start-card");
 
-        await expect(form.getByRole("radio")).toHaveCount(way === "locate" ? 12 : 8);
+        await expect(form.getByRole("radio")).toHaveCount(way === "explore" ? 9 : 13);
 
         for (const control of await form.locator("label, button").all()) {
           await expect(control).toBeInViewport({ ratio: 1 });
