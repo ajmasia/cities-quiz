@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A moving logo while the map loads, a line that is drawn to the capital and confetti for the winner. With reduced motion there is none of it.
 - The sources of the data and the code, at the foot of the start.
 
+- The data of the 195 countries of the world, with their borders in detail. The game still asks only for Europe.
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
 
 ### Changed

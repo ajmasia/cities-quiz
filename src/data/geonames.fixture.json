@@ -3,71 +3,367 @@
     "id": 3041563,
     "country": "AD",
     "name": "Andorra la Vella",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 1.52109,
     "latitude": 42.50779
+  },
+  {
+    "id": 292968,
+    "country": "AE",
+    "name": "Abu Dhabi",
+    "isAsked": true,
+    "longitude": 54.39696,
+    "latitude": 24.45118
+  },
+  {
+    "id": 1138958,
+    "country": "AF",
+    "name": "Kabul",
+    "isAsked": true,
+    "longitude": 69.17233,
+    "latitude": 34.52813
+  },
+  {
+    "id": 3576022,
+    "country": "AG",
+    "name": "Saint John’s",
+    "isAsked": true,
+    "longitude": -61.84329,
+    "latitude": 17.12096
   },
   {
     "id": 3183875,
     "country": "AL",
     "name": "Tirana",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 19.81866,
     "latitude": 41.32744
+  },
+  {
+    "id": 616052,
+    "country": "AM",
+    "name": "Yerevan",
+    "isAsked": true,
+    "longitude": 44.5126,
+    "latitude": 40.17765
+  },
+  {
+    "id": 2240449,
+    "country": "AO",
+    "name": "Luanda",
+    "isAsked": true,
+    "longitude": 13.23432,
+    "latitude": -8.83682
+  },
+  {
+    "id": 3435910,
+    "country": "AR",
+    "name": "Buenos Aires",
+    "isAsked": true,
+    "longitude": -58.37723,
+    "latitude": -34.61315
   },
   {
     "id": 2761369,
     "country": "AT",
     "name": "Vienna",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 16.37208,
     "latitude": 48.20849
+  },
+  {
+    "id": 2172517,
+    "country": "AU",
+    "name": "Canberra",
+    "isAsked": true,
+    "longitude": 149.12807,
+    "latitude": -35.28346
+  },
+  {
+    "id": 587084,
+    "country": "AZ",
+    "name": "Baku",
+    "isAsked": true,
+    "longitude": 49.89201,
+    "latitude": 40.37767
   },
   {
     "id": 3191281,
     "country": "BA",
     "name": "Sarajevo",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 18.35644,
     "latitude": 43.84864
+  },
+  {
+    "id": 3374036,
+    "country": "BB",
+    "name": "Bridgetown",
+    "isAsked": true,
+    "longitude": -59.62021,
+    "latitude": 13.10732
+  },
+  {
+    "id": 1185241,
+    "country": "BD",
+    "name": "Dhaka",
+    "isAsked": true,
+    "longitude": 90.40744,
+    "latitude": 23.7104
   },
   {
     "id": 2800866,
     "country": "BE",
     "name": "Brussels",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 4.34878,
     "latitude": 50.85045
+  },
+  {
+    "id": 2357048,
+    "country": "BF",
+    "name": "Ouagadougou",
+    "isAsked": true,
+    "longitude": -1.53388,
+    "latitude": 12.36566
   },
   {
     "id": 727011,
     "country": "BG",
     "name": "Sofia",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 23.32415,
     "latitude": 42.69751
+  },
+  {
+    "id": 290340,
+    "country": "BH",
+    "name": "Manama",
+    "isAsked": true,
+    "longitude": 50.58565,
+    "latitude": 26.22787
+  },
+  {
+    "id": 426272,
+    "country": "BI",
+    "name": "Gitega",
+    "isAsked": true,
+    "longitude": 29.92463,
+    "latitude": -3.42708
+  },
+  {
+    "id": 425378,
+    "country": "BI",
+    "name": "Bujumbura",
+    "isAsked": false,
+    "longitude": 29.36142,
+    "latitude": -3.38193
+  },
+  {
+    "id": 2392087,
+    "country": "BJ",
+    "name": "Porto-Novo",
+    "isAsked": true,
+    "longitude": 2.60359,
+    "latitude": 6.49646
+  },
+  {
+    "id": 2394819,
+    "country": "BJ",
+    "name": "Cotonou",
+    "isAsked": false,
+    "longitude": 2.41833,
+    "latitude": 6.36536
+  },
+  {
+    "id": 1820906,
+    "country": "BN",
+    "name": "Bandar Seri Begawan",
+    "isAsked": true,
+    "longitude": 114.94006,
+    "latitude": 4.89035
+  },
+  {
+    "id": 3903987,
+    "country": "BO",
+    "name": "Sucre",
+    "isAsked": true,
+    "longitude": -65.26274,
+    "latitude": -19.03332
+  },
+  {
+    "id": 3911925,
+    "country": "BO",
+    "name": "La Paz",
+    "isAsked": false,
+    "longitude": -68.15,
+    "latitude": -16.5
+  },
+  {
+    "id": 3469058,
+    "country": "BR",
+    "name": "Brasília",
+    "isAsked": true,
+    "longitude": -47.92972,
+    "latitude": -15.77972
+  },
+  {
+    "id": 3571824,
+    "country": "BS",
+    "name": "Nassau",
+    "isAsked": true,
+    "longitude": -77.34306,
+    "latitude": 25.05823
+  },
+  {
+    "id": 1252416,
+    "country": "BT",
+    "name": "Thimphu",
+    "isAsked": true,
+    "longitude": 89.64191,
+    "latitude": 27.46609
+  },
+  {
+    "id": 933773,
+    "country": "BW",
+    "name": "Gaborone",
+    "isAsked": true,
+    "longitude": 25.90859,
+    "latitude": -24.65451
   },
   {
     "id": 625144,
     "country": "BY",
     "name": "Minsk",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 27.56653,
     "latitude": 53.90019
+  },
+  {
+    "id": 3582672,
+    "country": "BZ",
+    "name": "Belmopan",
+    "isAsked": true,
+    "longitude": -88.76401,
+    "latitude": 17.25376
+  },
+  {
+    "id": 6094817,
+    "country": "CA",
+    "name": "Ottawa",
+    "isAsked": true,
+    "longitude": -75.69812,
+    "latitude": 45.41117
+  },
+  {
+    "id": 2314302,
+    "country": "CD",
+    "name": "Kinshasa",
+    "isAsked": true,
+    "longitude": 15.31357,
+    "latitude": -4.32758
+  },
+  {
+    "id": 2389853,
+    "country": "CF",
+    "name": "Bangui",
+    "isAsked": true,
+    "longitude": 18.55496,
+    "latitude": 4.36122
+  },
+  {
+    "id": 2260535,
+    "country": "CG",
+    "name": "Brazzaville",
+    "isAsked": true,
+    "longitude": 15.28318,
+    "latitude": -4.26613
   },
   {
     "id": 2661552,
     "country": "CH",
     "name": "Bern",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 7.44744,
     "latitude": 46.94809
+  },
+  {
+    "id": 2279755,
+    "country": "CI",
+    "name": "Yamoussoukro",
+    "isAsked": true,
+    "longitude": -5.27674,
+    "latitude": 6.82055
+  },
+  {
+    "id": 2293538,
+    "country": "CI",
+    "name": "Abidjan",
+    "isAsked": false,
+    "longitude": -4.00167,
+    "latitude": 5.35444
+  },
+  {
+    "id": 3871336,
+    "country": "CL",
+    "name": "Santiago",
+    "isAsked": true,
+    "longitude": -70.64827,
+    "latitude": -33.45694
+  },
+  {
+    "id": 2220957,
+    "country": "CM",
+    "name": "Yaoundé",
+    "isAsked": true,
+    "longitude": 11.51667,
+    "latitude": 3.86667
+  },
+  {
+    "id": 1816670,
+    "country": "CN",
+    "name": "Beijing",
+    "isAsked": true,
+    "longitude": 116.39723,
+    "latitude": 39.9075
+  },
+  {
+    "id": 3688689,
+    "country": "CO",
+    "name": "Bogotá",
+    "isAsked": true,
+    "longitude": -74.08175,
+    "latitude": 4.60971
+  },
+  {
+    "id": 3621849,
+    "country": "CR",
+    "name": "San José",
+    "isAsked": true,
+    "longitude": -84.08489,
+    "latitude": 9.93388
+  },
+  {
+    "id": 3553478,
+    "country": "CU",
+    "name": "Havana",
+    "isAsked": true,
+    "longitude": -82.38304,
+    "latitude": 23.13302
+  },
+  {
+    "id": 3374333,
+    "country": "CV",
+    "name": "Praia",
+    "isAsked": true,
+    "longitude": -23.51254,
+    "latitude": 14.93152
   },
   {
     "id": 146268,
     "country": "CY",
     "name": "Nicosia",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 33.35397,
     "latitude": 35.17284
   },
@@ -75,7 +371,7 @@
     "id": 3067696,
     "country": "CZ",
     "name": "Prague",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 14.42076,
     "latitude": 50.08804
   },
@@ -83,95 +379,327 @@
     "id": 2950159,
     "country": "DE",
     "name": "Berlin",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 13.41053,
     "latitude": 52.52437
+  },
+  {
+    "id": 223817,
+    "country": "DJ",
+    "name": "Djibouti",
+    "isAsked": true,
+    "longitude": 43.14503,
+    "latitude": 11.58901
   },
   {
     "id": 2618425,
     "country": "DK",
     "name": "Copenhagen",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 12.56553,
     "latitude": 55.67594
+  },
+  {
+    "id": 3575635,
+    "country": "DM",
+    "name": "Roseau",
+    "isAsked": true,
+    "longitude": -61.38808,
+    "latitude": 15.30174
+  },
+  {
+    "id": 3492908,
+    "country": "DO",
+    "name": "Santo Domingo",
+    "isAsked": true,
+    "longitude": -69.89232,
+    "latitude": 18.47186
+  },
+  {
+    "id": 2507480,
+    "country": "DZ",
+    "name": "Algiers",
+    "isAsked": true,
+    "longitude": 3.08746,
+    "latitude": 36.73225
+  },
+  {
+    "id": 3652462,
+    "country": "EC",
+    "name": "Quito",
+    "isAsked": true,
+    "longitude": -78.52495,
+    "latitude": -0.22985
   },
   {
     "id": 588409,
     "country": "EE",
     "name": "Tallinn",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 24.75353,
     "latitude": 59.43696
+  },
+  {
+    "id": 360630,
+    "country": "EG",
+    "name": "Cairo",
+    "isAsked": true,
+    "longitude": 31.24967,
+    "latitude": 30.06263
+  },
+  {
+    "id": 343300,
+    "country": "ER",
+    "name": "Asmara",
+    "isAsked": true,
+    "longitude": 38.93184,
+    "latitude": 15.33805
   },
   {
     "id": 3117735,
     "country": "ES",
     "name": "Madrid",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": -3.70256,
     "latitude": 40.4165
+  },
+  {
+    "id": 344979,
+    "country": "ET",
+    "name": "Addis Ababa",
+    "isAsked": true,
+    "longitude": 38.74689,
+    "latitude": 9.02497
   },
   {
     "id": 658225,
     "country": "FI",
     "name": "Helsinki",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 24.93545,
     "latitude": 60.16952
+  },
+  {
+    "id": 2198148,
+    "country": "FJ",
+    "name": "Suva",
+    "isAsked": true,
+    "longitude": 178.42531,
+    "latitude": -18.13683
+  },
+  {
+    "id": 2081986,
+    "country": "FM",
+    "name": "Palikir",
+    "isAsked": true,
+    "longitude": 158.16109,
+    "latitude": 6.92477
   },
   {
     "id": 2988507,
     "country": "FR",
     "name": "Paris",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 2.3488,
     "latitude": 48.85341
+  },
+  {
+    "id": 2399697,
+    "country": "GA",
+    "name": "Libreville",
+    "isAsked": true,
+    "longitude": 9.45356,
+    "latitude": 0.39241
   },
   {
     "id": 2643743,
     "country": "GB",
     "name": "London",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": -0.12574,
     "latitude": 51.50853
+  },
+  {
+    "id": 3579925,
+    "country": "GD",
+    "name": "Saint George's",
+    "isAsked": true,
+    "longitude": -61.75226,
+    "latitude": 12.05288
+  },
+  {
+    "id": 611717,
+    "country": "GE",
+    "name": "Tbilisi",
+    "isAsked": true,
+    "longitude": 44.83412,
+    "latitude": 41.69143
+  },
+  {
+    "id": 2306104,
+    "country": "GH",
+    "name": "Accra",
+    "isAsked": true,
+    "longitude": -0.1969,
+    "latitude": 5.55602
+  },
+  {
+    "id": 2413876,
+    "country": "GM",
+    "name": "Banjul",
+    "isAsked": true,
+    "longitude": -16.57803,
+    "latitude": 13.45274
+  },
+  {
+    "id": 2422465,
+    "country": "GN",
+    "name": "Conakry",
+    "isAsked": true,
+    "longitude": -13.67729,
+    "latitude": 9.53795
+  },
+  {
+    "id": 12226438,
+    "country": "GQ",
+    "name": "Ciudad de la Paz",
+    "isAsked": true,
+    "longitude": 10.82361,
+    "latitude": 1.5925
+  },
+  {
+    "id": 2309527,
+    "country": "GQ",
+    "name": "Malabo",
+    "isAsked": false,
+    "longitude": 8.78166,
+    "latitude": 3.75578
   },
   {
     "id": 264371,
     "country": "GR",
     "name": "Athens",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 23.72784,
     "latitude": 37.98376
+  },
+  {
+    "id": 3598132,
+    "country": "GT",
+    "name": "Guatemala City",
+    "isAsked": true,
+    "longitude": -90.51327,
+    "latitude": 14.64072
+  },
+  {
+    "id": 2374775,
+    "country": "GW",
+    "name": "Bissau",
+    "isAsked": true,
+    "longitude": -15.59767,
+    "latitude": 11.86357
+  },
+  {
+    "id": 3378644,
+    "country": "GY",
+    "name": "Georgetown",
+    "isAsked": true,
+    "longitude": -58.15527,
+    "latitude": 6.80448
+  },
+  {
+    "id": 3600949,
+    "country": "HN",
+    "name": "Tegucigalpa",
+    "isAsked": true,
+    "longitude": -87.20681,
+    "latitude": 14.0818
   },
   {
     "id": 3186886,
     "country": "HR",
     "name": "Zagreb",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 15.97798,
     "latitude": 45.81444
+  },
+  {
+    "id": 3718426,
+    "country": "HT",
+    "name": "Port-au-Prince",
+    "isAsked": true,
+    "longitude": -72.33881,
+    "latitude": 18.54349
   },
   {
     "id": 3054643,
     "country": "HU",
     "name": "Budapest",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 19.04045,
     "latitude": 47.49835
+  },
+  {
+    "id": 1642911,
+    "country": "ID",
+    "name": "Jakarta",
+    "isAsked": true,
+    "longitude": 106.84513,
+    "latitude": -6.21462
   },
   {
     "id": 2964574,
     "country": "IE",
     "name": "Dublin",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": -6.24889,
     "latitude": 53.33306
+  },
+  {
+    "id": 281184,
+    "country": "IL",
+    "name": "Jerusalem",
+    "isAsked": true,
+    "longitude": 35.21633,
+    "latitude": 31.76904
+  },
+  {
+    "id": 293397,
+    "country": "IL",
+    "name": "Tel Aviv",
+    "isAsked": false,
+    "longitude": 34.78057,
+    "latitude": 32.08088
+  },
+  {
+    "id": 1261481,
+    "country": "IN",
+    "name": "New Delhi",
+    "isAsked": true,
+    "longitude": 77.2148,
+    "latitude": 28.62137
+  },
+  {
+    "id": 98182,
+    "country": "IQ",
+    "name": "Baghdad",
+    "isAsked": true,
+    "longitude": 44.40088,
+    "latitude": 33.34058
+  },
+  {
+    "id": 112931,
+    "country": "IR",
+    "name": "Tehran",
+    "isAsked": true,
+    "longitude": 51.42151,
+    "latitude": 35.69439
   },
   {
     "id": 3413829,
     "country": "IS",
     "name": "Reykjavík",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": -21.89541,
     "latitude": 64.13548
   },
@@ -179,23 +707,183 @@
     "id": 3169070,
     "country": "IT",
     "name": "Rome",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 12.51133,
     "latitude": 41.89193
+  },
+  {
+    "id": 3489854,
+    "country": "JM",
+    "name": "Kingston",
+    "isAsked": true,
+    "longitude": -76.79358,
+    "latitude": 17.99702
+  },
+  {
+    "id": 250441,
+    "country": "JO",
+    "name": "Amman",
+    "isAsked": true,
+    "longitude": 35.94503,
+    "latitude": 31.95522
+  },
+  {
+    "id": 1850147,
+    "country": "JP",
+    "name": "Tokyo",
+    "isAsked": true,
+    "longitude": 139.69171,
+    "latitude": 35.6895
+  },
+  {
+    "id": 184745,
+    "country": "KE",
+    "name": "Nairobi",
+    "isAsked": true,
+    "longitude": 36.81667,
+    "latitude": -1.28333
+  },
+  {
+    "id": 1528675,
+    "country": "KG",
+    "name": "Bishkek",
+    "isAsked": true,
+    "longitude": 74.59,
+    "latitude": 42.87
+  },
+  {
+    "id": 1821306,
+    "country": "KH",
+    "name": "Phnom Penh",
+    "isAsked": true,
+    "longitude": 104.91601,
+    "latitude": 11.56245
+  },
+  {
+    "id": 2110257,
+    "country": "KI",
+    "name": "Tarawa",
+    "isAsked": true,
+    "longitude": 172.97696,
+    "latitude": 1.3278
+  },
+  {
+    "id": 921772,
+    "country": "KM",
+    "name": "Moroni",
+    "isAsked": true,
+    "longitude": 43.25506,
+    "latitude": -11.70216
+  },
+  {
+    "id": 3575551,
+    "country": "KN",
+    "name": "Basseterre",
+    "isAsked": true,
+    "longitude": -62.72499,
+    "latitude": 17.2955
+  },
+  {
+    "id": 1871859,
+    "country": "KP",
+    "name": "Pyongyang",
+    "isAsked": true,
+    "longitude": 125.75432,
+    "latitude": 39.03385
+  },
+  {
+    "id": 1835848,
+    "country": "KR",
+    "name": "Seoul",
+    "isAsked": true,
+    "longitude": 126.9784,
+    "latitude": 37.566
+  },
+  {
+    "id": 285787,
+    "country": "KW",
+    "name": "Kuwait City",
+    "isAsked": true,
+    "longitude": 47.97429,
+    "latitude": 29.367
+  },
+  {
+    "id": 1526273,
+    "country": "KZ",
+    "name": "Astana",
+    "isAsked": true,
+    "longitude": 71.44598,
+    "latitude": 51.1801
+  },
+  {
+    "id": 1651944,
+    "country": "LA",
+    "name": "Vientiane",
+    "isAsked": true,
+    "longitude": 102.6,
+    "latitude": 17.96667
+  },
+  {
+    "id": 276781,
+    "country": "LB",
+    "name": "Beirut",
+    "isAsked": true,
+    "longitude": 35.50157,
+    "latitude": 33.89332
+  },
+  {
+    "id": 3576812,
+    "country": "LC",
+    "name": "Castries",
+    "isAsked": true,
+    "longitude": -61.00614,
+    "latitude": 13.9957
   },
   {
     "id": 3042030,
     "country": "LI",
     "name": "Vaduz",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 9.52154,
     "latitude": 47.14151
+  },
+  {
+    "id": 1238992,
+    "country": "LK",
+    "name": "Sri Jayewardenepura Kotte",
+    "isAsked": true,
+    "longitude": 79.90708,
+    "latitude": 6.88297
+  },
+  {
+    "id": 1248991,
+    "country": "LK",
+    "name": "Colombo",
+    "isAsked": false,
+    "longitude": 79.84868,
+    "latitude": 6.93548
+  },
+  {
+    "id": 2274895,
+    "country": "LR",
+    "name": "Monrovia",
+    "isAsked": true,
+    "longitude": -10.7969,
+    "latitude": 6.30054
+  },
+  {
+    "id": 932505,
+    "country": "LS",
+    "name": "Maseru",
+    "isAsked": true,
+    "longitude": 27.48333,
+    "latitude": -29.31667
   },
   {
     "id": 593116,
     "country": "LT",
     "name": "Vilnius",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 25.2798,
     "latitude": 54.68916
   },
@@ -203,7 +891,7 @@
     "id": 2960316,
     "country": "LU",
     "name": "Luxembourg",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 6.13268,
     "latitude": 49.60982
   },
@@ -211,15 +899,31 @@
     "id": 456172,
     "country": "LV",
     "name": "Riga",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 24.10589,
     "latitude": 56.946
+  },
+  {
+    "id": 2210247,
+    "country": "LY",
+    "name": "Tripoli",
+    "isAsked": true,
+    "longitude": 13.18733,
+    "latitude": 32.88743
+  },
+  {
+    "id": 2538475,
+    "country": "MA",
+    "name": "Rabat",
+    "isAsked": true,
+    "longitude": -6.83255,
+    "latitude": 34.01325
   },
   {
     "id": 2993458,
     "country": "MC",
     "name": "Monaco",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 7.42145,
     "latitude": 43.73718
   },
@@ -227,47 +931,183 @@
     "id": 618426,
     "country": "MD",
     "name": "Chisinau",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 28.85938,
     "latitude": 47.00902
-  },
-  {
-    "id": 3202641,
-    "country": "ME",
-    "name": "Cetinje",
-    "isCapital": false,
-    "longitude": 18.91417,
-    "latitude": 42.39063
   },
   {
     "id": 3193044,
     "country": "ME",
     "name": "Podgorica",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 19.26309,
     "latitude": 42.44124
+  },
+  {
+    "id": 3202641,
+    "country": "ME",
+    "name": "Cetinje",
+    "isAsked": false,
+    "longitude": 18.91417,
+    "latitude": 42.39063
+  },
+  {
+    "id": 1070940,
+    "country": "MG",
+    "name": "Antananarivo",
+    "isAsked": true,
+    "longitude": 47.53613,
+    "latitude": -18.91368
+  },
+  {
+    "id": 2113779,
+    "country": "MH",
+    "name": "Majuro",
+    "isAsked": true,
+    "longitude": 171.38027,
+    "latitude": 7.08971
   },
   {
     "id": 785842,
     "country": "MK",
     "name": "Skopje",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 21.43141,
     "latitude": 41.99646
+  },
+  {
+    "id": 2460596,
+    "country": "ML",
+    "name": "Bamako",
+    "isAsked": true,
+    "longitude": -7.97522,
+    "latitude": 12.60915
+  },
+  {
+    "id": 6611854,
+    "country": "MM",
+    "name": "Nay Pyi Taw",
+    "isAsked": true,
+    "longitude": 96.12972,
+    "latitude": 19.745
+  },
+  {
+    "id": 2028462,
+    "country": "MN",
+    "name": "Ulan Bator",
+    "isAsked": true,
+    "longitude": 106.88324,
+    "latitude": 47.90771
+  },
+  {
+    "id": 2377450,
+    "country": "MR",
+    "name": "Nouakchott",
+    "isAsked": true,
+    "longitude": -15.9785,
+    "latitude": 18.08581
   },
   {
     "id": 2562305,
     "country": "MT",
     "name": "Valletta",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 14.5148,
     "latitude": 35.89968
+  },
+  {
+    "id": 934154,
+    "country": "MU",
+    "name": "Port Louis",
+    "isAsked": true,
+    "longitude": 57.49889,
+    "latitude": -20.16194
+  },
+  {
+    "id": 1282027,
+    "country": "MV",
+    "name": "Male",
+    "isAsked": true,
+    "longitude": 73.50916,
+    "latitude": 4.17521
+  },
+  {
+    "id": 927967,
+    "country": "MW",
+    "name": "Lilongwe",
+    "isAsked": true,
+    "longitude": 33.78725,
+    "latitude": -13.96692
+  },
+  {
+    "id": 3530597,
+    "country": "MX",
+    "name": "Mexico City",
+    "isAsked": true,
+    "longitude": -99.12766,
+    "latitude": 19.42847
+  },
+  {
+    "id": 1735161,
+    "country": "MY",
+    "name": "Kuala Lumpur",
+    "isAsked": true,
+    "longitude": 101.68653,
+    "latitude": 3.1412
+  },
+  {
+    "id": 6697380,
+    "country": "MY",
+    "name": "Putrajaya",
+    "isAsked": false,
+    "longitude": 101.69112,
+    "latitude": 2.93527
+  },
+  {
+    "id": 1040652,
+    "country": "MZ",
+    "name": "Maputo",
+    "isAsked": true,
+    "longitude": 32.58322,
+    "latitude": -25.96553
+  },
+  {
+    "id": 3352136,
+    "country": "NA",
+    "name": "Windhoek",
+    "isAsked": true,
+    "longitude": 17.08323,
+    "latitude": -22.55941
+  },
+  {
+    "id": 2440485,
+    "country": "NE",
+    "name": "Niamey",
+    "isAsked": true,
+    "longitude": 2.1098,
+    "latitude": 13.51366
+  },
+  {
+    "id": 2352778,
+    "country": "NG",
+    "name": "Abuja",
+    "isAsked": true,
+    "longitude": 7.49508,
+    "latitude": 9.05785
+  },
+  {
+    "id": 3617763,
+    "country": "NI",
+    "name": "Managua",
+    "isAsked": true,
+    "longitude": -86.2504,
+    "latitude": 12.13282
   },
   {
     "id": 2759794,
     "country": "NL",
     "name": "Amsterdam",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 4.88969,
     "latitude": 52.37403
   },
@@ -275,7 +1115,7 @@
     "id": 2747373,
     "country": "NL",
     "name": "The Hague",
-    "isCapital": false,
+    "isAsked": false,
     "longitude": 4.29861,
     "latitude": 52.07667
   },
@@ -283,31 +1123,143 @@
     "id": 3143244,
     "country": "NO",
     "name": "Oslo",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 10.74609,
     "latitude": 59.91273
+  },
+  {
+    "id": 1283240,
+    "country": "NP",
+    "name": "Kathmandu",
+    "isAsked": true,
+    "longitude": 85.3206,
+    "latitude": 27.70169
+  },
+  {
+    "id": 7626461,
+    "country": "NR",
+    "name": "Yaren",
+    "isAsked": true,
+    "longitude": 166.9252,
+    "latitude": -0.55085
+  },
+  {
+    "id": 2179537,
+    "country": "NZ",
+    "name": "Wellington",
+    "isAsked": true,
+    "longitude": 174.77557,
+    "latitude": -41.28664
+  },
+  {
+    "id": 13440507,
+    "country": "OM",
+    "name": "Masqaţ",
+    "isAsked": true,
+    "longitude": 58.59105,
+    "latitude": 23.61398
+  },
+  {
+    "id": 3703443,
+    "country": "PA",
+    "name": "Panama City",
+    "isAsked": true,
+    "longitude": -79.51973,
+    "latitude": 8.9936
+  },
+  {
+    "id": 3936456,
+    "country": "PE",
+    "name": "Lima",
+    "isAsked": true,
+    "longitude": -77.02824,
+    "latitude": -12.04318
+  },
+  {
+    "id": 2088122,
+    "country": "PG",
+    "name": "Port Moresby",
+    "isAsked": true,
+    "longitude": 147.15089,
+    "latitude": -9.47723
+  },
+  {
+    "id": 1701668,
+    "country": "PH",
+    "name": "Manila",
+    "isAsked": true,
+    "longitude": 120.9822,
+    "latitude": 14.6042
+  },
+  {
+    "id": 1176615,
+    "country": "PK",
+    "name": "Islamabad",
+    "isAsked": true,
+    "longitude": 73.04329,
+    "latitude": 33.72148
   },
   {
     "id": 756135,
     "country": "PL",
     "name": "Warsaw",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 21.01178,
     "latitude": 52.22977
+  },
+  {
+    "id": 282239,
+    "country": "PS",
+    "name": "Ramallah",
+    "isAsked": true,
+    "longitude": 35.20422,
+    "latitude": 31.89964
+  },
+  {
+    "id": 7303419,
+    "country": "PS",
+    "name": "East Jerusalem",
+    "isAsked": false,
+    "longitude": 35.23388,
+    "latitude": 31.78336
   },
   {
     "id": 2267057,
     "country": "PT",
     "name": "Lisbon",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": -9.1498,
     "latitude": 38.72509
+  },
+  {
+    "id": 8063361,
+    "country": "PW",
+    "name": "Ngerulmud",
+    "isAsked": true,
+    "longitude": 134.6238,
+    "latitude": 7.50077
+  },
+  {
+    "id": 3439389,
+    "country": "PY",
+    "name": "Asunción",
+    "isAsked": true,
+    "longitude": -57.647,
+    "latitude": -25.28646
+  },
+  {
+    "id": 290030,
+    "country": "QA",
+    "name": "Doha",
+    "isAsked": true,
+    "longitude": 51.53096,
+    "latitude": 25.28545
   },
   {
     "id": 683506,
     "country": "RO",
     "name": "Bucharest",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 26.10626,
     "latitude": 44.43225
   },
@@ -315,7 +1267,7 @@
     "id": 792680,
     "country": "RS",
     "name": "Belgrade",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 20.46513,
     "latitude": 44.80401
   },
@@ -323,23 +1275,71 @@
     "id": 524901,
     "country": "RU",
     "name": "Moscow",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 37.61781,
     "latitude": 55.75204
+  },
+  {
+    "id": 202061,
+    "country": "RW",
+    "name": "Kigali",
+    "isAsked": true,
+    "longitude": 30.05885,
+    "latitude": -1.94995
+  },
+  {
+    "id": 108410,
+    "country": "SA",
+    "name": "Riyadh",
+    "isAsked": true,
+    "longitude": 46.72185,
+    "latitude": 24.68773
+  },
+  {
+    "id": 2108502,
+    "country": "SB",
+    "name": "Honiara",
+    "isAsked": true,
+    "longitude": 159.95,
+    "latitude": -9.43333
+  },
+  {
+    "id": 241131,
+    "country": "SC",
+    "name": "Victoria",
+    "isAsked": true,
+    "longitude": 55.45501,
+    "latitude": -4.62001
+  },
+  {
+    "id": 379252,
+    "country": "SD",
+    "name": "Khartoum",
+    "isAsked": true,
+    "longitude": 32.53241,
+    "latitude": 15.55177
   },
   {
     "id": 2673730,
     "country": "SE",
     "name": "Stockholm",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 18.06871,
     "latitude": 59.32938
+  },
+  {
+    "id": 1880252,
+    "country": "SG",
+    "name": "Singapore",
+    "isAsked": true,
+    "longitude": 103.85007,
+    "latitude": 1.28967
   },
   {
     "id": 3196359,
     "country": "SI",
     "name": "Ljubljana",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 14.50513,
     "latitude": 46.05108
   },
@@ -347,32 +1347,344 @@
     "id": 3060972,
     "country": "SK",
     "name": "Bratislava",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 17.10674,
     "latitude": 48.14816
+  },
+  {
+    "id": 2409306,
+    "country": "SL",
+    "name": "Freetown",
+    "isAsked": true,
+    "longitude": -13.2356,
+    "latitude": 8.48714
   },
   {
     "id": 3168070,
     "country": "SM",
     "name": "San Marino",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 12.44639,
     "latitude": 43.93667
+  },
+  {
+    "id": 2253354,
+    "country": "SN",
+    "name": "Dakar",
+    "isAsked": true,
+    "longitude": -17.44406,
+    "latitude": 14.6937
+  },
+  {
+    "id": 53654,
+    "country": "SO",
+    "name": "Mogadishu",
+    "isAsked": true,
+    "longitude": 45.34375,
+    "latitude": 2.03711
+  },
+  {
+    "id": 3383330,
+    "country": "SR",
+    "name": "Paramaribo",
+    "isAsked": true,
+    "longitude": -55.16682,
+    "latitude": 5.86638
+  },
+  {
+    "id": 373303,
+    "country": "SS",
+    "name": "Juba",
+    "isAsked": true,
+    "longitude": 31.58247,
+    "latitude": 4.85165
+  },
+  {
+    "id": 2410763,
+    "country": "ST",
+    "name": "São Tomé",
+    "isAsked": true,
+    "longitude": 6.7299,
+    "latitude": 0.33756
+  },
+  {
+    "id": 3583361,
+    "country": "SV",
+    "name": "San Salvador",
+    "isAsked": true,
+    "longitude": -89.18718,
+    "latitude": 13.68935
+  },
+  {
+    "id": 170654,
+    "country": "SY",
+    "name": "Damascus",
+    "isAsked": true,
+    "longitude": 36.29128,
+    "latitude": 33.5102
+  },
+  {
+    "id": 934985,
+    "country": "SZ",
+    "name": "Mbabane",
+    "isAsked": true,
+    "longitude": 31.13333,
+    "latitude": -26.31667
+  },
+  {
+    "id": 935048,
+    "country": "SZ",
+    "name": "Lobamba",
+    "isAsked": false,
+    "longitude": 31.2,
+    "latitude": -26.46667
+  },
+  {
+    "id": 2427123,
+    "country": "TD",
+    "name": "N'Djamena",
+    "isAsked": true,
+    "longitude": 15.0444,
+    "latitude": 12.10672
+  },
+  {
+    "id": 2365267,
+    "country": "TG",
+    "name": "Lomé",
+    "isAsked": true,
+    "longitude": 1.22154,
+    "latitude": 6.12874
+  },
+  {
+    "id": 1609350,
+    "country": "TH",
+    "name": "Bangkok",
+    "isAsked": true,
+    "longitude": 100.50144,
+    "latitude": 13.75398
+  },
+  {
+    "id": 1221874,
+    "country": "TJ",
+    "name": "Dushanbe",
+    "isAsked": true,
+    "longitude": 68.77905,
+    "latitude": 38.53575
+  },
+  {
+    "id": 1645457,
+    "country": "TL",
+    "name": "Dili",
+    "isAsked": true,
+    "longitude": 125.57361,
+    "latitude": -8.55861
+  },
+  {
+    "id": 162183,
+    "country": "TM",
+    "name": "Ashgabat",
+    "isAsked": true,
+    "longitude": 58.38333,
+    "latitude": 37.95
+  },
+  {
+    "id": 2464470,
+    "country": "TN",
+    "name": "Tunis",
+    "isAsked": true,
+    "longitude": 10.16579,
+    "latitude": 36.81897
+  },
+  {
+    "id": 4032402,
+    "country": "TO",
+    "name": "Nuku‘alofa",
+    "isAsked": true,
+    "longitude": -175.20114,
+    "latitude": -21.13683
+  },
+  {
+    "id": 323786,
+    "country": "TR",
+    "name": "Ankara",
+    "isAsked": true,
+    "longitude": 32.85427,
+    "latitude": 39.91987
+  },
+  {
+    "id": 3573890,
+    "country": "TT",
+    "name": "Port of Spain",
+    "isAsked": true,
+    "longitude": -61.51889,
+    "latitude": 10.66668
+  },
+  {
+    "id": 2110394,
+    "country": "TV",
+    "name": "Funafuti",
+    "isAsked": true,
+    "longitude": 179.19417,
+    "latitude": -8.52425
+  },
+  {
+    "id": 160196,
+    "country": "TZ",
+    "name": "Dodoma",
+    "isAsked": true,
+    "longitude": 35.73947,
+    "latitude": -6.17221
+  },
+  {
+    "id": 160263,
+    "country": "TZ",
+    "name": "Dar es Salaam",
+    "isAsked": false,
+    "longitude": 39.26951,
+    "latitude": -6.82349
   },
   {
     "id": 703448,
     "country": "UA",
     "name": "Kyiv",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 30.5238,
     "latitude": 50.45466
+  },
+  {
+    "id": 232422,
+    "country": "UG",
+    "name": "Kampala",
+    "isAsked": true,
+    "longitude": 32.58219,
+    "latitude": 0.31628
+  },
+  {
+    "id": 4140963,
+    "country": "US",
+    "name": "Washington",
+    "isAsked": true,
+    "longitude": -77.03637,
+    "latitude": 38.89511
+  },
+  {
+    "id": 3441575,
+    "country": "UY",
+    "name": "Montevideo",
+    "isAsked": true,
+    "longitude": -56.18816,
+    "latitude": -34.90328
+  },
+  {
+    "id": 1512569,
+    "country": "UZ",
+    "name": "Tashkent",
+    "isAsked": true,
+    "longitude": 69.21627,
+    "latitude": 41.26465
   },
   {
     "id": 6691831,
     "country": "VA",
     "name": "Vatican City",
-    "isCapital": true,
+    "isAsked": true,
     "longitude": 12.45414,
     "latitude": 41.90268
+  },
+  {
+    "id": 3577887,
+    "country": "VC",
+    "name": "Kingstown",
+    "isAsked": true,
+    "longitude": -61.22742,
+    "latitude": 13.15527
+  },
+  {
+    "id": 3646738,
+    "country": "VE",
+    "name": "Caracas",
+    "isAsked": true,
+    "longitude": -66.87919,
+    "latitude": 10.48801
+  },
+  {
+    "id": 1581130,
+    "country": "VN",
+    "name": "Hanoi",
+    "isAsked": true,
+    "longitude": 105.84117,
+    "latitude": 21.0245
+  },
+  {
+    "id": 2135171,
+    "country": "VU",
+    "name": "Port-Vila",
+    "isAsked": true,
+    "longitude": 168.31366,
+    "latitude": -17.73648
+  },
+  {
+    "id": 4035413,
+    "country": "WS",
+    "name": "Apia",
+    "isAsked": true,
+    "longitude": -171.76666,
+    "latitude": -13.83333
+  },
+  {
+    "id": 71137,
+    "country": "YE",
+    "name": "Sanaa",
+    "isAsked": true,
+    "longitude": 44.20646,
+    "latitude": 15.35452
+  },
+  {
+    "id": 415189,
+    "country": "YE",
+    "name": "Aden",
+    "isAsked": false,
+    "longitude": 45.03852,
+    "latitude": 12.77957
+  },
+  {
+    "id": 964137,
+    "country": "ZA",
+    "name": "Pretoria",
+    "isAsked": true,
+    "longitude": 28.18783,
+    "latitude": -25.74486
+  },
+  {
+    "id": 3369157,
+    "country": "ZA",
+    "name": "Cape Town",
+    "isAsked": false,
+    "longitude": 18.42322,
+    "latitude": -33.92584
+  },
+  {
+    "id": 1018725,
+    "country": "ZA",
+    "name": "Bloemfontein",
+    "isAsked": false,
+    "longitude": 26.214,
+    "latitude": -29.12107
+  },
+  {
+    "id": 909137,
+    "country": "ZM",
+    "name": "Lusaka",
+    "isAsked": true,
+    "longitude": 28.28713,
+    "latitude": -15.40669
+  },
+  {
+    "id": 890299,
+    "country": "ZW",
+    "name": "Harare",
+    "isAsked": true,
+    "longitude": 31.05337,
+    "latitude": -17.82772
   }
 ]

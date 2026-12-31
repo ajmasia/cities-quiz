@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { countries } from "./data/countries";
+import { countriesOf } from "./data/countries";
 import { Confetti } from "./fx/Confetti";
 import { Loader } from "./fx/Loader";
 import { AnswerPanel } from "./game/AnswerPanel";
@@ -125,7 +125,7 @@ export function App() {
             takesFocus={game !== undefined}
             onPlay={(amount, difficulty) => {
               sound.play("launch");
-              ask(newGame(countries, amount, difficulty));
+              ask(newGame(countriesOf("europe"), amount, difficulty));
             }}
           />
         )}

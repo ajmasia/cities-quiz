@@ -6,6 +6,7 @@
     "docs",
     "package-lock.json",
     "src/map/borders.json",
+    "src/data/countries.json",
     "src/data/geonames.fixture.json"
   ]
 }
