@@ -2,16 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { AREAS, countriesOf } from "../src/data/countries";
 import { messages } from "../src/i18n/messages";
-
-/** How far down a map of the world a latitude is, as the map draws it. */
-const mercator = (latitude: number) => Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
-
-async function boundsOf(page: Page) {
-  const bounds = await page.locator(".map[data-bounds]").getAttribute("data-bounds");
-  const [west = 0, south = 0, east = 0, north = 0] = bounds!.split(",").map(Number);
-
-  return { west, south, east, north };
-}
+import { boundsOf, placer } from "./page";
 
 async function drag(page: Page, x: number, y: number) {
   const { width, height } = page.viewportSize()!;
@@ -52,14 +43,10 @@ for (const size of [undefined, { width: 375, height: 553 }]) {
       await page.getByText("Easy").click();
       await page.getByRole("button", { name: "Play", exact: true }).click();
 
-      const { west, south, east, north } = await boundsOf(page);
-      const { width, height } = page.viewportSize()!;
-
-      const places = countriesOf(area).map(({ capital: { name, longitude, latitude } }) => ({
-        name: name.en,
-        // The map may show the place in another turn round the world.
-        x: (((((longitude - west) % 360) + 360) % 360) / (east - west)) * width,
-        y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,
+      const pointOf = await placer(page);
+      const places = countriesOf(area).map(({ capital }) => ({
+        name: capital.name.en,
+        ...pointOf(capital),
       }));
 
       const covered = await page.evaluate(
