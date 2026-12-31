@@ -57,7 +57,8 @@ lists the ones to review.
 Reverse has its own rules, colours and keys there, and no distances.
 
 **With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
-pin and confirms it. In Reverse, the numbers from `1` to `4` choose a capital, and `Tab` and `Enter` do too.
+pin and confirms it. In Reverse, the numbers from `1` to `4` choose a capital, and `Tab` and `Enter` do too. The
+arrow keys, `+` and `-` work there once `Tab` has reached the map.
 
 **Sounds**: soft ones go with the start of a game, the pin, a hit, a miss and the end. The button with the speaker mutes
 them, and the game remembers it. They never say anything that is not on the screen.

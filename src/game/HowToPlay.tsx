@@ -91,7 +91,7 @@ function ReverseGuide({ text }: { text: Messages }) {
           [text.keyNumbers, text.keyNumbersHelp],
           [text.keyTab, text.keyTabHelp],
           [text.keyArrows, text.keyArrowsReverseHelp],
-          ["+ −", text.keyZoomHelp],
+          ["+ −", text.keyZoomReverseHelp],
         ]}
       />
     </>
