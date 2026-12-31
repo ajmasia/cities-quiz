@@ -23,7 +23,7 @@ Three more ways to play, your progress saved in the browser, and layers for the 
 
 - Every choice of the start is in view on a short phone, with no need to scroll.
 - The name of the game is under the logo while it loads.
-- The lists have a thin scroll bar in the colours of the game, seen only while they scroll.
+- The lists have a thin scroll bar in the colours of the game, seen while they scroll and for a moment when they open.
 
 ### Fixed
 
