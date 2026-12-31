@@ -1,4 +1,4 @@
-/** How near a tap has to be to the point of a capital, in pixels: on another country, and out of them. */
+/** How near a tap has to be to the point of a capital, in pixels: on other land, and at sea. */
 const NEAR = 12;
 
 const FAR = 24;
@@ -17,12 +17,17 @@ export interface Point {
   size: number;
 }
 
-/** The country that a tap chooses, from the points of the capitals and the country under it. */
-export function pick(points: Point[], under: string | undefined): string | undefined {
+/** What a tap falls on, besides a country of the area: other land chooses nothing. */
+export type Ground = "sea" | "notAsked" | (string & {});
+
+/** The country that a tap chooses, from the points of the capitals and what is under it. */
+export function pick(points: Point[], under: Ground): string | undefined {
   const scoreOf = ({ distance, size }: Point) => distance - (size < TINY ? HELP : 0);
   const [best] = points
     .filter(({ distance }) => distance <= FAR)
     .toSorted((one, other) => scoreOf(one) - scoreOf(other));
 
-  return best && (best.distance <= NEAR || !under) ? best.code : under;
+  if (best && (best.distance <= NEAR || under === "sea")) return best.code;
+
+  return under === "sea" || under === "notAsked" ? undefined : under;
 }

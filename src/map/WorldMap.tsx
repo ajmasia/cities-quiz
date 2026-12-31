@@ -521,7 +521,7 @@ export function WorldMap({ text, game, explore, isOpen, onReady, children }: Pro
     });
 
     const under = countries.find(({ code }) => code === land?.properties.code)?.code;
-    const code = pick(points, under);
+    const code = pick(points, land ? (under ?? "notAsked") : "sea");
     const country = countries.find((candidate) => candidate.code === code);
 
     if (country) explore.onChoose(country);
