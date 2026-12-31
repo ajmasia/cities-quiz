@@ -138,7 +138,7 @@ const SIDES = { left: 48, right: 80 };
 const SMALL = 96;
 
 /** The closest the map comes by itself: from here, the coast and the countries around are in view. */
-const CLOSEST = 7;
+const CLOSEST = 5;
 
 /** What the panels cover on each side of the map, in pixels. */
 export interface Covered {

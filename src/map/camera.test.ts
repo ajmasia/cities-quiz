@@ -134,11 +134,11 @@ test.each([
 test("the map comes closer to a small country, and stays where it is for one in view", () => {
   const size = { width: 1280, height: 720 };
   const covered = { top: 90, bottom: 150 };
-  const now = { x: 0.53, y: 0.36, zoom: 4 };
+  const now = { x: 0.53, y: 0.36, zoom: 3.5 };
   const malta = regionOfCountry("MT", now.x);
   const closer = viewOfCountry(size, covered, malta, now);
 
   expect(sizeOnScreen(malta, now.zoom)).toBeLessThan(20);
-  expect(closer.zoom).toBeGreaterThan(6);
+  expect(closer.zoom).toBe(5);
   expect(viewOfCountry(size, covered, regionOfCountry("AT", now.x), now)).toBe(now);
 });
