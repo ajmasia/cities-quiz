@@ -8,6 +8,9 @@ The tests do not use the network either.
 | `src/map/borders.json` | The shapes of the countries, with their code and no name | [Natural Earth](https://www.naturalearthdata.com/) 5.1.2, scale 1:50m. Public domain |
 | `src/data/countries.json` | The 195 countries, with their continent, their capital, its coordinates and the names in Spanish and English | [Wikidata](https://www.wikidata.org/), read on 2026-12-31. CC0 |
 | `src/data/geonames.fixture.json` | The same capitals, and the other cities that are accepted, in a second source. Only the tests read it | [GeoNames](https://www.geonames.org/), `cities500` and `OM` of 2026-12-31. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `src/data/population.json` | The population of the 195 countries in 2026 | [World Population Prospects 2024](https://population.un.org/wpp/) of the United Nations. [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/) |
+| `public/flags/` | The flag of each of the 195 countries, as an SVG drawing | [flag-icons](https://github.com/lipis/flag-icons) 7.10.0. [MIT](../public/flags/LICENSE) |
+| `src/map/extents.json` | Where each country starts and ends, for the map to show it whole | The two files of borders and countries |
 | `src/data/exceptions.ts` | The capitals that need an explanation | This page |
 
 The sounds are not files: the browser makes them from the notes in `src/sound/sounds.ts`, so they have no other origin and
@@ -50,6 +53,26 @@ source to the other: the test would then compare a source with itself.
 For four countries the capital in GeoNames is not the city that is asked, so the script picks that city by its number:
 Jerusalem and Ramallah, because it gives Israel and Palestine no capital; Sri Jayawardenepura Kotte, because it still has
 Colombo; and the old city of Muscat, because its Muscat is the new centre, 19 km away from the place in Wikidata.
+
+## Population
+
+`npm run data:population` downloads the figures of the United Nations and writes the file again. All of them are for the
+same day, 1 July 2026. Its estimates end in 2023, so they are its projection, in the medium scenario. They are rounded to
+thousands, and to people under 10,000. The card of each country says the year and that the source is the UN.
+
+The United Nations decides what each figure counts: the one of Ukraine includes Crimea, and it gives Kosovo, Hong Kong,
+Macao and Taiwan apart from Serbia and China.
+
+## Flags
+
+`npm run data:flags` downloads the flags of the 195 countries, and changes nothing in them. The game only loads the one of
+the country that is chosen. They are files and not emoji because Windows draws no emoji flags.
+
+## Extents
+
+`npm run data:extents` reads the borders and the capitals and downloads nothing: run it after changing either. An extent
+leaves out what is far from the main land, such as French Guiana, Alaska or the Canary Islands, because with them the
+country would be too small on the screen.
 
 ## Exceptions
 

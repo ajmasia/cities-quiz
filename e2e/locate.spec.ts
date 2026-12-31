@@ -3,14 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { countries, countriesOf, type Area, type Country } from "../src/data/countries";
 import { exceptions } from "../src/data/exceptions";
 import { DEFAULT_DISTANCES } from "../src/game/distances";
-import { newGame, type Position } from "../src/game/locate";
+import { newGame } from "../src/game/locate";
 import { sounds, type Sound } from "../src/sound/sounds";
+import { button, tap } from "./page";
 
 const europe = countriesOf("europe");
 const oceania = countriesOf("oceania");
 
 const pin = (page: Page) => page.locator(".map-pin");
-const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 test.beforeEach(({ page }) => page.addInitScript(recordNotes));
 
@@ -72,27 +72,6 @@ async function asked(page: Page): Promise<Country> {
   const question = await page.getByRole("heading", { level: 1 }).textContent();
 
   return countries.find(({ capital }) => question === `Where is ${capital.name.en}?`)!;
-}
-
-/** How far down a map of the world a latitude is, as the map draws it. */
-const mercator = (latitude: number) => Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
-
-/** Taps the map on a place, once the map is still. */
-async function tap(page: Page, { latitude, longitude }: Position) {
-  await expect(page.locator(".map")).toHaveAttribute("data-bounds", /,/);
-
-  const bounds = await page.locator(".map").getAttribute("data-bounds");
-  const [west = 0, south = 0, east = 0, north = 0] = bounds!.split(",").map(Number);
-  const canvas = page.locator(".map canvas");
-  const { width, height } = (await canvas.boundingBox())!;
-
-  await canvas.click({
-    position: {
-      // The map may show the place in another turn round the world.
-      x: (((((longitude - west) % 360) + 360) % 360) / (east - west)) * width,
-      y: ((mercator(north) - mercator(latitude)) / (mercator(north) - mercator(south))) * height,
-    },
-  });
 }
 
 /** Taps the map at its left or right edge, outside Europe. */

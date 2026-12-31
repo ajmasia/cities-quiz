@@ -7,18 +7,37 @@ import type { Difficulty } from "./locate";
 
 const SHORT_GAME = 10;
 
+/** What the player can do with the map. */
+export type Way = "locate" | "explore";
+
+const WAYS: readonly Way[] = ["locate", "explore"];
+
 interface Props {
   text: Messages;
   rules: string;
+  way: Way;
+  onWay: (way: Way) => void;
   area: Area;
   onArea: (area: Area) => void;
   /** After a game, the keyboard goes on from here. */
   takesFocus: boolean;
   onPlay: (amount: number, difficulty: Difficulty) => void;
+  onExplore: () => void;
   onHelp: () => void;
 }
 
-export function StartCard({ text, rules, area, onArea, takesFocus, onPlay, onHelp }: Props) {
+export function StartCard({
+  text,
+  rules,
+  way,
+  onWay,
+  area,
+  onArea,
+  takesFocus,
+  onPlay,
+  onExplore,
+  onHelp,
+}: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [isShort, setIsShort] = useState(true);
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -37,9 +56,18 @@ export function StartCard({ text, rules, area, onArea, takesFocus, onPlay, onHel
       className="card start-card"
       onSubmit={(event) => {
         event.preventDefault();
-        onPlay(isShort ? SHORT_GAME : all, difficulty);
+
+        if (way === "explore") onExplore();
+        else onPlay(isShort ? SHORT_GAME : all, difficulty);
       }}
     >
+      <Choice legend={text.way}>
+        {WAYS.map((option) => (
+          <Option key={option} name="way" isChosen={option === way} onChoose={() => onWay(option)}>
+            {text[option]}
+          </Option>
+        ))}
+      </Choice>
       <Choice legend={text.area}>
         {AREAS.map((option) => (
           <Option
@@ -52,34 +80,40 @@ export function StartCard({ text, rules, area, onArea, takesFocus, onPlay, onHel
           </Option>
         ))}
       </Choice>
-      <Choice legend={text.capitals}>
-        <Option name="amount" isChosen={isShort} onChoose={() => setIsShort(true)}>
-          {SHORT_GAME}
-        </Option>
-        <Option name="amount" isChosen={!isShort} onChoose={() => setIsShort(false)}>
-          {text.allCapitals(all)}
-        </Option>
-      </Choice>
-      <Choice legend={text.difficulty}>
-        {(["normal", "easy"] as const).map((option) => (
-          <Option
-            key={option}
-            name="difficulty"
-            isChosen={option === difficulty}
-            onChoose={() => setDifficulty(option)}
-          >
-            {text[option]}
-          </Option>
-        ))}
-      </Choice>
-      <p>{text[`${difficulty}Hint`]}</p>
-      <p>{rules}</p>
+      {way === "explore" ? (
+        <p>{text.exploreHint}</p>
+      ) : (
+        <>
+          <Choice legend={text.capitals}>
+            <Option name="amount" isChosen={isShort} onChoose={() => setIsShort(true)}>
+              {SHORT_GAME}
+            </Option>
+            <Option name="amount" isChosen={!isShort} onChoose={() => setIsShort(false)}>
+              {text.allCapitals(all)}
+            </Option>
+          </Choice>
+          <Choice legend={text.difficulty}>
+            {(["normal", "easy"] as const).map((option) => (
+              <Option
+                key={option}
+                name="difficulty"
+                isChosen={option === difficulty}
+                onChoose={() => setDifficulty(option)}
+              >
+                {text[option]}
+              </Option>
+            ))}
+          </Choice>
+          <p>{text[`${difficulty}Hint`]}</p>
+          <p>{rules}</p>
+        </>
+      )}
       <div className="start-actions">
         <button type="button" className="action action-quiet" onClick={onHelp}>
           {text.howToPlay}
         </button>
         <button type="submit" className="action">
-          {text.play}
+          {way === "explore" ? text.explore : text.play}
         </button>
       </div>
     </form>

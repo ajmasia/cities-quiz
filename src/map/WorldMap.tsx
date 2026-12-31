@@ -3,15 +3,22 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Map, Marker, type ErrorEvent, type MapRef } from "react-map-gl/maplibre";
+import {
+  Map,
+  Marker,
+  type ErrorEvent,
+  type MapLayerMouseEvent,
+  type MapRef,
+} from "react-map-gl/maplibre";
 
-import type { Area } from "../data/countries";
+import { countriesOf, type Area, type Country } from "../data/countries";
 import { isMotionReduced } from "../fx/motion";
 import type { Position } from "../game/locate";
 import type { Messages } from "../i18n/messages";
@@ -19,14 +26,20 @@ import { AnswerLine } from "./AnswerLine";
 import {
   centreOf,
   furthestZoom,
+  inTurnOf,
   keepInRegion,
   keepOffPoles,
   MAX_ZOOM,
+  regionOfCountry,
   regions,
   regionWith,
+  regionWithView,
+  sizeOnScreen,
+  viewOfCountry,
   type Size,
 } from "./camera";
 import { flyToMap, placeGlobe, turnGlobe } from "./globe";
+import { pick } from "./pick";
 import {
   BORDER_FADE,
   BORDER_OPACITY,
@@ -34,6 +47,7 @@ import {
   globeLayers,
   mapStyle,
   showAntarctica,
+  showCapitals,
 } from "./style";
 import { ZoomButton } from "./ZoomButton";
 
@@ -66,6 +80,16 @@ export interface MapGame {
   onConfirm: () => void;
 }
 
+/** What the player who explores sees on the map and does on it. */
+export interface MapExplore {
+  area: Area;
+  chosen: Country | undefined;
+  onChoose: (country: Country) => void;
+}
+
+/** The colour of the country chosen: the one of a choice on the start, and none of a guess. */
+const CHOSEN = "#dff6fa";
+
 interface Props {
   text: Messages;
   /** The page has stopped covering the map. */
@@ -73,6 +97,7 @@ interface Props {
   /** The map has loaded, or never will. */
   onReady: () => void;
   game: MapGame | undefined;
+  explore: MapExplore | undefined;
   /** What goes over the map once it has loaded. */
   children?: ReactNode;
 }
@@ -101,6 +126,10 @@ function covered(frame: HTMLElement | null) {
   };
 }
 
+/** The centre of the part of the map that these panels leave free, in pixels. */
+const freeCentre = ({ width, height }: Size, { top, bottom }: { top: number; bottom: number }) =>
+  [width / 2, (top + height - bottom) / 2] as [number, number];
+
 /** The room that a pin takes over its place, in pixels. */
 const PIN_HEIGHT = 56;
 
@@ -119,7 +148,7 @@ function colorsOf(marks: Mark[]): string | maplibregl.ExpressionSpecification {
   ] as unknown as maplibregl.ExpressionSpecification;
 }
 
-export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
+export function WorldMap({ text, game, explore, isOpen, onReady, children }: Props) {
   const map = useRef<MapRef>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** The player moves the map with the keyboard, and the pin stays at its centre. */
@@ -134,14 +163,22 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
   /** The part of the world the camera stays on. */
   const region = useRef(regions.world);
   const [status, setStatus] = useState<Status>("loading");
+  /** The flight has ended, and the map takes what the player does. */
+  const [hasLanded, setHasLanded] = useState(false);
   const [zoomLimit, setZoomLimit] = useState<"in" | "out">();
 
   const { pin, answer } = game ?? {};
-  const area = game?.area ?? "world";
+  const area = (game ?? explore)?.area ?? "world";
   const isPlacing = game !== undefined && answer === undefined;
 
-  const isIntro = game === undefined;
-  const marks = game?.marks;
+  const isIntro = game === undefined && explore === undefined;
+  const isExploring = explore !== undefined;
+  const chosen = explore?.chosen;
+  const asked = game?.marks;
+  const marks = useMemo(
+    () => (chosen ? [{ code: chosen.code, color: CHOSEN }] : (asked ?? [])),
+    [chosen, asked],
+  );
 
   const fullSize = useCallback((): Size => {
     const { clientWidth: width = 0, clientHeight: height = 0 } = frame.current ?? {};
@@ -182,6 +219,47 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     [fullSize],
   );
 
+  /**
+   * Makes room for the card, and moves the map to the country chosen when it is out of view, covered
+   * or too small. The map stays where it is for the rest, and when the card closes.
+   */
+  const showChosen = useCallback(
+    (country: Country | undefined, duration: number) => {
+      const world = map.current?.getMap();
+
+      if (!world) return;
+
+      const size = fullSize();
+
+      hud.current = covered(frame.current);
+
+      const { lng, lat } = world.unproject(freeCentre(size, hud.current));
+      const place = maplibregl.MercatorCoordinate.fromLngLat([lng, lat]);
+      const x = inTurnOf(regions[area], place.x);
+      const { y } = place;
+      const now = { x, y, zoom: world.getZoom() };
+      const view = country
+        ? viewOfCountry(size, hud.current, regionOfCountry(country.code, x), now)
+        : now;
+
+      // It holds where the map is and where it goes, so no limit cuts the way between them.
+      region.current = [now, view].reduce(
+        (whole, one) => regionWithView(whole, size, hud.current, one),
+        regions[area],
+      );
+
+      // The padding changes with no movement: the same place is at the new centre.
+      world.jumpTo({ center: [lng, lat], padding: hud.current });
+
+      if (view !== now) {
+        const center = new maplibregl.MercatorCoordinate(view.x, view.y).toLngLat();
+
+        world.easeTo({ center, zoom: view.zoom, padding: hud.current, duration });
+      }
+    },
+    [area, fullSize],
+  );
+
   // MapLibre names its canvas only once, when it creates the map.
   useEffect(() => {
     const canvas = map.current?.getCanvas();
@@ -198,11 +276,11 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
 
     if (status !== "ready" || !world) return;
 
-    const codes = marks?.map(({ code }) => code) ?? [];
+    const codes = marks.map(({ code }) => code);
 
     // MapLibre does nothing when they are the same as before.
     world.setFilter("marks", ["in", ["get", "code"], ["literal", codes]]);
-    world.setPaintProperty("marks", "fill-color", colorsOf(marks ?? []));
+    world.setPaintProperty("marks", "fill-color", colorsOf(marks));
   }, [marks, status]);
 
   // The player can let go anywhere: over a panel, or out of the window.
@@ -258,6 +336,19 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     };
   }, [isIntro, status]);
 
+  // The points come once the globe is flat.
+  useEffect(() => {
+    const world = map.current?.getMap();
+
+    if (status !== "ready" || !world) return;
+
+    showCapitals(world, isExploring && hasLanded ? area : undefined);
+  }, [status, isExploring, hasLanded, area]);
+
+  useEffect(() => {
+    if (isExploring && hasLanded) showChosen(chosen, 900);
+  }, [isExploring, hasLanded, chosen, showChosen]);
+
   useEffect(() => {
     const world = map.current?.getMap();
 
@@ -295,10 +386,16 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
       };
     };
 
-    return flyToMap(world, landing, () => {
+    const stop = flyToMap(world, landing, () => {
       region.current = regions[area];
       isFree.current = false;
+      setHasLanded(true);
     });
+
+    return () => {
+      stop();
+      setHasLanded(false);
+    };
   }, [isIntro, area, sizeOfMap]);
 
   // Every question starts with all of its area in view, and the keyboard on the map.
@@ -344,7 +441,11 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
       // A globe that turns takes its new size by itself.
       if (isMotionReduced()) placeGlobe(world, fullSize());
     } else if (!isFree.current) {
-      const isWhole = zoomLimit === "out" && isPlacing && !isAiming.current;
+      const isWhole =
+        zoomLimit === "out" && (isPlacing || (isExploring && !chosen)) && !isAiming.current;
+
+      // While the player explores, it may also hold where the map was before turning.
+      if (isWhole) region.current = regions[area];
 
       hud.current = covered(frame.current);
       world.jumpTo({
@@ -358,6 +459,8 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
       updateZoomLimit();
 
       if (pin && answer) showBoth(pin, answer, 0);
+
+      if (chosen) showChosen(chosen, 0);
     }
   }
 
@@ -397,6 +500,34 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
     if (isPlacing && !isFree.current) {
       game.onPin({ latitude: lat, longitude: lng }, isAiming.current);
     }
+  }
+
+  /** Chooses the country under a tap, or the one whose capital is near it. */
+  function choose({ lngLat, point }: MapLayerMouseEvent) {
+    const world = map.current?.getMap();
+
+    if (!explore || !world || isFree.current) return;
+
+    const [land] = world.queryRenderedFeatures(point, { layers: ["land"] });
+    const countries = countriesOf(area);
+
+    const points = countries.map(({ code, capital: { longitude, latitude } }) => {
+      // The map may show it in another turn round the world.
+      const turn = 360 * Math.round((lngLat.lng - longitude) / 360);
+      const place = world.project([longitude + turn, latitude]);
+
+      return {
+        code,
+        distance: place.dist(point),
+        size: sizeOnScreen(regionOfCountry(code), world.getZoom()),
+      };
+    });
+
+    const under = countries.find(({ code }) => code === land?.properties.code)?.code;
+    const code = pick(points, land ? (under ?? "notAsked") : "sea");
+    const country = countries.find((candidate) => candidate.code === code);
+
+    if (country) explore.onChoose(country);
   }
 
   function placePinAtCentre() {
@@ -467,7 +598,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
   return (
     <div
       ref={frame}
-      className={game ? "map map-playing" : "map"}
+      className={isIntro ? "map" : "map map-playing"}
       aria-busy={status === "loading"}
       onKeyDownCapture={handleKey}
       onPointerDownCapture={hold}
@@ -487,19 +618,31 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
         dragRotate={false}
         touchPitch={false}
         attributionControl={false}
-        cursor={isPlacing ? "crosshair" : undefined}
+        cursor={isPlacing ? "crosshair" : isExploring ? "pointer" : undefined}
         onLoad={start}
         onMoveStart={clearBounds}
         onMove={handleMove}
         onIdle={publishBounds}
         onResize={handleResize}
-        onClick={({ lngLat }) => placePin(lngLat)}
+        onClick={(event) => {
+          placePin(event.lngLat);
+          choose(event);
+        }}
         onError={fail}
       >
         {pin && answer && <AnswerLine pin={pin} capital={answer} />}
         {answer && (
           <Marker longitude={answer.longitude} latitude={answer.latitude}>
             <span className="map-capital" />
+          </Marker>
+        )}
+        {chosen && hasLanded && (
+          <Marker
+            longitude={chosen.capital.longitude}
+            latitude={chosen.capital.latitude}
+            style={{ pointerEvents: "none" }}
+          >
+            <span className="map-capital map-chosen" />
           </Marker>
         )}
         {pin && (
@@ -517,7 +660,7 @@ export function WorldMap({ text, game, isOpen, onReady, children }: Props) {
           </Marker>
         )}
       </Map>
-      {game && (
+      {!isIntro && (
         <div className="map-zoom">
           <ZoomButton
             label={text.zoomIn}

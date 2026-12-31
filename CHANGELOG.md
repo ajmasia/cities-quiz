@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Explore, a way to learn before playing: tap a country, or find it by its name or its capital, and see its flag, capital, continent and population.
+
 ## [2.1.0] - 2026-12-31
 
 The capitals of the whole world, with a new look, sounds and a panel that says how to play.
