@@ -1,61 +1,60 @@
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
+import type { Country } from "../data/countries";
 import { exceptions } from "../data/exceptions";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
-import type { Guess } from "./locate";
-
-/** A second tap that comes sooner, in milliseconds, belongs to the one that confirmed the pin. */
-const DOUBLE_TAP = 400;
+import { useDoubleTap } from "./useDoubleTap";
 
 interface Props {
   text: Messages;
   language: Language;
-  guess: Guess;
+  country: Country;
+  isRight: boolean;
   isLast: boolean;
   onNext: () => void;
+  /** What goes over the answer. */
+  choices?: ReactNode;
+  /** What the answer cost. */
+  children?: ReactNode;
 }
 
-/** What the player sees once the pin is confirmed. */
-export function AnswerPanel({ text, language, guess, isLast, onNext }: Props) {
+/** What the player sees once the question is answered. */
+export function AnswerPanel({
+  text,
+  language,
+  country,
+  isRight,
+  isLast,
+  onNext,
+  choices,
+  children,
+}: Props) {
   const next = useRef<HTMLButtonElement>(null);
-  const { country, nearest, distance, cost, isRight } = guess;
+  const isDoubleTap = useDoubleTap();
+  const exception = exceptions[country.code];
 
-  const shownAt = useRef(0);
-
-  useEffect(() => {
-    shownAt.current = performance.now();
-    next.current?.focus();
-  }, []);
-
-  function goOn({ detail }: MouseEvent) {
-    // The keyboard clicks with no detail, and it has its own guard.
-    const isDoubleTap = detail > 0 && performance.now() - shownAt.current < DOUBLE_TAP;
-
-    if (!isDoubleTap) onNext();
-  }
+  useEffect(() => next.current?.focus(), []);
 
   return (
-    <div className="panel">
+    <div className={choices ? "panel panel-choices panel-answered" : "panel"}>
+      {choices}
       <output id="answer">
         <strong>
           {isRight ? text.right : text.wrong} {country.capital.name[language]},{" "}
           {country.name[language]}
         </strong>
-        <span>
-          {text.distance(distance.toLocaleString(language), nearest.name[language])}{" "}
-          {cost > 0 && text.cost(cost.toLocaleString(language))}
-        </span>
-        {exceptions[country.code] && <span>{exceptions[country.code]!.note[language]}</span>}
+        {children && <span>{children}</span>}
+        {exception && <span>{exception.note[language]}</span>}
       </output>
       <button
         ref={next}
         type="button"
         className="action"
         aria-describedby="answer"
-        // Holding the key that confirmed the pin does not skip the answer.
+        // Holding the key that answered does not skip the answer.
         onKeyDown={(event) => event.repeat && event.preventDefault()}
-        onClick={goOn}
+        onClick={(event) => !isDoubleTap(event) && onNext()}
       >
         {isLast ? text.seeResult : text.next}
       </button>

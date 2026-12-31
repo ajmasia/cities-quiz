@@ -5,11 +5,20 @@ import { Explore } from "./explore/Explore";
 import { Confetti } from "./fx/Confetti";
 import { Loader } from "./fx/Loader";
 import { AnswerPanel } from "./game/AnswerPanel";
-import { heat } from "./game/heat";
+import { Choices } from "./game/Choices";
+import { heat, heatColors } from "./game/heat";
 import { HowToPlay } from "./game/HowToPlay";
-import { answer, newGame, outcomeOf, type Game, type Position } from "./game/locate";
+import {
+  answer,
+  budgetPerCapital,
+  newGame,
+  outcomeOf,
+  type Game,
+  type Position,
+} from "./game/locate";
 import { QuestionBar } from "./game/QuestionBar";
 import { ResultCard } from "./game/ResultCard";
+import { choose, newReverse, reverseOutcome, rightAnswers, type ReverseGame } from "./game/reverse";
 import { rulesOf } from "./game/rules";
 import { StartCard, type Way } from "./game/StartCard";
 import { useDistances } from "./game/useDistances";
@@ -34,7 +43,10 @@ export function App() {
   /** The country whose card is open, while the player explores. */
   const [chosen, setChosen] = useState<Country>();
   const [hasLeftStart, setHasLeftStart] = useState(false);
+  /** The game of Locate or the one of Reverse: starting one ends the other. */
   const [game, setGame] = useState<Game>();
+  const [reverse, setReverse] = useState<ReverseGame>();
+  const [hasLanded, setHasLanded] = useState(false);
   const [pin, setPin] = useState<Position>();
   const [distances, setDistances] = useDistances();
   const guide = useRef<HTMLDialogElement>(null);
@@ -50,6 +62,15 @@ export function App() {
 
   function ask(nextGame: Game) {
     setGame(nextGame);
+    setReverse(undefined);
+    setPin(undefined);
+    setHasLeftStart(true);
+    setScreen("question");
+  }
+
+  function askReverse(nextGame: ReverseGame) {
+    setReverse(nextGame);
+    setGame(undefined);
     setPin(undefined);
     setHasLeftStart(true);
     setScreen("question");
@@ -83,51 +104,103 @@ export function App() {
     setScreen("answer");
   }
 
-  const isPlaying = game && (screen === "question" || screen === "answer");
-  const guess = screen === "answer" ? game?.guesses.at(-1) : undefined;
+  function chooseCapital(country: Country) {
+    // During the flight the map has no point yet.
+    if (!reverse || !hasLanded) return;
 
-  const outcome = screen === "result" && game ? outcomeOf(game) : "playing";
+    const nextGame = choose(reverse, country);
+    const outcome = reverseOutcome(nextGame);
+
+    if (outcome !== "playing") sound.play(outcome);
+    else sound.play(nextGame.answers.at(-1)?.isRight ? "right" : "wrong");
+
+    setReverse(nextGame);
+    setScreen("answer");
+  }
+
+  const isAsking = screen === "question" || screen === "answer";
+  const located = isAsking ? game : undefined;
+  const reversed = isAsking ? reverse : undefined;
+  const guess = screen === "answer" ? game?.guesses.at(-1) : undefined;
+  const choice = screen === "answer" ? reverse?.answers.at(-1) : undefined;
+  /** The question of Reverse on screen, that stays there with its answer. */
+  const current = reversed ? reversed.answers.length - (choice ? 1 : 0) : 0;
+  const question = reversed?.questions[current];
+
+  const lastOutcome = (game && outcomeOf(game)) ?? (reverse && reverseOutcome(reverse));
+  const outcome = (screen === "result" && lastOutcome) || "playing";
   const ending = outcome === "playing" ? undefined : outcome;
 
   const hasSound = sound.isOn && mapState !== "failed";
 
   useBackground(isOpen && screen === "start" ? "start" : ending, hasSound);
 
+  /** What the bar at the top says of the question on screen. */
+  function barOf() {
+    if (located) {
+      const { area: asked, questions, difficulty, guesses, left } = located;
+      const place = guesses.length - (guess ? 1 : 0);
+      const country = questions[place]!;
+
+      return {
+        question: text.question(country.capital.name[language]),
+        country,
+        difficulty,
+        current: place,
+        total: questions.length,
+        tally: { left, budget: questions.length * budgetPerCapital(asked) },
+      };
+    }
+
+    if (reversed && question) {
+      return {
+        question: text.reverseQuestion,
+        country: question.country,
+        difficulty: reversed.difficulty,
+        current,
+        total: reversed.questions.length,
+        tally: { right: rightAnswers(reversed) },
+      };
+    }
+
+    return undefined;
+  }
+
+  const bar = barOf();
+
   function openGuide() {
     guide.current?.showModal();
     // The last time it may have been left at its end.
-    guide.current?.scrollTo(0, 0);
+    guide.current?.querySelector(".scroller")?.scrollTo(0, 0);
   }
 
   const soundButton = <SoundButton label={text.sound} isOn={sound.isOn} onToggle={sound.toggle} />;
 
   return (
     <main className={isOpen ? "page" : "page page-closed"}>
-      {isPlaying ? (
+      {bar && (
         <QuestionBar
           text={text}
           language={language}
-          game={game}
-          current={game.guesses.length - (guess ? 1 : 0)}
+          {...bar}
           onLeave={() => setScreen("start")}
           onHelp={openGuide}
         >
           {soundButton}
         </QuestionBar>
-      ) : (
-        screen === "start" && (
-          <header className="title">
-            <div className="brand">
-              <img src={logo} alt="" />
-              <h1>Cities Quiz</h1>
-            </div>
-            <p>{text.tagline}</p>
-            <div className="settings">
-              <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
-              {soundButton}
-            </div>
-          </header>
-        )
+      )}
+      {screen === "start" && (
+        <header className="title">
+          <div className="brand">
+            <img src={logo} alt="" />
+            <h1>Cities Quiz</h1>
+          </div>
+          <p>{text.tagline}</p>
+          <div className="settings">
+            <LanguagePicker label={text.language} language={language} onChange={setLanguage} />
+            {soundButton}
+          </div>
+        </header>
       )}
       {screen === "explore" && (
         <Explore
@@ -146,10 +219,10 @@ export function App() {
         isOpen={isOpen}
         onState={setMapState}
         game={
-          isPlaying
+          located
             ? {
-                area: game.area,
-                marks: game.guesses.map((made) => ({
+                area: located.area,
+                marks: located.guesses.map((made) => ({
                   code: made.country.code,
                   color: heat(made),
                 })),
@@ -161,6 +234,20 @@ export function App() {
             : undefined
         }
         explore={screen === "explore" ? { area, chosen, onChoose: setChosen } : undefined}
+        reverse={
+          reversed && question
+            ? {
+                area: reversed.area,
+                asked: question.country,
+                isAnswered: choice !== undefined,
+                marks: reversed.answers.map(({ country, isRight }) => ({
+                  code: country.code,
+                  color: isRight ? heatColors.right : heatColors.lost,
+                })),
+              }
+            : undefined
+        }
+        onFlight={setHasLanded}
       >
         {screen === "start" && (
           <StartCard
@@ -174,7 +261,9 @@ export function App() {
             takesFocus={hasLeftStart || hasEntered}
             onPlay={(amount, difficulty) => {
               sound.play("launch");
-              ask(newGame(area, amount, difficulty, distances));
+
+              if (way === "reverse") askReverse(newReverse(area, amount, difficulty));
+              else ask(newGame(area, amount, difficulty, distances));
             }}
             onExplore={explore}
           />
@@ -184,13 +273,28 @@ export function App() {
           <ResultCard
             text={text}
             language={language}
-            game={game}
+            title={ending === "won" ? text.won : text.lost}
+            right={game.guesses.filter(({ isRight }) => isRight).length}
+            total={game.questions.length}
+            left={game.left}
+            missed={game.guesses.filter(({ isRight }) => !isRight)}
+            onPlayAgain={() => setScreen("start")}
+          />
+        )}
+        {screen === "result" && reverse && (
+          <ResultCard
+            text={text}
+            language={language}
+            title={ending === "won" ? text.won : text.reverseLost}
+            right={rightAnswers(reverse)}
+            total={reverse.questions.length}
+            missed={reverse.answers.filter(({ isRight }) => !isRight)}
             onPlayAgain={() => setScreen("start")}
           />
         )}
       </WorldMap>
-      {screen === "question" && (
-        <div className={game?.guesses.length === 0 ? "panel panel-first" : "panel"}>
+      {screen === "question" && game && (
+        <div className={game.guesses.length === 0 ? "panel panel-first" : "panel"}>
           <p>{pin ? text.adjustPin : text.placePin}</p>
           <button type="button" className="action" disabled={!pin} onClick={confirm}>
             {text.confirm}
@@ -201,25 +305,52 @@ export function App() {
         <AnswerPanel
           text={text}
           language={language}
-          guess={guess}
+          country={guess.country}
+          isRight={guess.isRight}
           isLast={outcomeOf(game) !== "playing"}
           onNext={() => (outcomeOf(game) === "playing" ? ask(game) : setScreen("result"))}
+        >
+          {text.distance(guess.distance.toLocaleString(language), guess.nearest.name[language])}{" "}
+          {guess.cost > 0 && text.cost(guess.cost.toLocaleString(language))}
+        </AnswerPanel>
+      )}
+      {question && !choice && (
+        <div
+          // Each question starts with a panel of its own, and the keyboard on it.
+          key={current}
+          className={current === 0 ? "panel panel-choices panel-first" : "panel panel-choices"}
+        >
+          <Choices text={text} language={language} question={question} onChoose={chooseCapital} />
+        </div>
+      )}
+      {question && choice && reverse && (
+        <AnswerPanel
+          text={text}
+          language={language}
+          country={choice.country}
+          isRight={choice.isRight}
+          isLast={reverseOutcome(reverse) !== "playing"}
+          onNext={() =>
+            reverseOutcome(reverse) === "playing" ? askReverse(reverse) : setScreen("result")
+          }
+          choices={<Choices text={text} language={language} question={question} answer={choice} />}
         />
       )}
       {screen === "start" && <Sources text={text} />}
       <HowToPlay
         ref={guide}
+        isReverse={reversed !== undefined || (screen === "start" && way === "reverse")}
         text={text}
         language={language}
-        area={isPlaying ? game.area : area}
+        area={located?.area ?? area}
         distances={distances}
-        playing={isPlaying ? game.distances : undefined}
+        playing={located?.distances}
         onChange={setDistances}
       />
       <Loader
         isDone={mapState !== "loading"}
         hasSound={hasSound}
-        label={text.mapLoading}
+        label={text.loading}
         enterLabel={text.enter}
         onClear={(hasPressed) => {
           setIsOpen(true);

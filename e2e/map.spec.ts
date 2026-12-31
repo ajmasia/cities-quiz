@@ -169,7 +169,7 @@ test("the map takes the language the player chooses", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Jugar" })).toBeVisible();
 });
 
-test("the page says that the map is loading", async ({ page }) => {
+test("the page says that the game is loading", async ({ page }) => {
   let load = () => {};
 
   const isAllowed = new Promise<void>((resolve) => {
@@ -182,7 +182,7 @@ test("the page says that the map is loading", async ({ page }) => {
   });
   await page.goto("./");
 
-  await expect(page.getByRole("status")).toHaveText("Loading the map…");
+  await expect(page.getByRole("status")).toHaveText("Loading the game…");
   load();
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toBeHidden();

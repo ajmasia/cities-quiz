@@ -38,9 +38,14 @@ Find the capitals of Africa, America, Asia, Europe, Oceania or the whole world o
 Each country asked takes a colour: green for a right guess, and yellow, orange or red the further the pin was. By the end
 the map shows what you know and what to review.
 
-**Explore** is the other choice of the start, to learn before playing. Tap a country, or the point of its capital, and a
+**Explore** is another choice of the start, to learn before playing. Tap a country, or the point of its capital, and a
 card shows its flag, capital, continent and population. The search at the top lists the countries of the area by name or
 capital, accents or not, and works with the keyboard alone. There are no kilometres to lose.
+
+**Reverse** is Locate the other way round. The map marks a capital, and you choose which one it is from four of the same
+continent, all of them near each other. Easy names its country. The right one turns green and a miss turns red, in the
+choices and on the map, and the text says it too. There are no kilometres: you win with 7 of each 10 right, and the end
+lists the ones to review.
 
 **How to play**, a button on the start and a `?` in a game, opens a panel with two parts:
 
@@ -49,8 +54,11 @@ capital, accents or not, and works with the keyboard alone. There are no kilomet
   limit. With no limit, one bad miss can end a game. The game remembers the choice, uses it from the next game on, and has
   a button to go back to 50 and 500.
 
+Reverse has its own rules, colours and keys there, and no distances.
+
 **With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
-pin and confirms it.
+pin and confirms it. In Reverse, the numbers from `1` to `4` choose a capital, and `Tab` and `Enter` do too. The
+arrow keys, `+` and `-` work there once `Tab` has reached the map.
 
 **Sounds**: soft ones go with the start of a game, the pin, a hit, a miss and the end. The button with the speaker mutes
 them, and the game remembers it. They never say anything that is not on the screen.

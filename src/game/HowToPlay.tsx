@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 
 import type { Area } from "../data/countries";
+import { scrollBar } from "../fx/scrollBar";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
 import { Choice, Option } from "./Choice";
@@ -11,6 +12,8 @@ import { rulesOf } from "./rules";
 
 interface Props {
   ref: Ref<HTMLDialogElement>;
+  /** Reverse has rules of its own, and no distances. */
+  isReverse: boolean;
   text: Messages;
   language: Language;
   /** The area of the game on screen, or the one chosen for the next. */
@@ -23,7 +26,84 @@ interface Props {
 }
 
 /** How the game is played, and the distances that the player can choose. */
-export function HowToPlay({ ref, text, language, area, distances, playing, onChange }: Props) {
+export function HowToPlay({ ref, isReverse, text, ...rest }: Props) {
+  return (
+    <dialog ref={ref} className="card guide" aria-labelledby="guide-title">
+      <div ref={scrollBar} className="scroller">
+        <form method="dialog" className="guide-head">
+          <h2 id="guide-title">{text.howToPlay}</h2>
+          <button type="submit" className="icon-button" aria-label={text.close}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12m0-12L6 18" />
+            </svg>
+          </button>
+        </form>
+        {isReverse ? <ReverseGuide text={text} /> : <LocateGuide text={text} {...rest} />}
+      </div>
+    </dialog>
+  );
+}
+
+type Row = readonly [string, string];
+
+function Colors({ rows }: { rows: readonly Row[] }) {
+  return (
+    <ul className="guide-colors">
+      {rows.map(([color, meaning]) => (
+        <li key={color}>
+          <i style={{ background: color }} />
+          {meaning}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Keys({ rows }: { rows: readonly Row[] }) {
+  return (
+    <dl>
+      {rows.map(([key, meaning]) => (
+        <div key={key}>
+          <dt>
+            <kbd>{key}</kbd>
+          </dt>
+          <dd>{meaning}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ReverseGuide({ text }: { text: Messages }) {
+  return (
+    <>
+      <p>{text.reverseGoal}</p>
+      <h3>{text.reverseMap}</h3>
+      <p>{text.reverseMapHelp}</p>
+      <h3>{text.colors}</h3>
+      <p>{text.reverseColorsHelp}</p>
+      <Colors
+        rows={[
+          [heatColors.right, text.reverseColorRight],
+          [heatColors.lost, text.reverseColorWrong],
+        ]}
+      />
+      <h3>{text.keys}</h3>
+      <Keys
+        rows={[
+          [text.keyNumbers, text.keyNumbersHelp],
+          [text.keyTab, text.keyTabHelp],
+          [text.keyArrows, text.keyArrowsReverseHelp],
+          ["+ −", text.keyZoomReverseHelp],
+        ]}
+      />
+    </>
+  );
+}
+
+type LocateProps = Omit<Props, "ref" | "isReverse">;
+
+function LocateGuide({ text, language, area, distances, playing, onChange }: LocateProps) {
   const inWords = (kilometres: number) => kilometres.toLocaleString(language);
   const current = playing ?? distances;
 
@@ -41,15 +121,7 @@ export function HowToPlay({ ref, text, language, area, distances, playing, onCha
   ] as const;
 
   return (
-    <dialog ref={ref} className="card guide" aria-labelledby="guide-title">
-      <form method="dialog" className="guide-head">
-        <h2 id="guide-title">{text.howToPlay}</h2>
-        <button type="submit" className="icon-button" aria-label={text.close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m6 6 12 12m0-12L6 18" />
-          </svg>
-        </button>
-      </form>
+    <>
       <p>{text.goal(inWords(budgetPerCapital(area)))}</p>
       <h3>{text.pinTitle}</h3>
       <p>{text.pinHelp}</p>
@@ -57,25 +129,9 @@ export function HowToPlay({ ref, text, language, area, distances, playing, onCha
       <p>{rulesOf(text, language, current)}</p>
       <h3>{text.colors}</h3>
       <p>{text.colorsHelp}</p>
-      <ul className="guide-colors">
-        {colors.map(([color, meaning]) => (
-          <li key={color}>
-            <i style={{ background: color }} />
-            {meaning}
-          </li>
-        ))}
-      </ul>
+      <Colors rows={colors} />
       <h3>{text.keys}</h3>
-      <dl>
-        {keys.map(([key, meaning]) => (
-          <div key={key}>
-            <dt>
-              <kbd>{key}</kbd>
-            </dt>
-            <dd>{meaning}</dd>
-          </div>
-        ))}
-      </dl>
+      <Keys rows={keys} />
       <h2 className="guide-part">{text.distances}</h2>
       <Choice legend={text.free}>
         {FREE_OPTIONS.map((free) => (
@@ -114,6 +170,6 @@ export function HowToPlay({ ref, text, language, area, distances, playing, onCha
       >
         {text.resetDistances(inWords(DEFAULT_DISTANCES.free), inWords(DEFAULT_DISTANCES.most))}
       </button>
-    </dialog>
+    </>
   );
 }

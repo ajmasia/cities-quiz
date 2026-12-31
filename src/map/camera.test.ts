@@ -8,6 +8,7 @@ import {
   inTurnOf,
   keepInRegion,
   keepOffPoles,
+  longitudeIn,
   regionOfCountry,
   regions,
   regionWith,
@@ -141,4 +142,13 @@ test("the map comes closer to a small country, and stays where it is for one in 
   expect(sizeOnScreen(malta, now.zoom)).toBeLessThan(20);
   expect(closer.zoom).toBe(5);
   expect(viewOfCountry(size, covered, regionOfCountry("AT", now.x), now)).toBe(now);
+});
+
+test.each([
+  ["world", -171.76, 188.24],
+  ["oceania", -171.76, 188.24],
+  ["world", -99.1, -99.1],
+  ["europe", 12.5, 12.5],
+] as const)("in a map of %s, the longitude %f is drawn at %f", (area, longitude, drawn) => {
+  expect(longitudeIn(regions[area], longitude)).toBeCloseTo(drawn);
 });

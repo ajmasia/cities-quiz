@@ -1,33 +1,52 @@
 import { useRef, type ReactNode } from "react";
 
+import type { Country } from "../data/countries";
 import { useCounted } from "../fx/motion";
 import type { Language } from "../i18n/language";
 import type { Messages } from "../i18n/messages";
-import { budgetPerCapital, type Game } from "./locate";
+import type { Difficulty } from "./locate";
 
 interface Props {
   text: Messages;
   language: Language;
-  game: Game;
+  /** What is asked about the capital on screen. */
+  question: string;
+  country: Country;
+  difficulty: Difficulty;
   /** The place in the game of the capital on screen, from zero. */
   current: number;
+  total: number;
+  /** How the game goes: the kilometres left of the ones at the start, or the right answers. */
+  tally: { left: number; budget: number } | { right: number };
   onLeave: () => void;
   onHelp: () => void;
   /** What goes beside the button to leave. */
   children: ReactNode;
 }
 
-export function QuestionBar({ text, language, game, current, onLeave, onHelp, children }: Props) {
+export function QuestionBar({
+  text,
+  language,
+  question,
+  country,
+  difficulty,
+  current,
+  total,
+  tally,
+  onLeave,
+  onHelp,
+  children,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { area, questions, difficulty, left } = game;
-  const country = questions[current]!;
-  const shown = useCounted(left);
+  const shown = useCounted("left" in tally ? tally.left : 0);
 
   return (
     <header className="question">
       <div className="question-status">
-        <span>{text.progress(current + 1, questions.length)}</span>
-        <span>{text.left(shown.toLocaleString(language))}</span>
+        <span>{text.progress(current + 1, total)}</span>
+        <span>
+          {"left" in tally ? text.left(shown.toLocaleString(language)) : text.tally(tally.right)}
+        </span>
         <div>
           {children}
           <button
@@ -52,9 +71,9 @@ export function QuestionBar({ text, language, game, current, onLeave, onHelp, ch
           </button>
         </div>
       </div>
-      <progress aria-hidden="true" value={shown} max={questions.length * budgetPerCapital(area)} />
-      <h1 aria-live="polite">
-        {text.question(country.capital.name[language])}
+      {"left" in tally && <progress aria-hidden="true" value={shown} max={tally.budget} />}
+      <h1 id="question" aria-live="polite">
+        {question}
         {difficulty === "easy" && <small>{country.name[language]}</small>}
       </h1>
       <dialog ref={dialog} className="card" aria-labelledby="leave-question">

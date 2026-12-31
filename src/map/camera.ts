@@ -58,6 +58,10 @@ const middleOf = ({ west, east }: Region) => (west + east) / 2;
 /** The same place in the turn round the world where the region is. */
 export const inTurnOf = (region: Region, x: number) => x - Math.round(x - middleOf(region));
 
+/** The same longitude, beyond 180 if it takes, in the turn round the world where the region is. */
+export const longitudeIn = (region: Region, longitude: number) =>
+  360 * inTurnOf(region, (longitude + 180) / 360) - 180;
+
 /** The region, made larger where it takes to hold these places too: a pin can be far outside it. */
 export function regionWith(region: Region, places: Position[]): Region {
   const points = places.map(({ longitude, latitude }) =>

@@ -51,10 +51,19 @@ const VOLUME = 0.5;
 /** The loudness of each note of the chord, and how much it comes and goes. */
 const CHORD = { loudness: 0.07, swell: 0.035 };
 
+/**
+ * The silence before it comes in, in seconds: long enough for the browser to open the speakers. All of
+ * it is made and set for later before it is heard, so a page that is busy cannot cut its first moment.
+ */
+const WAIT = 0.6;
+
 /** The time it takes to come in, in seconds. */
 const ENTRANCE = 3;
 
-/** The time until the first bell, in seconds. */
+/** How loud it is on the way in: it starts and ends more slowly than a straight line. */
+const RISE = Float32Array.from({ length: 65 }, (_, step) => (step / 64) ** 2 * (3 - step / 32));
+
+/** The time until the first bell once it comes in, in seconds. */
 const FIRST_BELL = 2.5;
 
 /** How fast it goes: each of these times, in seconds, leaves a third of what was left. */
@@ -77,18 +86,7 @@ export function startBackground(name: BackgroundName) {
   // It is asked for now, and not after the wait, because the browser looks at what the player did.
   const audio = wakeAudio();
 
-  if (!audio) return;
-
-  const timer = setTimeout(
-    () => {
-      const fadeOut = playBackground(audio, backgrounds[name]);
-
-      current = { name, stop: fadeOut };
-    },
-    soundLeft(audio) * 1000,
-  );
-
-  current = { name, stop: () => clearTimeout(timer) };
+  if (audio) current = { name, stop: playBackground(audio, backgrounds[name]) };
 }
 
 /** Takes the background away. At once, it also takes one that was already going. */
@@ -106,6 +104,7 @@ const between = (least: number, most: number) => least + Math.random() * (most -
 function playBackground(audio: AudioContext, background: Background): FadeOut {
   const { chord, brightness, bells, isRising, every, loudness } = background;
   const now = audio.currentTime;
+  const wait = soundLeft(audio) + WAIT;
   const playing = new Set<OscillatorNode>();
 
   // One brings it in and the other takes it away, so leaving halfway makes no jump.
@@ -113,10 +112,13 @@ function playBackground(audio: AudioContext, background: Background): FadeOut {
   const exit = new GainNode(audio, { gain: VOLUME });
 
   entrance.gain.setValueAtTime(0, now);
-  entrance.gain.linearRampToValueAtTime(1, now + ENTRANCE);
+  entrance.gain.setValueCurveAtTime(RISE, now + wait, ENTRANCE);
   entrance.connect(exit).connect(audio.destination);
 
-  function sound(options: OscillatorOptions, target: AudioNode | AudioParam, from = now) {
+  /** The voices start apart while nothing is heard yet, or all their waves would go up at once. */
+  const apart = () => now + Math.random() * WAIT;
+
+  function sound(options: OscillatorOptions, target: AudioNode | AudioParam, from = apart()) {
     const oscillator = new OscillatorNode(audio, options);
 
     // Both kinds of target are the same for the browser, and not for the types.
@@ -165,7 +167,7 @@ function playBackground(audio: AudioContext, background: Background): FadeOut {
 
   const far = echo(audio, entrance);
   let step = 0;
-  let timer = setTimeout(ring, FIRST_BELL * 1000);
+  let timer = setTimeout(ring, (wait + FIRST_BELL) * 1000);
 
   function ring() {
     if (isRising) step += Math.random() < 0.75 ? 1 : 2;
@@ -183,8 +185,10 @@ function playBackground(audio: AudioContext, background: Background): FadeOut {
     timer = setTimeout(ring, between(...every) * 1000);
   }
 
-  function fadeOut(pace: number) {
+  function fadeOut(asked: number) {
     const end = audio.currentTime;
+    // One that is still silent never comes in.
+    const pace = end < now + wait ? FADE.atOnce : asked;
 
     clearTimeout(timer);
     exit.gain.setTargetAtTime(0, end, pace);

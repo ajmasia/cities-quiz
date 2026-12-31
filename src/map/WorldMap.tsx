@@ -30,6 +30,7 @@ import {
   inTurnOf,
   keepInRegion,
   keepOffPoles,
+  longitudeIn,
   MAX_ZOOM,
   regionOfCountry,
   regions,
@@ -90,6 +91,15 @@ export interface MapExplore {
   onChoose: (country: Country) => void;
 }
 
+/** The capital that Reverse asks. */
+export interface MapReverse {
+  area: Area;
+  asked: Country;
+  isAnswered: boolean;
+  /** The countries already asked, green or red. */
+  marks: Mark[];
+}
+
 /** The colour of the country chosen: the one of a choice on the start, and none of a guess. */
 const CHOSEN = "#dff6fa";
 
@@ -101,6 +111,9 @@ interface Props {
   onState: (state: MapState) => void;
   game: MapGame | undefined;
   explore: MapExplore | undefined;
+  reverse: MapReverse | undefined;
+  /** The flight to an area has ended, or the player has left it. */
+  onFlight: (hasLanded: boolean) => void;
   /** What goes over the map once it has loaded. */
   children?: ReactNode;
 }
@@ -136,6 +149,9 @@ const freeCentre = ({ width, height }: Size, { top, bottom }: { top: number; bot
 /** The room that a pin takes over its place, in pixels. */
 const PIN_HEIGHT = 56;
 
+/** The room that the point of a capital takes on each side, in pixels. */
+const POINT_ROOM = 14;
+
 /** The colour of each country already asked, as MapLibre reads it. */
 function colorsOf(marks: Mark[]): string | maplibregl.ExpressionSpecification {
   if (marks.length === 0) return "transparent";
@@ -151,7 +167,16 @@ function colorsOf(marks: Mark[]): string | maplibregl.ExpressionSpecification {
   ] as unknown as maplibregl.ExpressionSpecification;
 }
 
-export function WorldMap({ text, game, explore, isOpen, onState, children }: Props) {
+export function WorldMap({
+  text,
+  game,
+  explore,
+  reverse,
+  isOpen,
+  onState,
+  onFlight,
+  children,
+}: Props) {
   const map = useRef<MapRef>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** The player moves the map with the keyboard, and the pin stays at its centre. */
@@ -177,13 +202,19 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
   }, [status]);
 
   const { pin, answer } = game ?? {};
-  const area = (game ?? explore)?.area ?? "world";
+  const area = (game ?? explore ?? reverse)?.area ?? "world";
   const isPlacing = game !== undefined && answer === undefined;
 
-  const isIntro = game === undefined && explore === undefined;
+  const isIntro = game === undefined && explore === undefined && reverse === undefined;
   const isExploring = explore !== undefined;
+  const isReverse = reverse !== undefined;
   const chosen = explore?.chosen;
-  const asked = game?.marks;
+  /** The capital of Reverse whose name the player has to say. */
+  const quizzed = reverse && !reverse.isAnswered ? reverse.asked : undefined;
+  const isQuizzing = quizzed !== undefined;
+  /** The country that stays in view when a panel grows: the one chosen, or the one just answered. */
+  const shown = reverse?.isAnswered ? reverse.asked : chosen;
+  const asked = (game ?? reverse)?.marks;
   const marks = useMemo(
     () => (chosen ? [{ code: chosen.code, color: CHOSEN }] : (asked ?? [])),
     [chosen, asked],
@@ -201,6 +232,21 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
 
     return { width, height: height - hud.current.top - hud.current.bottom };
   }, [fullSize]);
+
+  /** Moves the map until all of the area is in view, in the room that the panels leave. */
+  const showArea = useCallback(
+    (duration?: number) => {
+      region.current = regions[area];
+      hud.current = covered(frame.current);
+      map.current?.easeTo({
+        center: centreOf(sizeOfMap(), regions[area]),
+        zoom: furthestZoom(sizeOfMap(), regions[area]),
+        padding: hud.current,
+        ...(duration !== undefined && { duration }),
+      });
+    },
+    [area, sizeOfMap],
+  );
 
   /** Moves the map until the pin and the capital are in view, and no panel or button covers them. */
   const showBoth = useCallback(
@@ -275,10 +321,12 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
 
     if (status !== "ready" || !canvas) return;
 
-    canvas.setAttribute("aria-label", text.map(text.areas[area]));
+    const name = isReverse ? text.mapReverse : text.map;
+
+    canvas.setAttribute("aria-label", name(text.areas[area]));
     // The keyboard does nothing on the globe, so it does not stop there.
     canvas.tabIndex = isIntro ? -1 : 0;
-  }, [status, text, area, isIntro]);
+  }, [status, text, area, isIntro, isReverse]);
 
   useEffect(() => {
     const world = map.current?.getMap();
@@ -355,8 +403,10 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
   }, [status, isExploring, hasLanded, area]);
 
   useEffect(() => {
-    if (isExploring && hasLanded) showChosen(chosen, 900);
-  }, [isExploring, hasLanded, chosen, showChosen]);
+    if ((isExploring || shown) && hasLanded) showChosen(shown, 900);
+  }, [isExploring, hasLanded, shown, showChosen]);
+
+  useEffect(() => onFlight(hasLanded), [hasLanded, onFlight]);
 
   useEffect(() => {
     const world = map.current?.getMap();
@@ -409,22 +459,17 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
 
   // Every question starts with all of its area in view, and the keyboard on the map.
   useEffect(() => {
-    if (!isPlacing) return;
+    if (!isPlacing && !isQuizzing) return;
 
-    map.current?.getCanvas().focus();
+    // In Reverse it goes to the choices.
+    if (isPlacing) map.current?.getCanvas().focus();
 
     // The flight to the first question goes to the same place.
     if (isFree.current) return;
 
     isAiming.current = false;
-    region.current = regions[area];
-    hud.current = covered(frame.current);
-    map.current?.easeTo({
-      center: centreOf(sizeOfMap(), regions[area]),
-      zoom: furthestZoom(sizeOfMap(), regions[area]),
-      padding: hud.current,
-    });
-  }, [isPlacing, area, sizeOfMap]);
+    showArea();
+  }, [isPlacing, isQuizzing, showArea]);
 
   useEffect(() => {
     if (!pin || !answer) return;
@@ -441,6 +486,25 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
     else setZoomLimit(zoom <= furthestZoom(sizeOfMap(), region.current) + 0.01 ? "out" : undefined);
   }
 
+  /** Whether a place is on the part of the map that no panel covers. */
+  function isInView({ longitude, latitude }: Position) {
+    const { width, height } = fullSize();
+    const world = map.current;
+
+    if (!world) return false;
+
+    // The map may show it in another turn round the world.
+    const turn = 360 * Math.round((world.getCenter().lng - longitude) / 360);
+    const point = world.project([longitude + turn, latitude]);
+
+    return (
+      point.x > POINT_ROOM &&
+      point.x < width - POINT_ROOM &&
+      point.y > hud.current.top + POINT_ROOM &&
+      point.y < height - hud.current.bottom - POINT_ROOM
+    );
+  }
+
   function handleResize() {
     const world = map.current?.getMap();
 
@@ -451,7 +515,9 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
       if (isMotionReduced()) placeGlobe(world, fullSize());
     } else if (!isFree.current) {
       const isWhole =
-        zoomLimit === "out" && (isPlacing || (isExploring && !chosen)) && !isAiming.current;
+        zoomLimit === "out" &&
+        (isPlacing || isQuizzing || (isExploring && !chosen)) &&
+        !isAiming.current;
 
       // While the player explores, it may also hold where the map was before turning.
       if (isWhole) region.current = regions[area];
@@ -469,7 +535,9 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
 
       if (pin && answer) showBoth(pin, answer, 0);
 
-      if (chosen) showChosen(chosen, 0);
+      if (shown) showChosen(shown, 0);
+
+      if (quizzed && !isInView(quizzed.capital)) showArea(0);
     }
   }
 
@@ -649,6 +717,17 @@ export function WorldMap({ text, game, explore, isOpen, onState, children }: Pro
             style={{ pointerEvents: "none" }}
           >
             <span className="map-capital map-chosen" />
+          </Marker>
+        )}
+        {reverse && hasLanded && (
+          <Marker
+            key={reverse.asked.code}
+            // A wide window shows the world more than once, and it goes where the area is.
+            longitude={longitudeIn(regions[area], reverse.asked.capital.longitude)}
+            latitude={reverse.asked.capital.latitude}
+            style={{ pointerEvents: "none" }}
+          >
+            <span className="map-capital map-asked" />
           </Marker>
         )}
         {pin && (
