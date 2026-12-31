@@ -337,7 +337,7 @@ button {
   position: relative;
 }
 
-/* The six areas take two lines, and the two short choices share one. */
+/* The ways to play share a line, the six areas take two, and the two short choices share one. */
 .start-card {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -345,11 +345,27 @@ button {
 }
 
 .start-card > :not(.choice),
-.start-card > .choice:first-child {
+.start-card > .choice:first-child,
+.start-card > .choice:nth-child(2) {
   grid-column: 1 / -1;
 }
 
 .start-card > .choice:first-child div {
+  grid-template-columns: none;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+
+/* What each way is called says enough, and the card needs the height. */
+.start-card > .choice:first-child legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.start-card > .choice:nth-child(2) div {
   grid-template-columns: repeat(3, 1fr);
 }
 
@@ -608,6 +624,175 @@ button {
   display: block;
 }
 
+/* Explore: the area and the search at the top, and the card of a country at the bottom. */
+
+.question.explore-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding-bottom: 0.625rem;
+}
+
+.explore-bar h1 {
+  font-size: 1.25rem;
+  text-align: start;
+}
+
+.explore-bar div {
+  display: flex;
+  grid-row: 1;
+  grid-column: -2;
+}
+
+.finder {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 2rem;
+  text-align: start;
+  background: rgb(255 255 255 / 8%);
+}
+
+.finder svg {
+  flex: none;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The flag has its size before it loads, so the card never changes its height. */
+.country-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem 1rem;
+  min-height: 0;
+}
+
+.country-card img {
+  width: 4rem;
+  height: 3rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 0 0 1px var(--edge);
+}
+
+.country-card h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+
+.country-card dl {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, auto);
+  gap: 1rem;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.country-card dt {
+  font-size: 0.75rem;
+  color: #b9d6de;
+}
+
+.country-card dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.country-card p {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+/* It starts at the top, over the keyboard of a phone, and keeps its size while the player writes. */
+.country-list {
+  height: min(40rem, 100% - 1.5rem);
+  max-height: none;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: #0b2636;
+}
+
+.country-list[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.country-list form {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.country-list input {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid #6f97a5;
+  border-radius: 2rem;
+  font: inherit;
+  color: inherit;
+  background: none;
+}
+
+.country-list input::placeholder {
+  color: #b9d6de;
+}
+
+.country-list ul {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0.5rem 0 0;
+}
+
+.country-list li {
+  padding: 0;
+}
+
+.country-list li button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+}
+
+.country-list li button:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* The list cuts what goes out of it. */
+.country-list li button:focus-visible {
+  outline-offset: -3px;
+}
+
+.country-list li span:first-child {
+  font-weight: 600;
+  text-align: start;
+}
+
+.country-list li span:last-child {
+  color: #b9d6de;
+  text-align: end;
+  white-space: normal;
+}
+
 /* The cover while the map loads, and the paper when the player wins. */
 
 .loader {
@@ -775,6 +960,32 @@ button {
   }
 }
 
+/* With the room for it, the bar takes one line, and the facts go beside the flag. */
+@media (min-width: 40rem) {
+  .question.explore-bar {
+    grid-template-columns: 1fr auto auto;
+    width: min(48rem, 100% - 1.5rem);
+    padding-block: 0.375rem;
+  }
+
+  .finder {
+    grid-column: auto;
+  }
+
+  .country-card img {
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 6rem;
+    height: 4.5rem;
+  }
+
+  .country-card dl {
+    grid-column: 2 / -1;
+    justify-content: start;
+    gap: 2rem;
+  }
+}
+
 /* A phone on its side: everything takes one line, to leave the height to the map. */
 @media (max-height: 33.99rem) and (orientation: landscape) {
   .title {
@@ -797,7 +1008,7 @@ button {
     margin: 0;
   }
 
-  /* The areas go beside the other two choices, and the sources at the side of the card. */
+  /* The ways and the areas go beside the other two choices, and the sources at the side of the card. */
   .map > .start-card {
     grid-template-columns: 1.3fr 1fr;
     inset: auto 8.25rem 0.75rem;
@@ -807,14 +1018,24 @@ button {
     padding-block: 0.5rem;
   }
 
+  .start-card .choice {
+    grid-row: 3 / 5;
+    grid-column: 2;
+    margin-bottom: 0.5rem;
+  }
+
   .start-card > .choice:first-child {
-    grid-row: 1 / 3;
+    grid-row: 1;
     grid-column: 1;
   }
 
-  .start-card .choice {
-    grid-column: 2;
-    margin-bottom: 0.5rem;
+  .start-card > .choice:nth-child(2) {
+    grid-row: 2 / 5;
+    grid-column: 1;
+  }
+
+  .start-card > .choice:nth-child(3) {
+    grid-row: 1 / 3;
   }
 
   .start-card .choice legend {
@@ -823,6 +1044,11 @@ button {
 
   .start-card p {
     margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .start-card .action {
+    min-height: 2.75rem;
   }
 
   .map > .result-card {
@@ -878,6 +1104,18 @@ button {
     min-height: 3.25rem;
     padding: 0.25rem 1rem;
     line-height: 1.3;
+  }
+
+  .country-card {
+    gap: 0 1rem;
+    width: min(48rem, 100% - 1.5rem);
+    min-height: 0;
+    padding-block: 0.375rem;
+  }
+
+  .country-card img {
+    width: 4rem;
+    height: 3rem;
   }
 }
 

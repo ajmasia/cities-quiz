@@ -101,6 +101,14 @@
   animation: pop 400ms 900ms both cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
+/* The one the player has chosen needs no wait. */
+.map-chosen {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-width: 4px;
+  animation-delay: 0ms;
+}
+
 .map-capital::after {
   content: "";
   position: absolute;

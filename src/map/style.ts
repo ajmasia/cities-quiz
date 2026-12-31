@@ -5,6 +5,7 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 
+import { countries, type Area, countriesOf } from "../data/countries";
 import { isMotionReduced } from "../fx/motion";
 import bordersUrl from "./borders.json?url";
 
@@ -57,6 +58,17 @@ export const mapStyle: StyleSpecification = {
     // The globe is drawn from one piece, so that turning it never has to load another.
     world: { type: "geojson", data: bordersUrl, maxzoom: 0 },
     borders: { type: "geojson", data: bordersUrl },
+    capitals: {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: countries.map(({ code, capital: { longitude, latitude } }) => ({
+          type: "Feature",
+          properties: { code },
+          geometry: { type: "Point", coordinates: [longitude, latitude] },
+        })),
+      },
+    },
   },
   layers: [
     { id: "sea", type: "background", paint: { "background-color": SEA } },
@@ -106,8 +118,31 @@ export const mapStyle: StyleSpecification = {
         "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.5, 7, 2],
       },
     },
+    {
+      id: "capitals",
+      type: "circle",
+      source: "capitals",
+      layout: { visibility: "none" },
+      paint: {
+        "circle-color": "#fff",
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 2.5, 7, 6],
+        "circle-stroke-color": "#06202e",
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1, 1, 7, 2.5],
+      },
+    },
   ],
 };
+
+/** Shows a point on each capital of an area, or on none. */
+export function showCapitals(world: World, area: Area | undefined) {
+  if (area) {
+    const codes = countriesOf(area).map(({ code }) => code);
+
+    world.setFilter("capitals", ["in", ["get", "code"], ["literal", codes]]);
+  }
+
+  world.setLayoutProperty("capitals", "visibility", area ? "visible" : "none");
+}
 
 /** The layers that only the globe has, and the ones that only a game has: both at once are slow. */
 export const globeLayers = [

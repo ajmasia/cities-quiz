@@ -2,6 +2,7 @@ import { LngLat, MercatorCoordinate } from "maplibre-gl";
 
 import type { Area } from "../data/countries";
 import type { Position } from "../game/locate";
+import extents from "./extents.json" with { type: "json" };
 
 /**
  * A part of the world, as MapLibre measures it: from 0 to 1, starting at the north west. One that
@@ -54,6 +55,9 @@ export interface Size {
 
 const middleOf = ({ west, east }: Region) => (west + east) / 2;
 
+/** The same place in the turn round the world where the region is. */
+export const inTurnOf = (region: Region, x: number) => x - Math.round(x - middleOf(region));
+
 /** The region, made larger where it takes to hold these places too: a pin can be far outside it. */
 export function regionWith(region: Region, places: Position[]): Region {
   const points = places.map(({ longitude, latitude }) =>
@@ -88,7 +92,7 @@ const clamp = (value: number, lowest: number, highest: number) =>
 export function keepInRegion(size: Size, region: Region, center: LngLat, zoom: number) {
   const { x, y } = MercatorCoordinate.fromLngLat(center);
   // The centre may be in another turn round the world.
-  const near = x - Math.round(x - middleOf(region));
+  const near = inTurnOf(region, x);
 
   const allowed = new MercatorCoordinate(
     // One as wide as the world has no edge at its sides.
@@ -125,4 +129,98 @@ export function centreOf(size: Size, region: Region): LngLat {
   return new MercatorCoordinate(middleOf(region), clamp(middle, centre - spare, centre + spare))
     .toLngLat()
     .wrap();
+}
+
+/** Free pixels at the sides of a country when it is chosen. The zoom buttons are on the right. */
+const SIDES = { left: 48, right: 80 };
+
+/** A country smaller than this, in pixels, makes the map come closer. */
+const SMALL = 96;
+
+/** The closest the map comes by itself: from here, the coast and the countries around are in view. */
+const CLOSEST = 7;
+
+/** What the panels cover on each side of the map, in pixels. */
+export interface Covered {
+  top: number;
+  bottom: number;
+}
+
+/** The centre of the part of the map that no panel covers, measured as a region, and the zoom. */
+export interface View {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+const pixelsAt = (zoom: number) => WORLD_SIZE * 2 ** zoom;
+
+/** Where a country is, with its capital and without what it has far away, in the turn nearest to `x`. */
+export function regionOfCountry(code: string, x = 0.5): Region {
+  const [west, south, east, north] = (extents as Record<string, number[]>)[code]!;
+  const region = regionOf(west!, north!, east!, south!);
+  const turns = Math.round(middleOf(region) - x);
+
+  return { ...region, west: region.west - turns, east: region.east - turns };
+}
+
+/** How large a country is on the screen, in pixels. */
+export const sizeOnScreen = ({ west, north, east, south }: Region, zoom: number) =>
+  Math.max(east - west, south - north) * pixelsAt(zoom);
+
+/** The part of the map where a country can be, in pixels from its free centre. */
+function roomFor({ width, height }: Size, { top, bottom }: Covered) {
+  const free = height - top - bottom;
+  const margin = Math.min(32, free / 8);
+
+  return {
+    left: SIDES.left - width / 2,
+    right: width / 2 - SIDES.right,
+    top: margin - free / 2,
+    bottom: free / 2 - margin,
+  };
+}
+
+/** The view that shows a whole country, and moves the map no more than it takes. */
+export function viewOfCountry(size: Size, covered: Covered, country: Region, now: View): View {
+  const room = roomFor(size, covered);
+  const pixels = pixelsAt(now.zoom);
+
+  const isInView =
+    (country.west - now.x) * pixels >= room.left &&
+    (country.east - now.x) * pixels <= room.right &&
+    (country.north - now.y) * pixels >= room.top &&
+    (country.south - now.y) * pixels <= room.bottom;
+
+  const closer = Math.min(now.zoom + Math.log2(SMALL / sizeOnScreen(country, now.zoom)), CLOSEST);
+
+  if (isInView && now.zoom >= closer) return now;
+
+  const fitted = Math.log2(
+    Math.min(
+      (room.right - room.left) / (country.east - country.west),
+      (room.bottom - room.top) / (country.south - country.north),
+    ) / WORLD_SIZE,
+  );
+
+  const zoom = Math.min(fitted, Math.max(Math.min(now.zoom, CLOSEST), closer));
+
+  return {
+    x: middleOf(country) - (room.left + room.right) / 2 / pixelsAt(zoom),
+    y: (country.north + country.south) / 2,
+    zoom,
+  };
+}
+
+/** The region, made larger where it takes for the camera to reach this view. */
+export function regionWithView(region: Region, size: Size, covered: Covered, view: View): Region {
+  const across = (size.width / 2 - PADDING) / pixelsAt(view.zoom);
+  const down = ((size.height - covered.top - covered.bottom) / 2 - PADDING) / pixelsAt(view.zoom);
+
+  return {
+    west: Math.min(region.west, view.x - across),
+    north: Math.min(region.north, view.y - down),
+    east: Math.max(region.east, view.x + across),
+    south: Math.max(region.south, view.y + down),
+  };
 }

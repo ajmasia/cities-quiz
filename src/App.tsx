@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { Area } from "./data/countries";
+import type { Area, Country } from "./data/countries";
+import { Explore } from "./explore/Explore";
 import { Confetti } from "./fx/Confetti";
 import { Loader } from "./fx/Loader";
 import { AnswerPanel } from "./game/AnswerPanel";
@@ -10,7 +11,7 @@ import { answer, newGame, outcomeOf, type Game, type Position } from "./game/loc
 import { QuestionBar } from "./game/QuestionBar";
 import { ResultCard } from "./game/ResultCard";
 import { rulesOf } from "./game/rules";
-import { StartCard } from "./game/StartCard";
+import { StartCard, type Way } from "./game/StartCard";
 import { useDistances } from "./game/useDistances";
 import { languageFor } from "./i18n/language";
 import { LanguagePicker } from "./i18n/LanguagePicker";
@@ -23,12 +24,16 @@ import { useSound } from "./sound/useSound";
 import { Sources } from "./Sources";
 
 /** What the player is looking at. */
-type Screen = "start" | "question" | "answer" | "result";
+type Screen = "start" | "explore" | "question" | "answer" | "result";
 
 export function App() {
   const [language, setLanguage] = useState(() => languageFor(navigator.language));
   const [screen, setScreen] = useState<Screen>("start");
+  const [way, setWay] = useState<Way>("locate");
   const [area, setArea] = useState<Area>("europe");
+  /** The country whose card is open, while the player explores. */
+  const [chosen, setChosen] = useState<Country>();
+  const [hasLeftStart, setHasLeftStart] = useState(false);
   const [game, setGame] = useState<Game>();
   const [pin, setPin] = useState<Position>();
   const [distances, setDistances] = useDistances();
@@ -45,7 +50,15 @@ export function App() {
   function ask(nextGame: Game) {
     setGame(nextGame);
     setPin(undefined);
+    setHasLeftStart(true);
     setScreen("question");
+  }
+
+  function explore() {
+    sound.play("launch");
+    setChosen(undefined);
+    setHasLeftStart(true);
+    setScreen("explore");
   }
 
   function placePin(nextPin: Position, isAiming: boolean) {
@@ -113,6 +126,18 @@ export function App() {
           </header>
         )
       )}
+      {screen === "explore" && (
+        <Explore
+          text={text}
+          language={language}
+          area={area}
+          chosen={chosen}
+          onChoose={setChosen}
+          onLeave={() => setScreen("start")}
+        >
+          {soundButton}
+        </Explore>
+      )}
       <WorldMap
         text={text}
         isOpen={isOpen}
@@ -132,19 +157,23 @@ export function App() {
               }
             : undefined
         }
+        explore={screen === "explore" ? { area, chosen, onChoose: setChosen } : undefined}
       >
         {screen === "start" && (
           <StartCard
             text={text}
             rules={rulesOf(text, language, distances)}
+            way={way}
+            onWay={setWay}
             area={area}
             onArea={setArea}
             onHelp={openGuide}
-            takesFocus={game !== undefined}
+            takesFocus={hasLeftStart}
             onPlay={(amount, difficulty) => {
               sound.play("launch");
               ask(newGame(area, amount, difficulty, distances));
             }}
+            onExplore={explore}
           />
         )}
         {ending === "won" && <Confetti />}

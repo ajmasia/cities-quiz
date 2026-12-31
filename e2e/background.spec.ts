@@ -155,6 +155,16 @@ test("the start has a background from the first tap until Play, and a game has n
   await expectSilence(page);
 });
 
+test("Explore has no background, and the start has its own again after it", async ({ page }) => {
+  await page.goto("./");
+  await page.getByText("Explore", { exact: true }).click();
+  await expectBackground(page, "start");
+  await button(page, "Explore").click();
+  await expectBackground(page, undefined);
+  await button(page, "Leave").click();
+  await expectBackground(page, "start");
+});
+
 test("winning has its own background, that goes on until the player leaves", async ({ page }) => {
   await chooseMost(page, 250);
   await page.goto("./");
