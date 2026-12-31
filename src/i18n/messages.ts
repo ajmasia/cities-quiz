@@ -31,6 +31,7 @@ const en = {
   map: (area: string) =>
     `Map: ${area}. Move it with the arrow keys and zoom with plus and minus. In a game, Enter places the pin at the centre and confirms it.`,
   mapLoading: "Loading the map…",
+  enter: "Enter",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
   borders: "Borders",
@@ -127,6 +128,7 @@ export const messages: Record<Language, Messages> = {
     map: (area) =>
       `Mapa: ${area}. Muévelo con las flechas y cambia el zoom con más y menos. En una partida, Intro pone el pin en el centro y lo confirma.`,
     mapLoading: "Cargando el mapa…",
+    enter: "Entrar",
     zoomIn: "Acercar",
     zoomOut: "Alejar",
     borders: "Fronteras",

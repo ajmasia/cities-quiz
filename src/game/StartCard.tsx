@@ -19,7 +19,7 @@ interface Props {
   onWay: (way: Way) => void;
   area: Area;
   onArea: (area: Area) => void;
-  /** After a game, the keyboard goes on from here. */
+  /** After a game or the button to enter, the keyboard goes on from here. */
   takesFocus: boolean;
   onPlay: (amount: number, difficulty: Difficulty) => void;
   onExplore: () => void;

@@ -97,8 +97,9 @@ async function expectInMap(page: Page, selector: string) {
 }
 
 // The only browser test that CI runs.
-test("the map loads and a round can be played", { tag: "@smoke" }, async ({ page }) => {
+test("the map loads and a round can be played", { tag: ["@smoke", "@enter"] }, async ({ page }) => {
   await page.goto("./");
+  await button(page, "Enter").click();
   await expect(button(page, "Play")).toBeVisible();
   await button(page, "Play").click();
 
