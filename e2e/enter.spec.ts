@@ -67,6 +67,34 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
   });
 }
 
+test(
+  "with reduced motion, the button leaves its place as soon as a double tap is over",
+  {
+    tag: "@enter",
+  },
+  async ({ page }) => {
+    await page.goto("./");
+    await expect(enter(page)).toBeFocused();
+
+    // The page takes the time itself, because a slow test would see it late.
+    const time = await enter(page).evaluate(
+      (element: HTMLElement) =>
+        new Promise<number>((resolve) => {
+          const start = performance.now();
+
+          new MutationObserver(() => {
+            if (!element.isConnected) resolve(performance.now() - start);
+          }).observe(document.body, { childList: true, subtree: true });
+
+          element.click();
+        }),
+    );
+
+    expect(time).toBeGreaterThan(350);
+    expect(time).toBeLessThan(900);
+  },
+);
+
 test("a muted game opens by itself", { tag: "@enter" }, async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cities-quiz-sound", "off"));
   await page.goto("./");

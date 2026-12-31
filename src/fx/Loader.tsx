@@ -13,6 +13,9 @@ const ANSWER = 500;
 /** The time the cover takes to clear, as in `.loader-clearing`. */
 const CLEARING = 1200;
 
+/** The longest time between the two taps of a double one, in milliseconds. */
+const DOUBLE_TAP = 400;
+
 interface Props {
   isDone: boolean;
   /** Something will sound, so where the browser holds the sound back, the player has to enter. */
@@ -79,7 +82,8 @@ export function Loader({ isDone, hasSound, label, enterLabel, onClear }: Props) 
   useEffect(() => {
     if (stage !== "clearing") return;
 
-    const timer = setTimeout(() => setStage("gone"), CLEARING);
+    // With reduced motion the card is in its place at once, and only a double tap has to end.
+    const timer = setTimeout(() => setStage("gone"), isMotionReduced() ? DOUBLE_TAP : CLEARING);
 
     return () => clearTimeout(timer);
   }, [stage]);
