@@ -39,6 +39,9 @@ const cutRings = (page: Page, panel: string) =>
             box.top - room < top - 0.5 ||
             box.right + room > left + parent.clientWidth + 0.5 ||
             box.bottom + room > top + parent.clientHeight + 0.5;
+
+          // Nothing around it cuts a dialog.
+          if (parent.matches(":modal")) break;
         }
 
         if (isCut) cut.push(element.getAttribute("aria-label") ?? ringed.textContent!);
@@ -58,6 +61,28 @@ test("the ring of the focus is whole in a low window, where the panels scroll", 
   await button(page, "How to play").press("Enter");
   expect(await cutRings(page, ".guide")).toEqual([]);
 });
+
+for (const size of [undefined, { width: 900, height: 420 }]) {
+  test(`the ring of the focus is whole in the progress${size ? ", in a low window" : ""}`, async ({
+    page,
+  }) => {
+    if (size) await page.setViewportSize(size);
+
+    await page.addInitScript(() => {
+      const capitals = { PT: { steps: 1, forward: 1, due: 1, isLearned: false } };
+
+      localStorage.setItem("cities-quiz-progress", JSON.stringify({ version: 1, capitals }));
+    });
+    await page.goto("./");
+    await button(page, "Play").focus();
+    await page.keyboard.press("Tab");
+    expect(await cutRings(page, ".settings")).toEqual([]);
+    await button(page, "Your progress").press("Enter");
+    expect(await cutRings(page, "dialog[open]")).toEqual([]);
+    await page.getByRole("dialog").locator(".action").first().press("Enter");
+    expect(await cutRings(page, "dialog[open] dialog[open]")).toEqual([]);
+  });
+}
 
 test("the ring of the focus is whole on every button of every panel", async ({ page }) => {
   await page.goto("./");

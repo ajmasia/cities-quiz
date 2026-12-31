@@ -98,6 +98,20 @@ export async function expectNoJump(page: Page, goOn: () => Promise<void>) {
   expect(Math.abs(places.at(-1)!.zoom - places[0]!.zoom)).toBeGreaterThan(0.2);
 }
 
+/** The same, from an answer with the pin as far from Europe as the window lets, which takes the map out. */
+export async function expectNoJumpFromFar(page: Page, isMobile: boolean) {
+  await boundsOf(page);
+
+  const { width, height } = page.viewportSize()!;
+  const position = isMobile ? { x: width / 2, y: height * 0.8 } : { x: width - 80, y: height / 2 };
+
+  await page.locator(".map canvas").click({ position });
+  await button(page, "Confirm").click();
+  await page.waitForTimeout(1500);
+  await boundsOf(page);
+  await expectNoJump(page, () => button(page, "Next").click());
+}
+
 /** Taps the map on a place, once the map is still. */
 export async function tap(page: Page, place: Position) {
   await expect(page.locator(".map")).toHaveAttribute("data-bounds", /,/);

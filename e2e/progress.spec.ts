@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { countries, countriesOf, type Country } from "../src/data/countries";
 import { dayOf, type Memory } from "../src/game/progress";
 import { languageNames, messages } from "../src/i18n/messages";
-import { button, tap } from "./page";
+import { button, expectNoJumpFromFar, tap } from "./page";
 
 const KEY = "cities-quiz-progress";
 const START = new Date(2026, 11, 31, 12);
@@ -380,3 +380,25 @@ for (const size of [
     }
   });
 }
+
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("Review goes from the answer about Russia to the next question with no jump", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.clock.install();
+    await page.addInitScript((key) => {
+      const dueSince = (due: number) => ({ steps: 1, forward: 1, due, isLearned: false });
+      const capitals = { RU: dueSince(1), BY: dueSince(2) };
+
+      localStorage.setItem(key, JSON.stringify({ version: 1, capitals }));
+    }, KEY);
+    await page.goto("./");
+    await choose(page, "Review");
+    await card(page).getByRole("button", { name: "Review" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Where is Moscow?");
+    await expectNoJumpFromFar(page, isMobile);
+  });
+});
