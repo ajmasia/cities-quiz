@@ -10,10 +10,10 @@ const cutRings = (page: Page, panel: string) =>
     .first()
     .evaluate((root) => {
       const cut: string[] = [];
+      const all = [...root.querySelectorAll<HTMLElement>("button, input, a, [tabindex='0']")];
 
-      for (const element of root.querySelectorAll<HTMLElement>(
-        "button, input, a, [tabindex='0']",
-      )) {
+      // Down and up: what is reached from below comes in at the top.
+      for (const element of [...all, ...all.toReversed()]) {
         // The question that a game asks before leaving is there, closed.
         if (!element.checkVisibility()) continue;
 
@@ -46,6 +46,18 @@ const cutRings = (page: Page, panel: string) =>
 
       return cut;
     });
+
+test("the ring of the focus is whole in a low window, where the panels scroll", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 420 });
+  await page.goto("./");
+  await button(page, "Play").focus();
+  await page.keyboard.press("Tab");
+  expect(await cutRings(page, ".start-card")).toEqual([]);
+  await button(page, "How to play").press("Enter");
+  expect(await cutRings(page, ".guide")).toEqual([]);
+});
 
 test("the ring of the focus is whole on every button of every panel", async ({ page }) => {
   await page.goto("./");
