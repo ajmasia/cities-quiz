@@ -3,6 +3,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -58,6 +59,8 @@ maplibregl.setWorkerUrl(workerUrl);
 
 type Status = "loading" | "ready" | "noWebgl" | "mapFailed";
 
+export type MapState = "loading" | "ready" | "failed";
+
 /** The keys that move or zoom the map, so the pin goes to its centre. */
 const AIMING_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "=", "-"];
 
@@ -95,7 +98,7 @@ interface Props {
   /** The page has stopped covering the map. */
   isOpen: boolean;
   /** The map has loaded, or never will. */
-  onReady: () => void;
+  onState: (state: MapState) => void;
   game: MapGame | undefined;
   explore: MapExplore | undefined;
   /** What goes over the map once it has loaded. */
@@ -148,7 +151,7 @@ function colorsOf(marks: Mark[]): string | maplibregl.ExpressionSpecification {
   ] as unknown as maplibregl.ExpressionSpecification;
 }
 
-export function WorldMap({ text, game, explore, isOpen, onReady, children }: Props) {
+export function WorldMap({ text, game, explore, isOpen, onState, children }: Props) {
   const map = useRef<MapRef>(null);
   const frame = useRef<HTMLDivElement>(null);
   /** The player moves the map with the keyboard, and the pin stays at its centre. */
@@ -166,6 +169,12 @@ export function WorldMap({ text, game, explore, isOpen, onReady, children }: Pro
   /** The flight has ended, and the map takes what the player does. */
   const [hasLanded, setHasLanded] = useState(false);
   const [zoomLimit, setZoomLimit] = useState<"in" | "out">();
+
+  const tellState = useEffectEvent(onState);
+
+  useEffect(() => {
+    tellState(status === "loading" || status === "ready" ? status : "failed");
+  }, [status]);
 
   const { pin, answer } = game ?? {};
   const area = (game ?? explore)?.area ?? "world";
@@ -476,7 +485,6 @@ export function WorldMap({ text, game, explore, isOpen, onReady, children }: Pro
   function start() {
     // MapLibre also says that the map has loaded after its borders have failed.
     setStatus((current) => (current === "loading" ? "ready" : current));
-    onReady();
   }
 
   /**
@@ -583,8 +591,6 @@ export function WorldMap({ text, game, explore, isOpen, onReady, children }: Pro
     } else {
       setStatus((current) => (current === "loading" ? "mapFailed" : current));
     }
-
-    onReady();
   }
 
   if (status === "noWebgl" || status === "mapFailed") {

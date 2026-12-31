@@ -126,34 +126,41 @@ async function playBadly(page: Page) {
 const chooseMost = (page: Page, most: number) =>
   page.addInitScript((value) => localStorage.setItem("cities-quiz-distances", value), `50,${most}`);
 
-test("the start has a background from the first tap until Play, and a game has none", async ({
-  page,
-}) => {
-  await page.goto("./");
-  await expect(button(page, "Play")).toBeVisible();
-  await expectSilence(page);
+test(
+  "the start has a background from Enter until Play, and a game has none",
+  {
+    tag: "@enter",
+  },
+  async ({ page }) => {
+    await page.goto("./");
+    await expect(button(page, "Enter")).toBeVisible();
+    await expectSilence(page);
+    await expect(button(page, "Play")).toBeHidden();
 
-  await page.getByText("Easy").click();
-  await expectBackground(page, "start");
-  // Its first bell has rung.
-  await expect.poll(() => recordingOf(page, ({ levels }) => levels.at(-1)![0])).toBeGreaterThan(4);
+    await button(page, "Enter").click();
+    await expectBackground(page, "start");
+    // Its first bell has rung.
+    await expect
+      .poll(() => recordingOf(page, ({ levels }) => levels.at(-1)![0]))
+      .toBeGreaterThan(4);
 
-  const levels = await recordingOf(page, (recording) => recording.levels);
+    const levels = await recordingOf(page, (recording) => recording.levels);
 
-  const loudest = (from: number, to: number) =>
-    Math.max(...levels.filter(([time]) => time >= from && time < to).map(([, level]) => level));
+    const loudest = (from: number, to: number) =>
+      Math.max(...levels.filter(([time]) => time >= from && time < to).map(([, level]) => level));
 
-  // It comes in little by little.
-  expect(loudest(2, 4)).toBeGreaterThan(0.005);
-  expect(loudest(0, 0.5)).toBeLessThan(loudest(2, 4) / 3);
+    // It comes in little by little.
+    expect(loudest(2, 4)).toBeGreaterThan(0.005);
+    expect(loudest(0, 0.5)).toBeLessThan(loudest(2, 4) / 3);
 
-  await button(page, "Play").click();
-  // It goes little by little too, while the taking off sounds.
-  expect(await recordingOf(page, ({ lastStop }) => lastStop)).toBeGreaterThan(0.5);
-  await expectBackground(page, undefined);
-  await miss(page);
-  await expectSilence(page);
-});
+    await button(page, "Play").click();
+    // It goes little by little too, while the taking off sounds.
+    expect(await recordingOf(page, ({ lastStop }) => lastStop)).toBeGreaterThan(0.5);
+    await expectBackground(page, undefined);
+    await miss(page);
+    await expectSilence(page);
+  },
+);
 
 test("Explore has no background, and the start has its own again after it", async ({ page }) => {
   await page.goto("./");
@@ -207,10 +214,11 @@ test("losing has its own background, that the button and a hidden page silence",
   await expectSilence(page);
 });
 
-test("nothing but the taking off sounds when Play is the first tap", async ({ page }) => {
+test("the start opens by itself, with its background, where the browser allows sound", async ({
+  page,
+}) => {
   await page.goto("./");
-  await button(page, "Play").click();
-  await expectBackground(page, undefined);
-  expect(await recordingOf(page, ({ live }) => live.size)).toBeLessThanOrEqual(4);
-  await expectSilence(page);
+  await expect(button(page, "Play")).toBeVisible();
+  await expect(button(page, "Enter")).toHaveCount(0);
+  await expectBackground(page, "start");
 });

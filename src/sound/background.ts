@@ -54,12 +54,6 @@ const CHORD = { loudness: 0.07, swell: 0.035 };
 /** The time it takes to come in, in seconds. */
 const ENTRANCE = 3;
 
-/**
- * The least it waits before it comes in, in seconds. The tap or the key that lets the browser play
- * can be the one that presses Play, and then there is nothing to hear.
- */
-const WAIT = 0.3;
-
 /** The time until the first bell, in seconds. */
 const FIRST_BELL = 2.5;
 
@@ -91,7 +85,7 @@ export function startBackground(name: BackgroundName) {
 
       current = { name, stop: fadeOut };
     },
-    Math.max(soundLeft(audio), WAIT) * 1000,
+    soundLeft(audio) * 1000,
   );
 
   current = { name, stop: () => clearTimeout(timer) };

@@ -17,7 +17,7 @@ import { languageFor } from "./i18n/language";
 import { LanguagePicker } from "./i18n/LanguagePicker";
 import { messages } from "./i18n/messages";
 import logo from "./logo-white.svg";
-import { WorldMap } from "./map/WorldMap";
+import { WorldMap, type MapState } from "./map/WorldMap";
 import { SoundButton } from "./sound/SoundButton";
 import { useBackground } from "./sound/useBackground";
 import { useSound } from "./sound/useSound";
@@ -39,8 +39,9 @@ export function App() {
   const [distances, setDistances] = useDistances();
   const guide = useRef<HTMLDialogElement>(null);
   const sound = useSound();
-  const [isReady, setIsReady] = useState(false);
+  const [mapState, setMapState] = useState<MapState>("loading");
   const [isOpen, setIsOpen] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
   const text = messages[language];
 
   useEffect(() => {
@@ -88,7 +89,9 @@ export function App() {
   const outcome = screen === "result" && game ? outcomeOf(game) : "playing";
   const ending = outcome === "playing" ? undefined : outcome;
 
-  useBackground(screen === "start" ? "start" : ending, sound.isOn);
+  const hasSound = sound.isOn && mapState !== "failed";
+
+  useBackground(isOpen && screen === "start" ? "start" : ending, hasSound);
 
   function openGuide() {
     guide.current?.showModal();
@@ -141,7 +144,7 @@ export function App() {
       <WorldMap
         text={text}
         isOpen={isOpen}
-        onReady={() => setIsReady(true)}
+        onState={setMapState}
         game={
           isPlaying
             ? {
@@ -168,7 +171,7 @@ export function App() {
             area={area}
             onArea={setArea}
             onHelp={openGuide}
-            takesFocus={hasLeftStart}
+            takesFocus={hasLeftStart || hasEntered}
             onPlay={(amount, difficulty) => {
               sound.play("launch");
               ask(newGame(area, amount, difficulty, distances));
@@ -213,7 +216,16 @@ export function App() {
         playing={isPlaying ? game.distances : undefined}
         onChange={setDistances}
       />
-      <Loader isDone={isReady} label={text.mapLoading} onClear={() => setIsOpen(true)} />
+      <Loader
+        isDone={mapState !== "loading"}
+        hasSound={hasSound}
+        label={text.mapLoading}
+        enterLabel={text.enter}
+        onClear={(hasPressed) => {
+          setIsOpen(true);
+          setHasEntered(hasPressed);
+        }}
+      />
     </main>
   );
 }

@@ -820,6 +820,17 @@ button {
   animation: leave 500ms both ease-in;
 }
 
+/* The logo stays where it is when the button takes the place of the text. */
+.loader > output,
+.loader > .action {
+  min-height: 3rem;
+}
+
+/* The second tap of a double one does not reach the card. */
+.loader-clearing .action {
+  pointer-events: auto;
+}
+
 .loader-mark {
   position: relative;
   display: grid;
@@ -1201,5 +1212,9 @@ button {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .loader-clearing {
+    opacity: 0;
   }
 }

@@ -1,8 +1,8 @@
 let context: AudioContext | undefined;
 
 /**
- * What plays every sound, or nothing where the browser cannot. Browsers only allow sound once the
- * player has done something on the page, so the first call must come from a tap, a click or a key.
+ * What plays every sound, or nothing where the browser cannot. Most browsers hold it until the player
+ * does something on the page, and then a tap, a click or a key has to call this again.
  */
 export function wakeAudio(): AudioContext | undefined {
   try {
@@ -17,3 +17,6 @@ export function wakeAudio(): AudioContext | undefined {
 
   return context;
 }
+
+/** Whether the browser holds the sound back. Some take a moment after `wakeAudio` to let it go. */
+export const isAudioHeld = () => context !== undefined && context.state !== "running";
