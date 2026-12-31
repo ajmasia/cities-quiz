@@ -31,11 +31,18 @@ Find the capitals of Europe on a map with borders and no names.
 1. Choose 10 capitals or all 45, and how hard it is: normal names the city, and easy names its country too.
 2. Tap the map to place the pin, move it until you are sure and confirm.
 3. See where the capital is and how far you were. The first 50 km are free. Beyond them, a miss takes its kilometres, 500
-   at most, and you start with 150 for each capital.
+   at most, and you start with 150 for each capital. You can change both distances.
 4. Reach the last capital with kilometres left and you win. At the end you see the ones to review.
 
 Each country asked takes a colour: green for a right guess, and yellow, orange or red the further the pin was. By the end
 the map shows what you know and what to review.
+
+**How to play**, a button on the start and a `?` in a game, opens a panel with two parts:
+
+- The rules: the goal, the pin, the kilometres, what each colour means and the keys.
+- The distances: a guess is right within 25, 50, 100 or 150 km, and a miss takes 250, 500 or 1000 km at most, or has no
+  limit. With no limit, one bad miss can end a game. The game remembers the choice, uses it from the next game on, and has
+  a button to go back to 50 and 500.
 
 **With the keyboard**, the arrow keys move the map and `+` and `-` zoom, with the pin at its centre. `Enter` places the
 pin and confirms it.

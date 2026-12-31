@@ -75,6 +75,18 @@ function bendBetween(world: World, round: number, flat: number) {
   });
 }
 
+/** How flat the world is now, from 0 for a globe to 1 for a map. */
+export function flatness(world: World): number {
+  const type = world.getProjection()?.type;
+
+  if (!Array.isArray(type)) return type === "mercator" ? 1 : 0;
+
+  // As `bendBetween` leaves it.
+  const [round, flat] = [Number(type[3]), Number(type[5])];
+
+  return Math.min(Math.max((world.getZoom() - round) / (flat - round), 0), 1);
+}
+
 /** How far a trip steps back in the middle, in zoom: it takes a run-up, and then dives. */
 const stepBack = (time: number) => RUN_UP * Math.sin(Math.PI * Math.min(time * 1.15, 1)) ** 2;
 
@@ -138,17 +150,20 @@ export function turnGlobe(world: World, { isFirst, size, isHeld }: GlobeOptions)
         padding: { top: 0, bottom: 0, left: 0, right: 0, ...world.getPadding() },
       };
 
-  // Back from a game, it is a globe again after one step back.
+  // Back from a game, it is a globe again after one step back. A flight left halfway has bent the map
+  // in part, and it goes on from there.
+  const flat = flatness(world);
   const round = world.getZoom() - RUN_UP / 2;
 
-  if (world.getProjection()?.type === "mercator") bendBetween(world, round, world.getZoom());
+  if (flat > 0) bendBetween(world, round, round + RUN_UP / 2 / flat);
+  else world.setProjection({ type: "vertical-perspective" });
 
   let longitude = start.lng;
   let latitude = isFirst ? -12 : start.lat;
   // It comes in turning fast, and brakes to its usual pace.
   let speed = isFirst ? 16 : 0;
   let travelled = 0;
-  let isRound = isFirst;
+  let isRound = flat === 0;
   let last = performance.now();
 
   // One movement does it all, so nothing starts or stops at once: it comes closer while it turns.

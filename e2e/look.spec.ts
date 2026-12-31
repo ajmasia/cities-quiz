@@ -23,10 +23,23 @@ async function drag(page: Page, x: number, y: number) {
   await page.mouse.up();
 }
 
+/** Checks that the globe turns, with two pictures of it. */
+async function expectTurning(page: Page) {
+  const look = () => page.locator(".map canvas").screenshot();
+
+  // A globe that has just stopped may still be drawing.
+  await page.waitForTimeout(2000);
+
+  const before = await look();
+
+  await page.waitForTimeout(1000);
+  expect((await look()).equals(before)).toBe(false);
+}
+
 test("no panel or button covers a capital when all of Europe is in view", async ({ page }) => {
   await page.goto("./");
   await page.getByText("Easy").click();
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
 
   const { west, south, east, north } = await boundsOf(page);
   const { width, height } = page.viewportSize()!;
@@ -47,7 +60,7 @@ test("no panel or button covers a capital when all of Europe is in view", async 
 
 test("the map can be dragged with all of Europe in view, and never leaves it", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Play" }).click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
 
   const before = await boundsOf(page);
 
@@ -67,7 +80,7 @@ test.describe("with motion", () => {
 
   test("the game starts with a flight, and leaving it goes back to the globe", async ({ page }) => {
     await page.goto("./");
-    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
 
     // The map is still once the flight has landed, and it takes the pin.
     await expect(page.locator(".map[data-bounds]")).toBeAttached();
@@ -79,15 +92,15 @@ test.describe("with motion", () => {
 
     await page.getByRole("button", { name: "Leave" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
-    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
-    await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await expectTurning(page);
   });
 
   test("a game left while aiming with the keyboard leaves no pin in the next one", async ({
     page,
   }) => {
     await page.goto("./");
-    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
     await expect(page.locator(".map[data-bounds]")).toBeAttached();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".map-pin")).toBeVisible();
@@ -95,8 +108,27 @@ test.describe("with motion", () => {
     await page.getByRole("button", { name: "Leave" }).press("Enter");
     await page.getByRole("dialog").getByRole("button", { name: "Leave" }).press("Enter");
     await expect(page.locator(".map[data-bounds]")).not.toBeAttached();
-    await page.getByRole("button", { name: "Play" }).press("Enter");
+    await page.getByRole("button", { name: "Play", exact: true }).press("Enter");
     await expect(page.locator(".map[data-bounds]")).toBeAttached();
     await expect(page.getByRole("button", { name: "Confirm" })).toBeDisabled();
+  });
+
+  test("pressing the start card or the right button leaves the globe turning", async ({ page }) => {
+    await page.goto("./");
+
+    // Until the card has come in, a press on its place can fall beside it.
+    await page
+      .getByRole("form", { name: "New game" })
+      .evaluate((card) => Promise.all(card.getAnimations().map(({ finished }) => finished)));
+
+    await page.getByText("Only the city is named.").hover();
+    await page.mouse.down();
+    await expectTurning(page);
+    await page.mouse.up();
+
+    await page.mouse.move(page.viewportSize()!.width * 0.7, 250);
+    await page.mouse.down({ button: "right" });
+    await expectTurning(page);
+    await page.mouse.up({ button: "right" });
   });
 });

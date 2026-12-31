@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Each country asked takes a colour for how close the guess was, and keeps it until the game ends.
 - A moving logo while the map loads, a line that is drawn to the capital and confetti for the winner. With reduced motion there is none of it.
 - The sources of the data and the code, at the foot of the start.
+- How to play: a panel with the rules, the colours and the keys, on the start and during a game.
+- Distances to choose in that panel: how near a right guess is, and the most that a miss takes.
 
 - The data of the 195 countries of the world, with their borders in detail. The game still asks only for Europe.
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
@@ -21,11 +23,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The game is always dark.
 - The map can be dragged at any zoom.
 - CI runs one short browser test on one machine. The whole suite runs on a computer before a pull request.
+- On a wide window, the result is at the left of the globe and does not cover it.
 
 ### Fixed
 
 - After a guess, a screen reader says the answer and not only the name of the next button.
 - A double tap on Confirm no longer skips the answer.
+- The globe comes back with no jump from a flight left halfway, and no press outside it or right click stops it.
 
 ## [2.0.0] - 2026-12-30
 

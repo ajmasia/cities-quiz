@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { Map, Marker, type ErrorEvent, type MapRef } from "react-map-gl/maplibre";
@@ -339,8 +340,13 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     onReady();
   }
 
-  /** Leaves the visible area in the page while the map is still, where the browser tests read it. */
+  /**
+   * Leaves the visible area in the page while the map of a game is still, where the browser tests read
+   * it. On a slow machine, MapLibre is also idle between two steps of the globe or the flight.
+   */
   function publishBounds() {
+    if (isFree.current) return;
+
     const bounds = map.current?.getBounds().toArray().flat();
 
     if (frame.current && bounds) frame.current.dataset.bounds = bounds.join(",");
@@ -396,9 +402,10 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     isAiming.current = false;
   }
 
-  function hold() {
+  function hold({ target, button, ctrlKey }: PointerEvent) {
     stopAiming();
-    isHeld.current = true;
+    // Only what can drag the map holds it. The menu of a right click also keeps its release.
+    isHeld.current = target === map.current?.getCanvas() && button === 0 && !ctrlKey;
   }
 
   function fail({ error }: ErrorEvent) {
