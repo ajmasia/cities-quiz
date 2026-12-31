@@ -3,7 +3,6 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.E2E_PORT ?? 4173);
 // The path of the published site: the tests run where the players do.
 const baseURL = `http://localhost:${port}/cities-quiz/`;
-const preview = `npm run preview -- --port ${port} --strictPort`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -19,8 +18,7 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    // CI builds the game once, and every machine tests that build.
-    command: process.env.E2E_BUILT ? preview : `npm run build && ${preview}`,
+    command: `npm run build && npm run preview -- --port ${port} --strictPort`,
     url: baseURL,
   },
 });

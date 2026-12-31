@@ -111,6 +111,23 @@ async function expectInMap(page: Page, selector: string) {
   await page.locator(selector).click({ trial: true });
 }
 
+// The only browser test that CI runs.
+test("the map loads and a round can be played", { tag: "@smoke" }, async ({ page }) => {
+  await page.goto("./");
+  await expect(button(page, "Play")).toBeVisible();
+  await button(page, "Play").click();
+
+  const { capital } = await asked(page);
+
+  await tap(page, capital);
+  await expect(pin(page)).toBeVisible();
+  await expect(button(page, "Confirm")).toBeEnabled();
+  await button(page, "Confirm").click();
+  await expect(page.getByRole("status")).toContainText(`Right! ${capital.name.en}`);
+  await goOn(page, "Next");
+  await expect(page.getByText("Capital 2 of 10")).toBeVisible();
+});
+
 test("a player who finds every capital wins", async ({ page }) => {
   await page.goto("./");
   await expect(button(page, "Play")).toBeVisible();

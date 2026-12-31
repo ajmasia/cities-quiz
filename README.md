@@ -98,7 +98,7 @@ npm run dev     # start the game at http://localhost:5173/cities-quiz/
 | `npm run lint`          | Check the code style and formatting                                |
 | `npm run format`        | Fix the code style and formatting                                  |
 | `npm test`              | Run the unit tests                                                 |
-| `npm run test:e2e`      | Build the game and test it in Chromium                             |
+| `npm run test:e2e`      | Build the game and run every browser test on it in Chromium        |
 | `npm run data:borders`  | Download the borders again                                         |
 | `npm run data:capitals` | Download the countries and their capitals again                    |
 | `npm run data:geonames` | Download the second source of the capitals again. It needs `unzip` |
@@ -119,8 +119,17 @@ The browser tests and `npm run logo` need Chromium once: `npx playwright install
 
 ### Publishing
 
-Every merge to `master` publishes the game. CI builds it once, tests that build on four machines at the same time (desktop and
-phone, in two parts each), and publishes it only when every check has passed.
+Every merge to `master` publishes the game, once everything in CI has passed. What is published is the build that CI tested.
+
+### What runs where
+
+| Where                                          | What runs                                                                                                                                       |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Your computer, before you open a pull request  | Everything: `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`, which has every browser test. All of it must pass           |
+| CI, on each pull request and merge to `master` | The types, the linter, the unit tests, the build and one short browser test, at desktop and phone size: the map loads and a round can be played |
+
+The rest of the browser tests stay out of CI because it has no graphics card, and drawing the map there is slow. To run
+only the short one, tagged `@smoke`: `npm run test:e2e -- --grep @smoke`.
 
 ## Data
 
