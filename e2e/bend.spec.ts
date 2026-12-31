@@ -58,11 +58,11 @@ function farLand(area: Area) {
 }
 
 /** Opens the start with an area chosen, and nothing over the map but the button to press. */
-async function open(page: Page, area: Area) {
+async function open(page: Page, area: Area, way: "explore" | "locate" | "reverse" = "explore") {
   await page.route(/borders.*\.json/, (route) => route.fulfill({ json: farLand(area) }));
   await page.clock.install();
   await page.goto("./");
-  await page.getByText(messages.en.explore, { exact: true }).first().click();
+  await page.getByText(messages.en[way], { exact: true }).first().click();
   await page.getByText(messages.en.areas[area], { exact: true }).click();
   await page.addStyleTag({
     content: ".map > :not(:first-child), .map::after, .page > :not(.map) { opacity: 0 !important }",
@@ -164,13 +164,26 @@ test("nothing folds on leaving halfway through the flight", async ({ page }) => 
   await expectNoFold(page, area, 50, 1500);
 });
 
-for (const area of AREAS) {
-  test(`nothing of the far side is seen over the near one on leaving ${area}`, async ({ page }) => {
-    await open(page, area);
+const WAYS = ["explore", "locate", "reverse"] as const;
+
+for (const [index, area] of AREAS.entries()) {
+  // The three ways leave with the same flight, so each one takes two areas.
+  const way = WAYS[index % WAYS.length]!;
+
+  test(`nothing of the far side is seen over the near one on leaving ${way} in ${area}`, async ({
+    page,
+  }) => {
+    await open(page, area, way);
     await page.locator(".start-card .action:not(.action-quiet)").click();
     await expect(page.locator(".map[data-bounds]")).toBeAttached();
     await stopClock(page);
     await button(page, "Leave").click();
+
+    // A game asks first.
+    if (way !== "explore") {
+      await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
+    }
+
     await expectNoFold(page, area, 300, 1700);
   });
 

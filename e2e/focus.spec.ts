@@ -84,8 +84,18 @@ test("the ring of the focus is whole on every button of every panel", async ({ p
   await button(page, "Play").press("Enter");
   await expect(page.locator(".map[data-bounds]")).toBeAttached();
   expect(await cutRings(page, ".panel")).toEqual([]);
-  await button(page, "Leave").press("Enter");
-  await page.getByRole("dialog").getByRole("button", { name: "Leave" }).press("Enter");
+
+  for (let question = 1; question <= 10; question += 1) {
+    await expect(page.getByText(`Capital ${question} of 10`)).toBeVisible();
+    await page.keyboard.press("1");
+    // Before, it would be a double tap.
+    await page.waitForTimeout(400);
+    await page.locator(".panel output + .action").press("Enter");
+  }
+
+  await expect(page.locator(".result-card")).toBeVisible();
+  expect(await cutRings(page, ".result-card")).toEqual([]);
+  await page.locator(".result-card").getByRole("button").last().press("Enter");
 
   await page.getByText("Explore", { exact: true }).click();
   await button(page, "Explore").press("Enter");
