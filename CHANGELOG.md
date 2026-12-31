@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-31
+
+Three more ways to play, your progress saved in the browser, and layers for the map.
+
 ### Added
 
 - Explore, a way to learn before playing: tap a country, or find it by its name or its capital, and see its flag, capital, continent and population.
@@ -87,7 +91,8 @@ The game, written again from scratch, and the first version of it that can be pl
 
 The original game: find 16 European cities on an unlabelled Google map with a budget of 1500 km.
 
-[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/ajmasia/cities-quiz/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ajmasia/cities-quiz/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ajmasia/cities-quiz/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/ajmasia/cities-quiz/tree/v1.0.0
