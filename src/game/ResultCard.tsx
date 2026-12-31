@@ -18,7 +18,7 @@ export function ResultCard({ text, language, game, onPlayAgain }: Props) {
   useEffect(() => title.current?.focus(), []);
 
   return (
-    <section className="card">
+    <section className="card result-card">
       <h2 ref={title} tabIndex={-1}>
         {outcomeOf(game) === "won" ? text.won : text.lost}
       </h2>

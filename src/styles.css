@@ -585,6 +585,13 @@ button {
   .sources {
     inset: auto 1.25rem 1.25rem auto;
   }
+
+  /* The globe starts at 42% of the width. */
+  .map > .result-card {
+    inset: 0 auto 0 6vw;
+    width: min(24rem, 34vw);
+    margin: auto 0;
+  }
 }
 
 @media (max-width: 56.24rem) {
