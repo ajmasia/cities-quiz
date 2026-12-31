@@ -94,8 +94,8 @@ export const exceptions: Readonly<Record<string, CapitalException>> = {
   NR: {
     accepted: [],
     note: {
-      en: "Nauru has no official capital. Yaren is the district where its parliament and government are.",
-      es: "Nauru no tiene capital oficial. Yaren es el distrito donde están su Parlamento y su Gobierno.",
+      en: "Naoero, called Nauru until 2026, has no official capital. Yaren is the district where its parliament and government are.",
+      es: "Naoero, llamado Nauru hasta 2026, no tiene capital oficial. Yaren es el distrito donde están su Parlamento y su Gobierno.",
     },
   },
   PS: {
@@ -115,7 +115,7 @@ export const exceptions: Readonly<Record<string, CapitalException>> = {
     accepted: [{ name: { en: "Lobamba", es: "Lobamba" }, longitude: 31.2064, latitude: -26.4465 }],
     note: {
       en: "Mbabane is the administrative capital. Lobamba, the seat of the monarchy and of parliament, is also accepted.",
-      es: "Babane es la capital administrativa. También se acepta Lobamba, la sede de la monarquía y del Parlamento.",
+      es: "Mbabane es la capital administrativa. También se acepta Lobamba, la sede de la monarquía y del Parlamento.",
     },
   },
   TZ: {

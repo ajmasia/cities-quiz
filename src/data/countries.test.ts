@@ -60,6 +60,13 @@ test.each(countries)("the capital of $name.en is where GeoNames places it", (cou
   expect(distanceKm(country.capital, reference!)).toBeLessThanOrEqual(MAX_DISTANCE_KM);
 });
 
+test("Naoero and Esuatini have the names that the owner chose", () => {
+  const nameOf = (code: string) => countries.find((country) => country.code === code)?.name;
+
+  expect(nameOf("NR")).toEqual({ en: "Naoero", es: "Naoero" });
+  expect(nameOf("SZ")).toEqual({ en: "Eswatini", es: "Esuatini" });
+});
+
 describe("exceptions", () => {
   const document = readFileSync("docs/data.md", "utf8");
 

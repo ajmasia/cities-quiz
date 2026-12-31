@@ -2115,8 +2115,8 @@
     "code": "NR",
     "continent": "oceania",
     "name": {
-      "en": "Nauru",
-      "es": "Nauru"
+      "en": "Naoero",
+      "es": "Naoero"
     },
     "capital": {
       "name": {
@@ -2676,12 +2676,12 @@
     "continent": "africa",
     "name": {
       "en": "Eswatini",
-      "es": "Suazilandia"
+      "es": "Esuatini"
     },
     "capital": {
       "name": {
         "en": "Mbabane",
-        "es": "Babane"
+        "es": "Mbabane"
       },
       "longitude": 31.1333,
       "latitude": -26.3167

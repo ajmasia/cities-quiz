@@ -32,7 +32,10 @@ const CAPITALS: Record<string, string> = {
   ZA: "Q3926",
 };
 
-/** Where Wikidata's label is not the everyday name or, in Spanish, the one that the RAE recommends. */
+/**
+ * Where Wikidata's label is not the everyday name or, in Spanish, the one that the RAE recommends.
+ * Naoero and Esuatini are exceptions, which docs/data.md explains.
+ */
 const NAMES: Record<string, { country?: Names; capital?: Names }> = {
   AE: { capital: { es: "Abu Dabi" } },
   CN: { country: { en: "China", es: "China" } },
@@ -42,9 +45,9 @@ const NAMES: Record<string, { country?: Names; capital?: Names }> = {
   IN: { capital: { es: "Nueva Deli" } },
   LK: { capital: { es: "Sri Jayawardenepura Kotte" } },
   NL: { country: { en: "Netherlands", es: "Países Bajos" } },
-  NR: { capital: { en: "Yaren" } },
+  NR: { country: { en: "Naoero", es: "Naoero" }, capital: { en: "Yaren" } },
   PG: { capital: { es: "Port Moresby" } },
-  SZ: { capital: { es: "Babane" } },
+  SZ: { country: { es: "Esuatini" } },
 };
 
 type Names = Partial<Record<"en" | "es", string>>;
