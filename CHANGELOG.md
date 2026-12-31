@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-31
+
+The capitals of the whole world, with a new look, sounds and a panel that says how to play.
+
 ### Added
 
 - A new look: a globe that turns at the start, a flight to the map, and a map that fills the screen with everything else floating over it.
@@ -13,7 +17,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The sources of the data and the code, at the foot of the start.
 - How to play: a panel with the rules, the colours and the keys, on the start and during a game.
 - Distances to choose in that panel: how near a right guess is, and the most that a miss takes.
-
 - Play in Africa, America, Asia, Europe, Oceania or the whole world, with 300 km per capital outside Europe.
 - The data of the 195 countries of the world, with their borders in detail.
 - Soft sounds for the pin, a hit, a miss, winning and losing, with a button to mute them that the game remembers.
@@ -62,6 +65,7 @@ The game, written again from scratch, and the first version of it that can be pl
 
 The original game: find 16 European cities on an unlabelled Google map with a budget of 1500 km.
 
-[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/ajmasia/cities-quiz/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/ajmasia/cities-quiz/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ajmasia/cities-quiz/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/ajmasia/cities-quiz/tree/v1.0.0
