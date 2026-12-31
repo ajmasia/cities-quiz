@@ -20,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The first 50 km are free in both difficulties, and a miss takes the kilometres beyond them, 500 at most. Easy only adds the name of the country.
 - The game is always dark.
 - The map can be dragged at any zoom.
-- CI runs the browser tests on four machines at the same time.
+- CI runs one short browser test on one machine. The whole suite runs on a computer before a pull request.
 
 ### Fixed
 

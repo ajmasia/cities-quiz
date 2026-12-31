@@ -27,64 +27,24 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      # It builds the game first. The whole suite runs on a computer: with no graphics card it is slow.
+      - run: npm run test:e2e -- --grep @smoke
       - uses: actions/upload-artifact@v7
+        if: failure()
         with:
-          name: dist
-          path: dist
-          if-no-files-found: error
-      # The build that gets published is the one the browser tests use.
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
+      # The build that gets published is the one the browser test has just used.
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
         with:
           path: dist
 
-  browser:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      # One run shows every failure.
-      fail-fast: false
-      matrix:
-        project: [desktop, phone]
-        shard: [1, 2]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - uses: actions/download-artifact@v8
-        with:
-          name: dist
-          path: dist
-      # Fully parallel, a shard takes half of the tests and not half of the files.
-      - run: npm run test:e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2 --fully-parallel
-        env:
-          E2E_BUILT: "true"
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report-${{ matrix.project }}-${{ matrix.shard }}
-          path: playwright-report
-
   publish:
     if: github.event_name == 'push'
-    needs: [checks, browser]
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
