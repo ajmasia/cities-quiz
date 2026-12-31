@@ -286,6 +286,14 @@ button {
   flex-direction: column;
 }
 
+.result-card p {
+  margin-bottom: 0;
+}
+
+.result-card .action {
+  align-self: center;
+}
+
 .result-card ul {
   min-height: 4rem;
   overflow-y: auto;
