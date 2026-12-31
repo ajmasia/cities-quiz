@@ -169,7 +169,9 @@ test("a player who runs out of kilometres loses and sees what to review", async 
   await startGame(page);
 
   const { capital, name } = await asked(page);
-  const iceland = europe.find(({ code }) => code === "IS")!.capital;
+  const [iceland, cyprus] = ["IS", "CY"].map((code) =>
+    europe.find((country) => country.code === code)!,
+  );
 
   // The pin moves from the capital to the other side of the map before it is confirmed.
   await tap(page, capital);
@@ -191,7 +193,8 @@ test("a player who runs out of kilometres loses and sees what to review", async 
 
   while (await button(page, "Next").isVisible()) {
     await goOn(page, "Next");
-    await tap(page, iceland);
+    // The game can also ask for the one that is tapped to miss.
+    await tap(page, ((await asked(page)) === iceland ? cyprus : iceland)!.capital);
     await expectSounds(page, "pin");
     await button(page, "Confirm").click();
     await expectSounds(page, (await button(page, "Next").isVisible()) ? "wrong" : "lost");
