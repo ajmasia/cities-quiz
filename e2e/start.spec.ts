@@ -13,6 +13,31 @@ test("the start page shows the game's name and fits the screen", async ({ page }
   expect(overflow).toBe(0);
 });
 
+test("the text under the title takes one line, no wider than the logo and the name", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("./");
+
+  const sizes = isMobile ? [360, 412, 600] : [900, 1280, 1920];
+
+  for (const language of ["English", "Español"]) {
+    await page.getByRole("button", { name: language }).click();
+
+    for (const width of sizes) {
+      await page.setViewportSize({ width, height: 850 });
+
+      const logo = (await page.locator(".brand img").boundingBox())!;
+      const name = (await page.locator(".brand h1").boundingBox())!;
+      const line = (await page.locator(".title p").boundingBox())!;
+
+      expect(line.height).toBeLessThan(30);
+      expect(line.x).toBeGreaterThanOrEqual(logo.x);
+      expect(line.x + line.width).toBeLessThanOrEqual(name.x + name.width);
+    }
+  }
+});
+
 test("every file the page asks for is found", async ({ page }) => {
   const failed: string[] = [];
 

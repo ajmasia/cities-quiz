@@ -25,7 +25,7 @@ const areas: Record<Language, Record<Area, string>> = {
 const en = {
   area: "Area",
   areas: areas.en,
-  tagline: "Learn the capitals of the world by placing them on a map.",
+  tagline: "Learn the capitals of the world",
   language: "Language",
   sound: "Sound",
   map: (area: string) =>
@@ -148,7 +148,7 @@ export const messages: Record<Language, Messages> = {
   es: {
     area: "Zona",
     areas: areas.es,
-    tagline: "Aprende las capitales del mundo situándolas en un mapa.",
+    tagline: "Aprende las capitales del mundo",
     language: "Idioma",
     sound: "Sonido",
     map: (area) =>

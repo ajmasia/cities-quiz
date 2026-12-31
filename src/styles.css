@@ -178,9 +178,12 @@ button {
   background-clip: text;
 }
 
+/* In one line, and no wider than the logo and the name. */
 .title p {
-  max-width: 24rem;
-  margin: 0.5rem auto 0;
+  width: fit-content;
+  margin: 0.25rem auto 0;
+  font-size: clamp(0.8125rem, 3.4vw, 1rem);
+  white-space: nowrap;
 }
 
 .settings {

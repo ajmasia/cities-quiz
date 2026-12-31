@@ -3,8 +3,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { App } from "./App";
 
-const spanish = "Aprende las capitales del mundo situándolas en un mapa.";
-const english = "Learn the capitals of the world by placing them on a map.";
+const spanish = "Aprende las capitales del mundo";
+const english = "Learn the capitals of the world";
 
 beforeEach(() => {
   // jsdom has no WebGL, so every test here also draws the page without a map.
