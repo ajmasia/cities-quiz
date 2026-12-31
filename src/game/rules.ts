@@ -20,17 +20,14 @@ export function rulesOf(text: Messages, language: Language, { free, most }: Dist
 export function reviewOf(
   text: Messages,
   language: Language,
-  { free }: Distances,
   { progress, area, today }: { progress: Progress; area: Area; today: Day },
 ): { hint: string; canStart: boolean } {
   const due = dueCountries(progress, area, today).length;
 
   if (due > 0) {
-    const amount = due > REVIEW_SIZE ? [text.reviewFirst(REVIEW_SIZE)] : [];
+    const hint = due > REVIEW_SIZE ? text.reviewMany(due, REVIEW_SIZE) : text.reviewDue(due);
 
-    const hint = [text.reviewDue(due), ...amount, text.reviewRules(free.toLocaleString(language))];
-
-    return { hint: hint.join(" "), canStart: true };
+    return { hint, canStart: true };
   }
 
   const next = nextDay(progress, area, today);

@@ -101,16 +101,15 @@ const en = {
   reverse: "Reverse",
   review: "Review",
   reviewDue: (due: number) =>
-    due === 1 ? "1 capital is due here today." : `${due} capitals are due here today.`,
-  reviewFirst: (most: number) => `This game asks the ${most} most overdue.`,
-  reviewRules: (free: string) =>
-    `Answer on the map: within ${free} km is right. There are no kilometres to lose.`,
-  reviewLater: (day: string) =>
-    `Nothing is due here today. The next capital comes back ${day}. You can play the other ways until then.`,
+    due === 1
+      ? "One capital is due today, with no kilometres to lose."
+      : `${due} capitals are due today, with no kilometres to lose.`,
+  reviewMany: (due: number, most: number) =>
+    `${due} capitals are due today. You get the ${most} most overdue, with no kilometres to lose.`,
+  reviewLater: (day: string) => `Nothing is due today. The next capital comes back ${day}.`,
   tomorrow: "tomorrow",
   onDay: (day: string) => `on ${day}`,
-  reviewEmpty:
-    "You have not played here yet. Play Locate or Reverse, and its capitals will come back here when it is time to review them.",
+  reviewEmpty: "You have not played here yet. Start with Locate or Reverse.",
   notKept:
     "This browser is not saving your progress: you will lose it when you close or reload the page.",
   reviewGoal:
@@ -265,17 +264,14 @@ export const messages: Record<Language, Messages> = {
     review: "Repasar",
     reviewDue: (due) =>
       due === 1
-        ? "Hoy te toca repasar 1 capital aquí."
-        : `Hoy te toca repasar ${due} capitales aquí.`,
-    reviewFirst: (most) => `En esta partida salen las ${most} más atrasadas.`,
-    reviewRules: (free) =>
-      `Responde en el mapa: a ${free} km o menos, aciertas. Aquí no se pierden kilómetros.`,
-    reviewLater: (day) =>
-      `Hoy no te toca repasar nada aquí. La próxima capital vuelve ${day}. Mientras, puedes jugar de las otras formas.`,
+        ? "Hoy te toca una capital, sin perder kilómetros."
+        : `Hoy te tocan ${due} capitales, sin perder kilómetros.`,
+    reviewMany: (due, most) =>
+      `Hoy te tocan ${due} capitales. Salen las ${most} más atrasadas, sin perder kilómetros.`,
+    reviewLater: (day) => `Hoy no te toca ninguna. La próxima capital vuelve ${day}.`,
     tomorrow: "mañana",
     onDay: (day) => `el ${day}`,
-    reviewEmpty:
-      "Aún no has jugado en esta zona. Juega a Localizar o a Adivinar, y sus capitales volverán aquí cuando toque repasarlas.",
+    reviewEmpty: "Aún no has jugado aquí. Empieza por Localizar o Adivinar.",
     notKept: "Este navegador no guarda tu progreso: lo perderás al cerrar o recargar la página.",
     reviewGoal:
       "Repasar vuelve a preguntar las capitales que ya has jugado, cuando toca. Salen hasta 10, primero las más atrasadas, y ganas si aciertas al menos 7 de cada 10.",

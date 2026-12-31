@@ -69,7 +69,8 @@ async function leave(page: Page) {
   await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
 }
 
-const choose = (page: Page, way: string) => page.getByText(way, { exact: true }).click();
+const choose = (page: Page, option: string) =>
+  page.locator(".start-card label").getByText(option, { exact: true }).click();
 
 test("the answers of a game left halfway are saved, and Review asks them when they are due", async ({
   page,
@@ -100,7 +101,7 @@ test("the answers of a game left halfway are saved, and Review asks them when th
   expect(await saved(page)).toEqual(played);
 
   await choose(page, "Review");
-  await expect(card(page)).toContainText("Nothing is due here today");
+  await expect(card(page)).toContainText("Nothing is due today");
   await expect(card(page)).toContainText("comes back tomorrow");
   await expect(card(page).getByRole("button", { name: "Review" })).toBeDisabled();
 
@@ -110,7 +111,7 @@ test("the answers of a game left halfway are saved, and Review asks them when th
 
   const total = Object.keys(played).length;
 
-  await expect(card(page)).toContainText(`${total} capitals are due here today.`);
+  await expect(card(page)).toContainText(`${total} capitals are due today`);
   await card(page).getByRole("button", { name: "Review" }).click();
 
   for (let question = 1; question <= total; question += 1) {
@@ -127,7 +128,7 @@ test("the answers of a game left halfway are saved, and Review asks them when th
   await expect(page.getByText(`${total - 1} of ${total} capitals right`)).toBeVisible();
   await expect(page.locator(".result-card")).not.toContainText("km left");
   await button(page, "Play again").click();
-  await expect(card(page)).toContainText("Nothing is due here today");
+  await expect(card(page)).toContainText("Nothing is due today");
 });
 
 test("a review asks the ten most overdue of its area, and seven right win", async ({ page }) => {
@@ -136,8 +137,7 @@ test("a review asks the ten most overdue of its area, and seven right win", asyn
 
   await openWith(page, { ...capitals, JP: memory(-90), ZZ: memory(-99) });
   await choose(page, "Review");
-  await expect(card(page)).toContainText("12 capitals are due here today.");
-  await expect(card(page)).toContainText("This game asks the 10 most overdue.");
+  await expect(card(page)).toContainText("12 capitals are due today. You get the 10 most overdue");
   await card(page).getByRole("button", { name: "Review" }).click();
 
   const expected = europe.toReversed().slice(0, 10);
@@ -150,6 +150,34 @@ test("a review asks the ten most overdue of its area, and seven right win", asyn
 
   await expect(page.getByRole("heading", { name: "You won!" })).toBeFocused();
   await expect(page.getByText("7 of 10 capitals right")).toBeVisible();
+});
+
+test("what there is to review takes two lines at most on a phone", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the size is set here");
+  await page.setViewportSize({ width: 375, height: 553 });
+
+  const all = Object.fromEntries(countries.map(({ code }) => [code, memory(0)]));
+  // Wednesday, 20 January: one of the longest days to write.
+  const later = { FR: memory(20, { steps: 5 }) };
+
+  for (const capitals of [all, { FR: memory(0) }, later, {}]) {
+    await openWith(page, capitals);
+
+    for (const language of ["en", "es"] as const) {
+      const text = messages[language];
+
+      await button(page, languageNames[language]).click();
+      await choose(page, text.review);
+      await choose(page, text.areas.world);
+
+      const hint = page.locator(".start-card p");
+      const lines = await hint.evaluate(
+        (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
+      );
+
+      expect(Math.round(lines), (await hint.textContent())!).toBeLessThanOrEqual(2);
+    }
+  }
 });
 
 test("the panel tells what is learned and due, and deletes it with the keyboard alone", async ({

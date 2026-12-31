@@ -297,7 +297,7 @@ export function App() {
           <StartCard
             text={text}
             rules={rulesOf(text, language, distances)}
-            review={reviewOf(text, language, distances, { ...progress, area })}
+            review={reviewOf(text, language, { ...progress, area })}
             isKept={progress.isKept}
             way={way}
             onWay={setWay}
