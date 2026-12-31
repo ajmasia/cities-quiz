@@ -259,6 +259,7 @@ button {
   height: fit-content;
   max-height: calc(100% - 3rem);
   overflow-y: auto;
+  scroll-padding: 0.5rem;
   margin: auto;
   padding: 1.25rem;
   border-radius: 1.5rem;
@@ -444,9 +445,15 @@ button {
   position: absolute;
 }
 
+/* It is as large as its choice, so that a panel scrolls until all of it is in view. */
 .choice input {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
+  pointer-events: none;
 }
 
 .choice span {
@@ -491,13 +498,13 @@ button {
 .guide .scroller {
   flex: 1;
   min-width: 0;
-  margin: 0.75rem 0.25rem 0.75rem 0;
+  margin: 0.25rem 0.25rem 0.75rem 0;
   padding: 0 1rem 0.5rem 1.25rem;
-  /* What takes the focus does not stay under the title. */
-  scroll-padding-top: 4rem;
+  /* What takes the focus does not stay under the title, and the ring under the last button is whole. */
+  scroll-padding: 4.5rem 0 0.5rem;
 }
 
-/* The way out stays in view while the rest scrolls. */
+/* The way out stays in view while the rest scrolls, with room over it for the ring of its focus. */
 .card .guide-head {
   position: sticky;
   z-index: 1;
@@ -506,7 +513,7 @@ button {
   align-items: center;
   justify-content: space-between;
   margin: 0 -1rem 0 -1.25rem;
-  padding: 0 0.5rem 0.5rem 1.25rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
   background: #0b2636;
 }
 

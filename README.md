@@ -160,10 +160,16 @@ The browser tests, `npm run logo` and `npm run data:relief` need Chromium once: 
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/`               | The game, with its unit tests next to the code: `game/` for the rules and the screens, `explore/`, `map/`, `data/` for the countries and `i18n/` for the languages |
 | `e2e/`               | The browser tests                                                                                                                                                  |
-| `scripts/`           | What `npm run logo` and the `data:*` commands run                                                                                                                  |
+| `scripts/`           | What `npm run logo` and the `data:*` commands run, and the change to MapLibre                                                                                      |
 | `public/`            | Files published as they are: the icons, the flags, the relief and the web manifest                                                                                 |
 | `docs/`              | How the data is made, the images of this page and the record of the 2018 game                                                                                      |
 | `.github/workflows/` | The [CI workflow](./.github/workflows/ci.yml): checks and publishes                                                                                                |
+
+### Updating MapLibre
+
+Vite changes one line of MapLibre's shader, in development and in the build, so that the far side of the globe is not
+seen while it becomes a map. When a new version of MapLibre has another line there, the unit tests and the build stop:
+[`scripts/hide-far-side.ts`](./scripts/hide-far-side.ts) explains what it does.
 
 ### Publishing
 

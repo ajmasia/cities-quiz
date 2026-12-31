@@ -5,7 +5,7 @@ import { exceptions } from "../src/data/exceptions";
 import { DEFAULT_DISTANCES } from "../src/game/distances";
 import { newGame } from "../src/game/locate";
 import { sounds, type Sound } from "../src/sound/sounds";
-import { button, tap } from "./page";
+import { button, expectNoJumpFromFar, tap } from "./page";
 
 const europe = countriesOf("europe");
 const oceania = countriesOf("oceania");
@@ -288,6 +288,21 @@ test("a guess in Fiji from beyond the 180th meridian goes the short way", async 
   // The pin is at the right of the capital, and not on the other side of the world.
   expect(to.x).toBeGreaterThan(from.x);
   expect(to.x - from.x).toBeLessThan(page.viewportSize()!.width);
+});
+
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("the map goes from the answer about Russia to the next question with no jump", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.clock.install();
+    await page.goto("./");
+    await expect(button(page, "Play")).toBeVisible();
+    await startGameWith(page, "RU", "Play");
+    await expectNoJumpFromFar(page, isMobile);
+  });
 });
 
 test("the browser's own zoom keys place no pin", async ({ page }) => {

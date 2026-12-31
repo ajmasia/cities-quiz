@@ -21,6 +21,12 @@ const RUN_UP = 0.75;
  */
 const EXTRA_RUN_UP = 0.4;
 
+/**
+ * How flat the world is when it leaves the map. With nothing of a globe, MapLibre would cut its tiles
+ * for a flat map, in pieces so large that they cross the globe.
+ */
+const ALMOST_FLAT = 0.999;
+
 /** What the globe looks at when nobody has moved it. */
 const LATITUDE = 22;
 
@@ -167,7 +173,7 @@ export function turnGlobe(world: World, { isFirst, size, isHeld, onRound }: Glob
 
   // Back from a game, it is a globe again after one step back. A flight left halfway has bent the map
   // in part, and it goes on from there.
-  const flat = flatness(world);
+  const flat = Math.min(flatness(world), ALMOST_FLAT);
   const round = world.getZoom() - RUN_UP / 2;
 
   if (flat > 0) bendBetween(world, round, round + RUN_UP / 2 / flat);

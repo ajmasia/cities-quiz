@@ -21,6 +21,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The name of the game is under the logo while it loads.
 - The lists have a thin scroll bar in the colours of the game, seen only while they scroll.
 
+### Fixed
+
+- Nothing of the far side of the globe is seen over the near one while it becomes a map, or a map becomes it.
+- The map goes to the next question from where the answer left it, with no jump.
+- The ring that marks a button with the focus is whole in How to play.
+
 ## [2.1.0] - 2026-12-31
 
 The capitals of the whole world, with a new look, sounds and a panel that says how to play.
