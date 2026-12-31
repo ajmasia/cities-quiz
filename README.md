@@ -118,8 +118,8 @@ The browser tests and `npm run logo` need Chromium once: `npx playwright install
 
 ### Publishing
 
-Every merge to `master` publishes the game. CI publishes the same build its browser tests used, and only when every
-check has passed.
+Every merge to `master` publishes the game. CI builds it once, tests that build on four machines at the same time (desktop and
+phone, in two parts each), and publishes it only when every check has passed.
 
 ## Data
 
