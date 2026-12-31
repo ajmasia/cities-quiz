@@ -18,6 +18,8 @@ interface Props {
   total: number;
   /** How the game goes: the kilometres left of the ones at the start, or the right answers. */
   tally: { left: number; budget: number } | { right: number };
+  /** Whether the answers given are saved, so that leaving does not lose them. */
+  isKept: boolean;
   onLeave: () => void;
   onHelp: () => void;
   /** What goes beside the button to leave. */
@@ -33,6 +35,7 @@ export function QuestionBar({
   current,
   total,
   tally,
+  isKept,
   onLeave,
   onHelp,
   children,
@@ -77,7 +80,7 @@ export function QuestionBar({
         {difficulty === "easy" && <small>{country.name[language]}</small>}
       </h1>
       <dialog ref={dialog} className="card" aria-labelledby="leave-question">
-        <p id="leave-question">{text.leaveQuestion}</p>
+        <p id="leave-question">{isKept ? text.leaveQuestion : text.leaveUnkept}</p>
         <form method="dialog">
           <button type="submit" className="action">
             {text.stay}

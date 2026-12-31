@@ -86,7 +86,10 @@ test("the answers of a game left halfway are saved, and Review asks them when th
 
   const missed = await place(page, false);
 
-  await leave(page);
+  expect((await saved(page))[missed.code]).toMatchObject({ steps: 0, due: TODAY + 1 });
+  await button(page, "Leave").click();
+  await expect(page.getByRole("dialog")).toContainText("The answers you have given still count.");
+  await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
   await choose(page, "Reverse");
   await button(page, "Play").click();
   await expect(page.locator(".choices button")).toHaveCount(4);
@@ -95,8 +98,13 @@ test("the answers of a game left halfway are saved, and Review asks them when th
   await expect(page.getByRole("status")).toContainText(/Right!|Missed\./);
 
   const played = await saved(page);
+  const answered = await page.getByRole("status").textContent();
+  const reversed = countries.find(({ capital, name }) =>
+    answered!.includes(` ${capital.name.en}, ${name.en}`),
+  )!;
 
-  expect(played[missed.code]).toMatchObject({ steps: 0, due: TODAY + 1 });
+  // It can be one of the two before, and any answer brings it back the next day.
+  expect(played[reversed.code]).toMatchObject({ due: TODAY + 1 });
   await page.reload();
   expect(await saved(page)).toEqual(played);
 
@@ -152,6 +160,51 @@ test("a review asks the ten most overdue of its area, and seven right win", asyn
   await expect(page.getByText("7 of 10 capitals right")).toBeVisible();
 });
 
+test("a whole review is started and played with the keyboard alone", async ({ page }) => {
+  await openWith(page, { FR: memory(0), ES: memory(-1), JP: memory(0) });
+  await page.getByRole("radio", { name: "Locate" }).focus();
+
+  for (let times = 0; times < 3; times += 1) await page.keyboard.press("ArrowRight");
+
+  await expect(page.getByRole("radio", { name: "Review" })).toBeChecked();
+  await expect(card(page).getByRole("status")).toContainText("2 capitals are due today");
+
+  // The area, How to play and Review.
+  for (let times = 0; times < 3; times += 1) await page.keyboard.press("Tab");
+
+  await expect(card(page).getByRole("button", { name: "Review" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  for (const code of ["ES", "FR"]) {
+    await expect(page.getByRole("region", { name: "Map: Europe" })).toBeFocused();
+    expect((await asked(page)).code).toBe(code);
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".map-pin")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status")).toContainText(/Right!|Missed\./);
+    await expect(page.getByRole("button", { name: /Next|See the result/ })).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+
+  await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
+  await expect(page.getByText(/^\d of 2 capitals right$/)).toBeVisible();
+  await expect(async () => {
+    await page.keyboard.press("Tab");
+    await expect(button(page, "Play again")).toBeFocused({ timeout: 100 });
+  }).toPass();
+  await page.keyboard.press("Enter");
+  await expect(card(page)).toBeFocused();
+  await expect(card(page)).toContainText("Nothing is due today");
+});
+
+test("a start left in view past midnight knows the new day", async ({ page }) => {
+  await openWith(page, { FR: memory(1) });
+  await setDay(page, 1);
+  await choose(page, "Review");
+  await expect(card(page).getByRole("status")).toContainText("One capital is due today");
+  await expect(card(page).getByRole("button", { name: "Review" })).toBeEnabled();
+});
+
 test("what there is to review takes two lines at most on a phone", async ({ page, isMobile }) => {
   test.skip(isMobile, "the size is set here");
   await page.setViewportSize({ width: 375, height: 553 });
@@ -170,7 +223,7 @@ test("what there is to review takes two lines at most on a phone", async ({ page
       await choose(page, text.review);
       await choose(page, text.areas.world);
 
-      const hint = page.locator(".start-card p");
+      const hint = page.locator(".start-card output");
       const lines = await hint.evaluate(
         (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
       );
@@ -239,7 +292,9 @@ test("a browser that saves nothing plays every way, and says so", async ({ page 
   await page.goto("./");
   await button(page, "Play").click();
   await place(page, true);
-  await leave(page);
+  await button(page, "Leave").click();
+  await expect(page.getByRole("dialog")).toContainText("You will lose it.");
+  await page.getByRole("dialog").getByRole("button", { name: "Leave" }).click();
   await choose(page, "Reverse");
   await button(page, "Play").click();
   await expect(page.locator(".choices button")).toHaveCount(4);

@@ -83,6 +83,12 @@ export function App() {
     setScreen("question");
   }
 
+  /** The day may have changed during a game, or with the start in view. */
+  function openStart() {
+    progress.readDay();
+    setScreen("start");
+  }
+
   function review() {
     const due = dueCountries(progress.progress, area, progress.readDay());
 
@@ -221,7 +227,8 @@ export function App() {
           text={text}
           language={language}
           {...bar}
-          onLeave={() => setScreen("start")}
+          isKept={progress.isKept}
+          onLeave={openStart}
           onHelp={openGuide}
         >
           {soundButton}
@@ -253,7 +260,7 @@ export function App() {
           area={area}
           chosen={chosen}
           onChoose={setChosen}
-          onLeave={() => setScreen("start")}
+          onLeave={openStart}
         >
           {soundButton}
         </Explore>
@@ -300,9 +307,15 @@ export function App() {
             review={reviewOf(text, language, { ...progress, area })}
             isKept={progress.isKept}
             way={way}
-            onWay={setWay}
+            onWay={(next) => {
+              progress.readDay();
+              setWay(next);
+            }}
             area={area}
-            onArea={setArea}
+            onArea={(next) => {
+              progress.readDay();
+              setArea(next);
+            }}
             onHelp={openGuide}
             takesFocus={hasLeftStart || hasEntered}
             onPlay={(amount, difficulty) => {
@@ -327,7 +340,7 @@ export function App() {
             total={game.questions.length}
             left={game.left}
             missed={game.guesses.filter(({ isRight }) => !isRight)}
-            onPlayAgain={() => setScreen("start")}
+            onPlayAgain={openStart}
           />
         )}
         {screen === "result" && reverse && (
@@ -338,7 +351,7 @@ export function App() {
             right={rightAnswers(reverse)}
             total={reverse.questions.length}
             missed={reverse.answers.filter(({ isRight }) => !isRight)}
-            onPlayAgain={() => setScreen("start")}
+            onPlayAgain={openStart}
           />
         )}
       </WorldMap>

@@ -177,7 +177,8 @@ const en = {
   missed: "The ones to review",
   playAgain: "Play again",
   leave: "Leave",
-  leaveQuestion: "Leave this game? You will lose it.",
+  leaveQuestion: "Leave this game? The answers you have given still count.",
+  leaveUnkept: "Leave this game? You will lose it.",
   stay: "Keep playing",
 };
 
@@ -339,7 +340,8 @@ export const messages: Record<Language, Messages> = {
     missed: "Las que toca repasar",
     playAgain: "Jugar otra vez",
     leave: "Salir",
-    leaveQuestion: "¿Salir de esta partida? La perderás.",
+    leaveQuestion: "¿Salir de esta partida? Lo que ya has respondido cuenta.",
+    leaveUnkept: "¿Salir de esta partida? La perderás.",
     stay: "Seguir jugando",
   },
 };

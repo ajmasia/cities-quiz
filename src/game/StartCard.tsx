@@ -92,12 +92,15 @@ export function StartCard({
           </Option>
         ))}
       </Choice>
-      {way === "explore" && <p>{text.exploreHint}</p>}
-      {way === "review" && (
-        <p>
-          {review.hint} {!isKept && <strong className="not-kept">{text.notKept}</strong>}
-        </p>
-      )}
+      {/* It is always here, so that a screen reader says what comes to it. */}
+      <output>
+        {way === "explore" && text.exploreHint}
+        {way === "review" && (
+          <>
+            {review.hint} {!isKept && <strong className="not-kept">{text.notKept}</strong>}
+          </>
+        )}
+      </output>
       {(way === "locate" || way === "reverse") && (
         <>
           <Choice legend={text.capitals}>
