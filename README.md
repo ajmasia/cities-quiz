@@ -38,7 +38,7 @@ Find the capitals of Africa, America, Asia, Europe, Oceania or the whole world o
 Each country asked takes a colour: green for a right guess, and yellow, orange or red the further the pin was. By the end
 the map shows what you know and what to review.
 
-**Explore** is the other choice of the start, to learn before playing. Tap a country, or the point of its capital, and a
+**Explore** is another choice of the start, to learn before playing. Tap a country, or the point of its capital, and a
 card shows its flag, capital, continent and population. The search at the top lists the countries of the area by name or
 capital, accents or not, and works with the keyboard alone. There are no kilometres to lose.
 

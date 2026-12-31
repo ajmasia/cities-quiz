@@ -5,7 +5,7 @@ import { exceptions } from "../src/data/exceptions";
 import { newReverse } from "../src/game/reverse";
 import type { Language } from "../src/i18n/language";
 import { languageNames, messages } from "../src/i18n/messages";
-import { boundsOf, button, placer } from "./page";
+import { boundsOf, button, placer, tap } from "./page";
 
 const choices = (page: Page) => page.locator(".choices button");
 const answer = (page: Page) => page.getByRole("status");
@@ -279,6 +279,17 @@ test("the point is still in view when a phone turns with the map closer", async 
 
   await page.setViewportSize({ width: height, height: Math.min(width, 412) });
   await expectAllInView(page, await asked(page));
+});
+
+test("a tap or Enter on the map answers nothing and places no pin", async ({ page }) => {
+  await prepare(page);
+  await button(page, "Play").click();
+  await tap(page, (await asked(page)).capital);
+  await page.getByRole("region", { name: "Map: Europe" }).press("Enter");
+
+  await expect(page.locator(".map-pin")).toHaveCount(0);
+  await expect(answer(page)).toBeHidden();
+  await expect(choices(page).first()).toBeEnabled();
 });
 
 test("a double tap on a choice skips no answer, and one on Next answers nothing", async ({
