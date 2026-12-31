@@ -55,6 +55,18 @@ test("every capital is in its country, or on its coast", () => {
   expect(lost.map(({ code }) => code)).toEqual(["AO", "SO"]);
 });
 
+test.each(["RU", "FJ"])("%s has no border along the 180th meridian", (code) => {
+  const isOnIt = (place: number[] | undefined) => Math.abs(place?.[0] ?? 0) === 180;
+
+  const cuts = shapes
+    .get(code)
+    ?.flatMap(([outer]) =>
+      outer!.filter((place, index) => isOnIt(place) && isOnIt(outer![index + 1])),
+    );
+
+  expect(cuts).toEqual([]);
+});
+
 test.each(["EH", "TW", "XK", "GL", "PR"])("%s is on the map and is not asked", (code) => {
   expect(shapes.has(code)).toBe(true);
   expect(countries.map((country) => country.code)).not.toContain(code);

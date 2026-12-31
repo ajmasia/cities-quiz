@@ -15,7 +15,7 @@ no licence of their own.
 
 ## Borders
 
-`npm run data:borders` downloads Natural Earth and writes the file again. It changes four things:
+`npm run data:borders` downloads Natural Earth and writes the file again. It changes five things:
 
 - It keeps only the country code. A territory with no ISO code has `null`, and is drawn like the rest.
 - It rounds the coordinates to about 1 km, or 100 m for the smallest shapes, everywhere but in Antarctica, where nobody
@@ -25,6 +25,7 @@ no licence of their own.
   resolution 68/262), the Golan Heights in Syria (Security Council resolution 497), all of Western Sahara is apart from
   Morocco (it is on the list of Non-Self-Governing Territories) and Somaliland is in Somalia. Northern Cyprus is still
   drawn apart from Cyprus.
+- It joins the land of Russia and Fiji that Natural Earth cuts at the 180th meridian, where the game would draw a border.
 
 Territories that are not asked, such as Western Sahara, Kosovo, Taiwan or Greenland, are on the map like the rest.
 
@@ -32,7 +33,7 @@ Territories that are not asked, such as Western Sahara, Kosovo, Taiwan or Greenl
 
 The 195 countries are the 193 members of the United Nations, the Vatican and Palestine: 54 in Africa, 35 in America, 47
 in Asia, 45 in Europe and 14 in Oceania. The continents are the regions of the United Nations, except for Cyprus, which
-is in Europe. The game asks only for Europe for now.
+is in Europe.
 
 `npm run data:capitals` reads Wikidata and writes the file again. The coordinates are those of its item for each capital
 (property `P625`), rounded to about 10 m. The names are its labels, except where they are not the everyday name or, in
