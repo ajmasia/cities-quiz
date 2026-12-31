@@ -32,7 +32,7 @@ const en = {
     `Map: ${area}. Move it with the arrow keys and zoom with plus and minus. In a game, Enter places the pin at the centre and confirms it.`,
   mapReverse: (area: string) =>
     `Map: ${area}. A point marks a capital. Move the map with the arrow keys and zoom with plus and minus.`,
-  mapLoading: "Loading the map…",
+  loading: "Loading the game…",
   enter: "Enter",
   zoomIn: "Zoom in",
   zoomOut: "Zoom out",
@@ -155,7 +155,7 @@ export const messages: Record<Language, Messages> = {
       `Mapa: ${area}. Muévelo con las flechas y cambia el zoom con más y menos. En una partida, Intro pone el pin en el centro y lo confirma.`,
     mapReverse: (area) =>
       `Mapa: ${area}. Un punto marca una capital. Mueve el mapa con las flechas y cambia el zoom con más y menos.`,
-    mapLoading: "Cargando el mapa…",
+    loading: "Cargando el juego…",
     enter: "Entrar",
     zoomIn: "Acercar",
     zoomOut: "Alejar",

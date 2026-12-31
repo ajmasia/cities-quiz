@@ -350,7 +350,7 @@ export function App() {
       <Loader
         isDone={mapState !== "loading"}
         hasSound={hasSound}
-        label={text.mapLoading}
+        label={text.loading}
         enterLabel={text.enter}
         onClear={(hasPressed) => {
           setIsOpen(true);
