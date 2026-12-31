@@ -221,6 +221,8 @@ for (const size of [
 
     for (const area of AREAS) {
       await page.getByText(messages.es.areas[area], { exact: true }).click();
+      // The start goes back to normal after each game.
+      await page.getByText("Fácil", { exact: true }).click();
       await button(page, "Jugar").click();
       await expectAllInView(page, await asked(page, "es"));
 
