@@ -489,10 +489,15 @@ export function WorldMap({
   /** Whether a place is on the part of the map that no panel covers. */
   function isInView({ longitude, latitude }: Position) {
     const { width, height } = fullSize();
-    const point = map.current?.project([longitude, latitude]);
+    const world = map.current;
+
+    if (!world) return false;
+
+    // The map may show it in another turn round the world.
+    const turn = 360 * Math.round((world.getCenter().lng - longitude) / 360);
+    const point = world.project([longitude + turn, latitude]);
 
     return (
-      point !== undefined &&
       point.x > POINT_ROOM &&
       point.x < width - POINT_ROOM &&
       point.y > hud.current.top + POINT_ROOM &&

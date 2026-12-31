@@ -319,6 +319,36 @@ test("the point is still in view when a phone turns with the map closer", async 
   await expectAllInView(page, await asked(page));
 });
 
+test("a phone that turns near Samoa, over the 180th meridian, keeps the map closer", async ({
+  page,
+}) => {
+  await startWith(page, "WS", "oceania");
+  await boundsOf(page);
+
+  const centreOf = async () => {
+    const { x, y, width, height } = (await page.locator(".map-asked").boundingBox())!;
+
+    return [x + width / 2, y + height / 2] as const;
+  };
+
+  await page.mouse.dblclick(...(await centreOf()));
+  await expect(button(page, "Zoom out")).toBeEnabled();
+  await boundsOf(page);
+
+  // To the middle of the map, so that it is still there when the phone turns.
+  const { width, height } = page.viewportSize()!;
+
+  await page.mouse.move(...(await centreOf()));
+  await page.mouse.down();
+  await page.mouse.move(width / 2, height * 0.45, { steps: 5 });
+  await page.mouse.up();
+  await boundsOf(page);
+
+  await page.setViewportSize({ width: height, height: Math.min(width, 412) });
+  await expectAllInView(page, await asked(page));
+  await expect(button(page, "Zoom out")).toBeEnabled();
+});
+
 test("a tap or Enter on the map answers nothing and places no pin", async ({ page }) => {
   await prepare(page);
   await button(page, "Play").click();
