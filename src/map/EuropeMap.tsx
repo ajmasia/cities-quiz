@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { Map, Marker, type ErrorEvent, type MapRef } from "react-map-gl/maplibre";
@@ -396,9 +397,10 @@ export function EuropeMap({ text, game, isOpen, onReady, children }: Props) {
     isAiming.current = false;
   }
 
-  function hold() {
+  function hold({ target, button, ctrlKey }: PointerEvent) {
     stopAiming();
-    isHeld.current = true;
+    // Only what can drag the map holds it. The menu of a right click also keeps its release.
+    isHeld.current = target === map.current?.getCanvas() && button === 0 && !ctrlKey;
   }
 
   function fail({ error }: ErrorEvent) {
